@@ -2,9 +2,11 @@ import type { Article, ArticleText } from "@/content/articles";
 
 function InlineText({ text }: { text: ArticleText }) {
   if (typeof text === "string") return text;
-  return text.map((part, index) =>
-    typeof part === "string" ? part : <strong key={index}>{part.emphasis}</strong>,
-  );
+  return text.map((part, index) => {
+    if (typeof part === "string") return part;
+    if ("code" in part) return <code key={index}>{part.code}</code>;
+    return <strong key={index}>{part.emphasis}</strong>;
+  });
 }
 
 export function ArticlePage({ article }: { article: Article }) {
@@ -14,6 +16,12 @@ export function ArticlePage({ article }: { article: Article }) {
         <p className="eyebrow">{article.eyebrow}</p>
         <h1>{article.title}</h1>
         <p className="article-intro">{article.intro}</p>
+        {article.lastUpdated && (
+          <p className="article-updated">
+            Last updated:{" "}
+            <time dateTime={article.lastUpdated.iso}>{article.lastUpdated.label}</time>
+          </p>
+        )}
       </header>
       <div className="article-columns">
         <nav className="article-toc" aria-label="On this page">

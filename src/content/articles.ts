@@ -3,13 +3,17 @@ export interface ArticleLink {
   href: string;
   download?: boolean;
 }
-export type ArticleText = string | (string | { emphasis: string })[];
+export type ArticleText = string | (string | { emphasis: string } | { code: string })[];
 
 export interface Article {
   eyebrow: string;
   title: string;
   intro: string;
   description: string;
+  lastUpdated?: {
+    iso: string;
+    label: string;
+  };
   notice?: string;
   sections: {
     id: string;
@@ -200,16 +204,21 @@ export const lrcArticle: Article = {
 export const privacyArticle: Article = {
   eyebrow: "Privacy",
   title: "Know what you’re sharing.",
-  intro: "Permissions, the app’s privacy policy, and how to get in touch.",
+  intro:
+    "Permissions, AI translation and offline pronunciation, Floating Lyric Pro subscriptions, and how to get in touch.",
   description:
-    "Read about Floating Lyrics permissions, find the app’s published privacy policy, and request privacy or account-deletion help.",
+    "Read how Floating Lyrics handles Android permissions, shared AI translation caching, BYOK API keys, offline pronunciation, Floating Lyric Pro subscriptions, and account deletion.",
+  lastUpdated: {
+    iso: "2026-12-19",
+    label: "December 19, 2026",
+  },
   sections: [
     {
       id: "app-policy",
       title: "The app’s published policy.",
       paragraphs: [
-        "Floating Lyrics is an Android app by Felix Wong. Its Google Play listing links to the privacy policy below. Read that policy for the app’s description of personal information, usage data, service providers and your rights.",
-        "Permissions alone do not describe every data practice. Features that use online services or an account may involve information beyond what is stored on your phone. Contact support if you need clarification about a particular feature.",
+        "Floating Lyrics is an Android app by Felix Wong. Its Google Play listing links to the privacy policy below, and this page provides up-to-date disclosures covering Android permissions, AI translation caching, custom API keys, offline pronunciation and Floating Lyric Pro subscriptions.",
+        "Permissions alone do not describe every data practice. Features that use online services, subscriptions or an account involve information beyond what is stored on your phone. Contact support if you need clarification about a particular feature.",
       ],
       links: [
         {
@@ -228,6 +237,73 @@ export const privacyArticle: Article = {
       links: [{ label: "Understand setup permissions", href: "/setup" }],
     },
     {
+      id: "translation-cache",
+      title: "AI translation and shared cache.",
+      paragraphs: [
+        "When you translate unmodified lyrics from public online lyric catalogs (such as LRCLIB) using our AI translation service, the anonymized translation may be cached on our servers for up to 90 days to improve speed and reliability.",
+      ],
+      items: [
+        [
+          { emphasis: "Anonymized cache keys:" },
+          " cached entries are keyed by a cryptographic hash of the lyric text, target language and translation model, with no user ID attached.",
+        ],
+        [
+          { emphasis: "Public catalog lyrics only:" },
+          " locally imported ",
+          { code: ".lrc" },
+          " files and user-edited lyrics are ",
+          { emphasis: "never" },
+          " stored in the shared translation cache.",
+        ],
+        [
+          { emphasis: "No lyric logging:" },
+          " lyric content is never written to our application logs.",
+        ],
+      ],
+    },
+    {
+      id: "byok",
+      title: "Bring your own API key.",
+      paragraphs: [
+        [
+          "When you use a custom or Bring Your Own API Key (BYOK) AI provider, your API keys are stored strictly on-device in ",
+          { emphasis: "Android Keystore" },
+          " and are never sent to Floating Lyrics servers.",
+        ],
+        "Translation requests made with a custom or BYOK provider go directly from your device to your chosen AI provider without passing through Floating Lyrics servers. That provider’s own privacy policy and terms apply to those requests.",
+      ],
+    },
+    {
+      id: "offline-pronunciation",
+      title: "Offline pronunciation.",
+      paragraphs: [
+        "Built-in offline pronunciation — including Korean Romanization, Mandarin Pinyin and Japanese Kana Romaji — runs 100% locally on your device with no network transmission.",
+      ],
+    },
+    {
+      id: "subscriptions",
+      title: "Floating Lyric Pro subscriptions.",
+      paragraphs: [
+        [
+          { emphasis: "Floating Lyric Pro" },
+          " subscriptions (monthly or yearly, with an optional free trial where offered) are processed via Google Play Billing and managed via RevenueCat.",
+        ],
+      ],
+      items: [
+        [
+          { emphasis: "Synced entitlements:" },
+          " your subscription status is linked to your verified Firebase account ID (",
+          { code: "entitlements/{uid}" },
+          ") so Pro status stays synced across your devices and Public Release Mirror builds.",
+        ],
+        [
+          { emphasis: "No payment details collected:" },
+          " Floating Lyrics never collects or stores your payment card or billing credentials. Google Play handles payment processing, renewals and cancellations.",
+        ],
+      ],
+      links: [{ label: "Public Release Mirror & downloads", href: "/support#downloads" }],
+    },
+    {
       id: "website",
       title: "When you visit this website.",
       paragraphs: [
@@ -240,6 +316,7 @@ export const privacyArticle: Article = {
       title: "Questions and deletion requests.",
       paragraphs: [
         "For privacy questions, email floatinglyricsapp@gmail.com. If you use a Floating Lyrics account, the support page explains how to request account deletion. Do not include your password in an email.",
+        "Deleting your account removes your account and linked entitlement record. Active Floating Lyric Pro subscriptions must be managed or canceled separately in Google Play.",
       ],
       links: [
         { label: "Account deletion and support", href: "/support#account-deletion" },
@@ -290,7 +367,7 @@ export const supportArticle: Article = {
       paragraphs: [
         "If you created a Floating Lyrics account, email floatinglyricsapp@gmail.com from the email address associated with that account. Use the subject Floating Lyrics account deletion and state that you want your account and associated personal data deleted.",
         "If you can no longer access that email address, explain this in your request so support can help verify account ownership. Do not send a password. Ask support to clarify any data that must be retained and the expected completion time.",
-        "Uninstalling the app is separate from deleting an account. For information about data handling and deletion rights, read the published app privacy policy.",
+        "Uninstalling the app is separate from deleting an account, and deleting an account does not automatically cancel an active Google Play subscription. Manage or cancel Floating Lyric Pro in Google Play Subscriptions, and read the privacy page for details on data handling, billing and deletion rights.",
       ],
       links: [
         {
