@@ -1149,13 +1149,19 @@ h1 span {
   font-size: clamp(2.75rem, 6vw, 4.625rem);
   max-width: 800px;
 }
-.article-hero > p:last-child {
+.article-hero .article-intro {
   font-size: 1.3125rem;
   line-height: 1.5;
   color: #6c6c72;
   letter-spacing: -0.025em;
   max-width: 720px;
   margin-top: 26px;
+}
+.article-updated {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 16px;
 }
 .article-columns {
   max-width: 1000px;
@@ -1223,6 +1229,15 @@ h1 span {
 .article-section strong {
   font-weight: 600;
   color: var(--ink);
+}
+.article-section p code,
+.article-section li code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+  background: #f0f0ec;
+  color: var(--ink);
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
 }
 .article-section li {
   margin: 10px 0;
@@ -1719,7 +1734,7 @@ h1 span {
   .article-hero h1 {
     font-size: 2.8125rem;
   }
-  .article-hero > p:last-child {
+  .article-hero .article-intro {
     font-size: 1.125rem;
     margin-top: 22px;
   }
@@ -1837,6 +1852,7 @@ h1 span {
   .hero-intro,
   .library-copy p:not(.eyebrow),
   .personal-copy > p:not(.eyebrow),
+  .article-updated,
   .article-section p {
     color: #44444a;
   }

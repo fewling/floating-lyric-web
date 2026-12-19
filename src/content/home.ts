@@ -54,7 +54,7 @@ export const home = {
     },
     {
       q: "Is lyric translation available?",
-      a: "Where supported, translation needs a verified account, a supported app version and service availability. It translates lyrics, not the app interface. Check the installed app for access.",
+      a: "Where supported, built-in AI translation uses a verified account (including Floating Lyric Pro), or you can use your own API key (BYOK). Built-in offline pronunciation runs locally on your device. It translates lyrics, not the app interface. Check the installed app and privacy page for details.",
     },
   ],
   helpLink: "Support & account deletion",
