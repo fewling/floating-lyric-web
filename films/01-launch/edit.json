@@ -1,0 +1,111 @@
+[
+  {
+    "frame": 0,
+    "kind": "product",
+    "label": "Floating Lyrics docks and floats live over playing Android music app",
+    "line": "Synced lyrics. Over any app.",
+    "role": "promise",
+    "feature": "Floating Overlay",
+    "motion": "glide",
+    "carry": "luminous mint active lyric bar",
+    "readable": 28,
+    "read_until": 136,
+    "sample": 78
+  },
+  {
+    "frame": 141,
+    "kind": "action",
+    "label": "Underlying Android apps switch while floating lyrics stay steady",
+    "line": "Stay in the song. Keep your flow.",
+    "role": "proof",
+    "feature": "Overlay Persistence",
+    "motion": "slide",
+    "carry": "floating overlay anchored over changing app screens",
+    "readable": 162,
+    "read_until": 298,
+    "sample": 235
+  },
+  {
+    "frame": 303,
+    "kind": "action",
+    "label": "Timing nudge snaps lag into sync and Lyric Switcher picks Studio Version",
+    "line": "Nudge timing. Switch versions fast.",
+    "role": "proof",
+    "feature": "Timing Nudge & Lyric Switcher",
+    "motion": "focus",
+    "carry": "active lyric highlight bar",
+    "readable": 324,
+    "read_until": 516,
+    "sample": 438
+  },
+  {
+    "frame": 524,
+    "kind": "result",
+    "label": "Korean Hangul lyric gains instant offline Revised Romanization",
+    "line": "Read every word. Offline pronunciation.",
+    "role": "proof",
+    "feature": "Offline Pronunciation",
+    "motion": "bands",
+    "carry": "overlay card width and active line baseline",
+    "readable": 556,
+    "read_until": 682,
+    "sample": 635
+  },
+  {
+    "frame": 687,
+    "kind": "result",
+    "label": "AI translation unfolds alongside Free BYOK provider badge",
+    "line": "AI translation. Or bring your own key.",
+    "role": "proof",
+    "feature": "AI Translation & Free BYOK",
+    "motion": "unfold",
+    "carry": "paired Hangul and pronunciation block",
+    "readable": 706,
+    "read_until": 844,
+    "sample": 768
+  },
+  {
+    "frame": 851,
+    "kind": "effect",
+    "label": "Floating window centers on musical breath and blooms into Fullscreen Stage",
+    "motion": "expand",
+    "carry": "dark glass card contour and Small Hours lyric line",
+    "sample": 892
+  },
+  {
+    "frame": 916,
+    "kind": "result",
+    "label": "Fullscreen Lyric Stage sweeps word-by-word Pro Karaoke at 60fps",
+    "line": "Fullscreen Lyric Stage. Word-by-word karaoke.",
+    "role": "climax",
+    "feature": "Pro Karaoke Mode",
+    "motion": "sweep",
+    "carry": "Small Hours lyric text sweeping left to right",
+    "readable": 940,
+    "read_until": 1165,
+    "sample": 1095
+  },
+  {
+    "frame": 1178,
+    "kind": "result",
+    "label": "Karaoke Stage continues uninterrupted across chorus phrase",
+    "feature": "Pro Karaoke Mode",
+    "motion": "sweep",
+    "carry": "word-level luminous sweep",
+    "readable": 1192,
+    "read_until": 1404,
+    "sample": 1275
+  },
+  {
+    "frame": 1407,
+    "kind": "brand",
+    "label": "Stage resolves into optical-centered Floating Lyrics app icon and Play callout",
+    "line": "Floating Lyrics. Your lyrics. Over your apps.",
+    "role": "lockup",
+    "motion": "settle",
+    "carry": "rounded squircle silhouette into app mark",
+    "readable": 1464,
+    "read_until": 1560,
+    "sample": 1510
+  }
+]
