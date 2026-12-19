@@ -12,9 +12,11 @@ films/
 ├── shared/               # Reusable Floating Lyrics design system across all 5 films
 │   ├── tokens.py         # Brand palette, fonts, paths, 1920x1080@60fps spec
 │   ├── typography.py     # HarfBuzz + Skia shaped display type & 60fps word-level Karaoke sweep
-│   ├── surfaces.py       # Android handset, Floating Overlay, Lyric Stage, and Brand Lockup renderers
-│   └── transitions.py    # Cinetic fx.py transitions (bands wipe, emerald bloom, contact spill)
-└── 01-launch/            # Master Launch Film (26.0s, 1920x1080 @ 60fps)
+│   ├── cinema.py         # Full-bleed cinema surfaces, parallax tiles, optical DOF stage, ink transfers
+│   ├── foley.py          # Procedural 48 kHz stereo studio foley synthesizer (zero third-party SFX)
+│   ├── surfaces.py       # Modular overlay & Android surface primitives
+│   └── transitions.py    # Cinetic fx.py transitions & rounded linear-light contact spill
+└── 01-launch/            # Master Launch Film V2 (25.0s, 1920x1080 @ 60fps)
     ├── SCRIPT.md         # Silent premise, word-only rehearsal, beat-by-beat storyboard
     ├── edit.json         # Timed edit & script manifest verified by review.py --plan
     ├── CREDITS.md        # Music, CC0 SFX, font, and original-content attributions
@@ -39,10 +41,11 @@ films\.venv\Scripts\python.exe -m pip install numpy scipy skia-python uharfbuzz 
 
 ## Audio Downloads (Kept Out of Git)
 
-Third-party audio is excluded by `films/.gitignore`. Before rebuilding `01-launch`, place the cleared Creative Commons recordings documented in `films/01-launch/CREDITS.md` at:
+Third-party audio is excluded by `films/.gitignore`. Before rebuilding `01-launch`, place the cleared Creative Commons recording documented in `films/01-launch/CREDITS.md` at:
 
-- `films/01-launch/audio/downloads/liqwyd-so-good.mp3` — *So Good* by LiQWYD (CC BY 3.0)
-- `films/01-launch/audio/downloads/kenney-interface-sounds/Audio/*.ogg` — *Interface Sounds* by Kenney (CC0 1.0)
+- `films/01-launch/audio/downloads/kv-pool.mp3` — *Pool* by KV (CC BY 4.0)
+
+All studio foley WAVs (`air_whoosh`, `band_slice`, `taptic_click`, `sync_lock`, `ink_shimmer`, `stage_bloom`, `finale_resolve`) are synthesized automatically by `films/shared/foley.py` during build.
 
 ## One-Command Rebuild (`01-launch`)
 
@@ -57,7 +60,7 @@ films\.venv\Scripts\python.exe films\01-launch\build.py
 Outputs written to `films/01-launch/out/`:
 - `floating-lyrics-launch-1080p60.mp4`
 - `contact-sheet.png`
-- `stills/01-hook.png`, `02-overlay-sync.png`, `03-translation-pronunciation.png`, `04-karaoke-stage.png`, `05-end-mark.png`
+- `stills/01-kinetic-open.png`, `02-over-any-app.png`, `03-macro-sync.png`, `04-ink-translation.png`, `05-stage-eruption.png`, `06-karaoke-stage.png`, `07-end-mark.png`
 
 ## Verification Commands (Cinetic Studio Gate)
 
@@ -65,12 +68,12 @@ Outputs written to `films/01-launch/out/`:
 $S = "C:\Users\Felix\.orca\bots\floating-lyrics\skills\cinetic-studio\scripts"
 
 # Timed script plan validation (zero questions):
-films\.venv\Scripts\python.exe "$S\review.py" --plan films\01-launch\edit.json --seconds 26 --fps 60
+films\.venv\Scripts\python.exe "$S\review.py" --plan films\01-launch\edit.json --seconds 25 --fps 60
 
 # Pace / weak-seconds review:
 films\.venv\Scripts\python.exe "$S\tempo.py" films\01-launch\out\floating-lyrics-launch-1080p60.mp4 --out films\01-launch\out\pace.json --tail 1.6
 
 # Rec.709 color & full technical/editorial review:
 films\.venv\Scripts\python.exe "$S\review.py" films\01-launch\out\floating-lyrics-launch-1080p60.mp4 --color-only
-films\.venv\Scripts\python.exe "$S\review.py" films\01-launch\out\floating-lyrics-launch-1080p60.mp4 --fps 60 --size 1920x1080 --seconds 26 --max-peak -1 --web --launch --edit films\01-launch\edit.json --cues films\01-launch\work\matches.json --auto --html --out films\01-launch\out\review
+films\.venv\Scripts\python.exe "$S\review.py" films\01-launch\out\floating-lyrics-launch-1080p60.mp4 --fps 60 --size 1920x1080 --seconds 25 --max-peak -1 --web --launch --edit films\01-launch\edit.json --cues films\01-launch\work\matches.json --auto --html --out films\01-launch\out\review
 ```

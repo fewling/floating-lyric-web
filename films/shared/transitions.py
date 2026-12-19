@@ -94,28 +94,37 @@ def emerald_contact_spill(
     *,
     color_hex: str = "#34D399",
     radius: float = 34.0,
+    corner_radius: float = 20.0,
 ) -> np.ndarray:
-    """Emit a brief physical contact glow on a tight crop around a snapped UI pill or lyric bar."""
+    """Emit a soft rounded linear-light contact spill on a tight crop around a UI pill or bar."""
     if intensity <= 0.005:
         return plate
+    import skia as sk
+
     h, w = plate.shape[:2]
     l, t, r, b = rect
-    pad = int(round(radius * 2.5)) + 8
+    pad = int(round(radius * 2.4)) + 10
     cl, ct = max(0, l - pad), max(0, t - pad)
     cr, cb = min(w, r + pad), min(h, b + pad)
     if cr <= cl or cb <= ct:
         return plate
     crop = np.ascontiguousarray(plate[ct:cb, cl:cr])
     ch, cw = crop.shape[:2]
-    ml, mt = max(0, l - cl), max(0, t - ct)
-    mr, mb = min(cw, r - cl), min(ch, b - ct)
-    mask = np.zeros((ch, cw), dtype=np.float32)
-    bw = 6
-    mask[mt : min(mb, mt + bw), ml:mr] = 1.0
-    mask[max(mt, mb - bw) : mb, ml:mr] = 1.0
-    mask[mt:mb, ml : min(mr, ml + bw)] = 1.0
-    mask[mt:mb, max(ml, mr - bw) : mr] = 1.0
-    lit = fx.spill(crop, mask, tokens.rgb(color_hex), radius=radius, gain=0.85 * intensity)
+    ml, mt = float(l - cl), float(t - ct)
+    mr, mb = float(r - cl), float(b - ct)
+    # Render a true antialiased rounded-rect rim mask via Skia so glow hugs pills organically
+    mbuf = np.zeros((ch, cw, 4), dtype=np.uint8)
+    msurf = sk.Surface.MakeRasterDirect(
+        sk.ImageInfo.Make(cw, ch, sk.ColorType.kRGBA_8888_ColorType, sk.AlphaType.kPremul_AlphaType),
+        mbuf,
+    )
+    rr = sk.RRect.MakeRectXY(sk.Rect.MakeLTRB(ml, mt, mr, mb), corner_radius, corner_radius)
+    msurf.getCanvas().drawRRect(
+        rr,
+        sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=4.0, Color=0xFFFFFFFF),
+    )
+    mask = (mbuf[..., 3].astype(np.float32)) / 255.0
+    lit = fx.spill(crop, mask, tokens.rgb(color_hex), radius=radius, gain=0.62 * intensity)
     out = plate.copy()
     out[ct:cb, cl:cr] = lit
     return out

@@ -1,44 +1,29 @@
-# Floating Lyrics — Master Launch Film Script (`01-launch`)
+# Floating Lyrics — Master Launch Film V2 Script (`01-launch`)
 
 - **Format**: 1920×1080 (16:9), 60 fps progressive, Rec.709 H.264 MP4 + 48 kHz stereo AAC
-- **Duration**: 26.00 seconds (1,560 frames)
-- **Score**: *So Good* by LiQWYD (110.0 BPM, CC BY 3.0) — 44 beats (`0.00s–24.00s`) + 2.00s natural chord decay (`24.00s–26.00s`)
-- **Sound Design**: Kenney *Interface Sounds* (CC0 1.0) tactile UI contacts + stereo-tracked sweeps aligned to exact action frames
+- **Duration**: 25.00 seconds (1,500 frames)
+- **Score**: *Pool* by KV (129.0 BPM, CC BY 4.0) — 48 beats (`0.00s–22.33s`, 0.977 harmonic-phase `music_cut` at f1228 into original closing chord) + 2.67s sculptural finale & natural decay
+- **Sound Design**: Original procedural studio foley (`films/shared/foley.py`) — velvet bandpassed air whooshes, crisp band slices, Apple-taptic micro-clicks, organic ink shimmer, deep sub-bass stage bloom, and warm glass resolve chord
 
 ---
 
-## One-Sentence Premise (Silent Test)
+## Creative Direction (V2 Cinema Rebuild)
 
-Floating Lyrics keeps synchronized lyrics floating over any Android app—letting you nudge timing, read foreign songs with offline pronunciation and AI translation (or your own API key), and expand into a fullscreen word-by-word Karaoke Stage.
-
-## On-Screen Words Alone (Rehearsal Read)
-
-1. `0.25s – 2.30s` — **Synced lyrics. Over any app.**
-2. `2.38s – 5.02s` — **Stay in the song. Keep your flow.**
-3. `5.12s – 8.68s` — **Nudge timing. Switch versions fast.**
-4. `8.95s – 11.40s` — **Read every word. Offline pronunciation.**
-5. `11.48s – 13.72s` — **AI translation. Or bring your own key.**
-6. `15.48s – 19.45s` — **Fullscreen Lyric Stage. Word-by-word karaoke.**
-7. `24.00s – 26.00s` — **Floating Lyrics** / *Your lyrics. Over your apps.* / *Android · Google Play*
+Full-bleed, high-contrast Apple / Linear / Cinetic v3 visual architecture:
+- **Zero** boxed slide containers, **zero** pinned top PowerPoint captions, **zero** flat cartoon phone wireframes.
+- Driven directly by Cinetic Studio v3 `fx.py` compositor operations: `fx.split`, `fx.stamp` (multi-depth directional shutter blur), `fx.bands` (horizontal dark→light slice + vertical finale parting), `fx.coarse_cut`, `fx.Transfer` (real glyph ink particles), `fx.Front.from_mask`, `fx.spill` (linear-light contact & syllable bloom), `fx.rack` (focus arrivals), and `kinetic.SharedText`.
+- Dramatic dark ↔ bright contrast across **7 distinct full-bleed visual beats** cut dead-on 129.0 BPM musical beats.
 
 ---
 
 ## Beat-by-Beat Storyboard
 
-| Time (s) | Frames | Music Beat | Visual Action & Product Proof | Audio / Foley Cue |
+| Time (s) | Frames | Beat (129 BPM) | Visual Action & Cinetic v3 Mechanism | Studio Audio / Foley |
 | --- | --- | --- | --- | --- |
-| `0.00–2.35` | `0–141` | Bars 1–2 (Beat 40) | **Hook in Action**: Android phone playing original track *"Small Hours"* in a clean music player. At `0.16s` (f10), the real **Floating Lyrics** dark translucent overlay glides over the screen with app icon + live synced line `The city settles into blue`, repositions smoothly (`1.05–1.55s`) proving draggable floating behavior, and advances to `A little light comes drifting through` at `1.55s` (f93). | Music enters on groove; soft `drop_003` as overlay docks (f14), subtle `tick_001` on lyric advance (f93). |
-| `2.35–5.05` | `141–303` | Bars 2–3 (Beat 44) | **Stay Over Any App**: Inside the phone, the user switches apps seamlessly (`Music Player` → `Reading Journal` at f141 → `Discover Feed` at f225) while the Floating Lyrics overlay stays anchored and readable on top, advancing to `We take the long way home tonight`. | Stereo-panned `scroll_003` on app transitions (f141, f225). |
-| `5.05–8.73` | `303–524` | Bars 3–4 (Beat 49) | **Timing Nudge & Lyric Switcher**: Smooth focus push onto the Floating Lyrics overlay. Playhead shows `-0.4s lag`; the authentic timing control (`+0.4s`) taps at f362, snapping the mint highlight into exact sync with an emerald contact spill (`fx.spill`). At f403, the Lyric Switcher dropdown opens cleanly below the card (`Live Mix · 1:12` → `Studio Version · 1:08`) and commits at f431, advancing cleanly to `The pages turn, the music stays`. | Crisp `click_002` + `confirmation_002` on sync lock (f362), `tick_001` dropdown open (f403), `switch_004` on version commit (f431). |
-| `8.73–11.45` | `524–687` | Bars 5–6 (Beat 56) | **Offline Pronunciation**: Directional band wipe (`fx.bands`) transitions to Korean original song *"밤의 창가 (Night Window)" — Sora Min*. At `9.70s` (f582), `Pronunciation · Offline` activates—instantly revealing inline Revised Romanization with zero server wait, then advancing live at `10.55s` (f633) to `밤하늘 아래 불빛이 번져` (`bam-ha-neul a-rae bul-bi-chi beon-jyeo`). | `maximize_006` on scene wipe (f526), `glass_001` chime on offline pronunciation toggle (f582), `tick_001` on live line advance (f633). |
-| `11.45–14.18` | `687–851` | Bars 6–7 (Beat 61) | **AI Translation & Free BYOK**: At `11.45s` (f687), `AI Translate` activates with a clean `Free BYOK · OpenAI / Gemini / Claude` pill—unfolding `Beneath the night sky, city lights bloom` directly beneath the pronunciation. At `12.55s` (f753), the next Korean line (`조용한 바람이 창을 두드려`) arrives already paired with both pronunciation and English translation. | `pluck_001` on translation toggle (f687), subtle `tick_001` on next translated line (f753). |
-| `14.18–15.27` | `851–916` | **1-Bar Breath** (Beats 64–67) | **Handoff to Stage**: Music drops into a crisp 1-bar rest. The Floating Lyrics window centers optically, returns to *"Small Hours"*, taps `Lyric Stage`, and blooms outward across the entire 1920×1080 canvas via a luminous emerald advancing matte (`fx.Front`). | Music ducks/breathes naturally; `click_004` on Stage button (f866), `maximize_008` bloom swell leading into f916. |
-| `15.27–23.45` | `916–1407` | **Chorus Drop** (Beats 68→76 / 224→231) | **Fullscreen Lyric Stage & Pro Karaoke Mode**: Full-bleed nocturnal emerald/obsidian ambient stage (`/stage`) with `Karaoke · PRO` active. Four original *"Small Hours"* lines glide upward as each word sweeps left-to-right at 60fps from dim white to blazing white with an emerald leading glow: `The city settles into blue` → `A little light comes drifting through` → `We take the long way home tonight` → `And keep the quiet in our sight`. | Full chorus hits cleanly at f916; subtle `glass_004` shimmer at f918; music carries momentum seamlessly across f1178 (`music_cut` Beat 76→224). |
-| `23.45–26.00` | `1407–1560` | **Final Chord & Decay** (Beat 232+) | **Clean Brand Lockup**: Dark stage contracts smoothly into the real **Floating Lyrics** app icon (`public/app-icon.png`) on warm paper `#FAFAF8`. Optical-centered lockup (`Floating Lyrics` + `Your lyrics. Over your apps.` + `Android · Google Play`) lands on Beat 44 (`24.00s`, f1440), fully settled by `24.40s` (f1464), and holds **1.60s completely stationary** while the final musical chord decays cleanly to silence. | `confirmation_002` gentle lock chime at f1440; natural music chord decay `24.00s–26.00s`. |
-
----
-
-## Original Content & Privacy Verification
-
-- **Songs used**: *"Small Hours"* (original lyrics written for `floating-lyric-web`) and *"밤의 창가 (Night Window)"* by *Sora Min* (original fictional Korean lyrics written for this film). Zero copyrighted lyrics or third-party recordings.
-- **Privacy**: Zero real user emails, API keys, account credentials, or personal photos appear anywhere in frame.
+| `0.00–2.79` | `0–167` | Beats 0–6 | **Beat 1 · Explosive Kinetic Open (Deep Obsidian `#090D0C`)**: Giant `152px` centered kinetic typography (`"Every song."` → Beat 1.5 hard snap to `"Live lyrics."`). At f69 (`1.15s`), **`fx.split`** rips open a glowing curved seam straight through the phrase as the beveled dark-glass **Floating Lyrics** card bursts out at hero scale (`1040×366`) and advances its live synced line on Beat 4 (`1.86s`, f112). | Driving 129 BPM groove from f0; `taptic_click` on `"Live lyrics."` (f38), `air_whoosh` on `fx.split` (f86), subtle tick on Beat 4 lyric advance (f112). |
+| `2.79–6.51` | `167–391` | Beats 6–14 | **Beat 2 · "Over any app." Multi-Depth Parallax**: The Floating Lyrics glass pill stays razor-sharp and elevated at optical center while 4 full-bleed stylized app surfaces (dark streaming player, turn-by-turn navigation map, editorial reader, live chat) race past behind it on two depth planes via **`fx.stamp`** (`shutter=0.42`, far bokeh `sigma=4.8`, mid `sigma=1.5–2.2`). Clean integrated **`"Over any app."`** settles below via **`fx.rack`**. | Stereo-tracked soft `air_whoosh` passes left & right (f194, f272). |
+| `6.51–10.23` | `391–614` | Beats 14–22 | **Beat 3 · 2.2× Macro Sync & Dirty-Title Fix (Bright Warm Studio `#FAFAF8`)**: Crisp **`fx.bands`** horizontal slice snaps from dark parallax into radiant warm architectural studio paper with silky Gaussian card shadow. 2.2× macro overlay cleans `"Midnight Drive (Official MV) [4K]"` live in-place via **`kinetic.SharedText`** into `"Midnight Drive"` (`Auto-cleaned`). At Beat 18 (`8.37s`, f502), `+0.2s` presses with rounded **`fx.spill`** emerald linear light (`Synced +0.2s`), and at Beat 19.5 (`9.07s`, f544) the **Lyric Switcher** locks `Studio Version ✓`. | `band_slice` on dark→light cut (f393), `taptic_click` on title clean (f450), `sync_lock` on `+0.2s` lock (f502), `taptic_click` on `Studio Version ✓` (f544). |
+| `10.23–14.42` | `614–865` | Beats 22–31 | **Beat 4 · Foreign Lyrics · Ink-Transfer Pronunciation & Free BYOK (Deep Slate `#0D1513`)**: **`fx.coarse_cut`** anchored on the lyric baseline snaps into deep slate studio. Monumental `82px` Korean Hangul **`밤하늘 아래 불빛이 번져`** (Malgun Gothic Bold) releases 4,200 real glyph ink particles via **`fx.Transfer`** (f648–f684) resolving into emerald **`bam-ha-neul a-rae bul-bi-chi beon-jyeo`**, then blossoms again via **`fx.Transfer`** (f712–f748) into italic **`Beneath the night sky, city lights bloom`**, as three frosted pills **`fx.rack`** cleanly into focus (`0ms Offline Pronunciation` · `AI Translation` · `Free BYOK · OpenAI / Gemini / Claude`). | `band_slice` on slate cut (f615), warm major-9th `ink_shimmer` on both ink transfers (f668, f730). |
+| `14.42–15.05` | `865–903` | Beats 31–32.5 | **Beat 5 · The Drop: Cellular `fx.Front.from_mask` + `fx.spill` Stage Eruption**: On Beat 31's build, the emerald lyric bar charges intensely with `fx.spill` linear light and erupts across all 1920×1080 pixels via a refined micro-cellular `fx.Front.from_mask` matte (`cell=7, width=0.036`) with glowing emerald frontier straight into the nocturnal Karaoke Stage dead-on the **Beat 32 +8 dB Chorus Drop (`14.88s`, f893)**. | Deep sub-bass + crystalline `stage_bloom` peaking dead-on Beat 32 drop (f893). |
+| `14.88–22.33` | `893–1340` | Beats 32–48 | **Beat 6 · Hero Payoff: Fullscreen Karaoke Stage**: **Zero top caption.** Pure full-bleed concert stage with drifting emerald/midnight-teal/indigo light mesh + subtle animated film grain, subtle 3.2% cinematic push-in, animated `KaraokeInterludeDots` cue, giant `88px` bold center lyrics (`Small Hours`), **true optical Gaussian depth-of-field blur** on past/upcoming lines, and 60fps word-level sweep with **`fx.spill` linear-light syllable halation**. | Full chorus of *Pool* carries seamlessly across `music_cut` at f1228 (0.977 harmonic match into final 4-beat chorus phrase). |
+| `22.33–25.00` | `1340–1500` | Beat 48+ | **Beat 7 · Sculptural Brand Finale (Warm Studio Paper `#FAFAF8`)**: Right on Beat 48 (`22.33s`, f1340 — the track's exact final hit), **`fx.bands` vertical parting** (`axis="y"`) opens from center onto radiant warm paper. Official `public/app-icon.png` arrives at sculptural `168px` scale with silky two-layer Gaussian shadow + gentle diagonal specular sweep, followed 6 frames later by tight-tracked `84px` **`Floating Lyrics`**, **`Your lyrics. Over every app.`**, and **`Android · Google Play · floating-lyrics.web.app`**. Fully settled by f1404 (`23.40s`) → **1.60s completely stationary optical-centered hold**. | `band_slice` on vertical parting (f1340) + warm glass `finale_resolve` chord (f1344) blending seamlessly with *Pool*'s natural closing decay to silence. |

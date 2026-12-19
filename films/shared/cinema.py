@@ -1,0 +1,885 @@
+"""V2 Cinema-Grade Full-Bleed Visual Engine for Floating Lyrics Launch Film.
+
+Built around real Cinetic Studio v3 compositor operations (fx.py & kinetic.py):
+- Zero PowerPoint slide containers, zero pinned top captions, zero toy phones.
+- Full-bleed dark obsidian / warm architectural studio / nocturnal concert stage worlds.
+- Real optical depth-of-field blur, multi-depth parallax tiles (fx.stamp),
+  glyph ink transfers (fx.Transfer), linear-light syllable bloom (fx.spill),
+  and cellular advancing mattes (fx.Front.from_mask).
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from functools import lru_cache
+
+import cv2
+import numpy as np
+import skia as sk
+
+from . import surfaces, tokens, typography
+
+if str(tokens.CINETIC_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(tokens.CINETIC_SCRIPTS_DIR))
+
+import fx  # noqa: E402
+import kinetic as kt  # noqa: E402
+import lettering as lt  # noqa: E402
+import stage as st  # noqa: E402
+
+
+# ── Pre-baked Full-Bleed Cinema Backdrops (480x270 -> 1920x1080 in ~1.2ms) ───
+_MESH_BUF = np.zeros((270, 480, 4), dtype=np.uint8)
+_MESH_SURF = sk.Surface.MakeRasterDirect(
+    sk.ImageInfo.Make(480, 270, sk.ColorType.kRGBA_8888_ColorType, sk.AlphaType.kPremul_AlphaType),
+    _MESH_BUF,
+)
+
+# Subtle animated film grain pool (8 precomputed fast uint8 masks so grain feels organic & costs <1ms)
+_GRAIN_RNG = np.random.default_rng(777)
+_GRAIN_UP = []
+_GRAIN_DN = []
+for _ in range(8):
+    g = _GRAIN_RNG.integers(0, 7, size=(tokens.HEIGHT, tokens.WIDTH, 1), dtype=np.uint8)
+    _GRAIN_UP.append(np.broadcast_to((g >= 5).astype(np.uint8) * 2, (tokens.HEIGHT, tokens.WIDTH, 3)).copy())
+    _GRAIN_DN.append(np.broadcast_to((g <= 1).astype(np.uint8) * 2, (tokens.HEIGHT, tokens.WIDTH, 3)).copy())
+
+
+def apply_cinema_grain(rgb: np.ndarray, frame: int, *, strength: int = 1) -> np.ndarray:
+    """Apply subtle organic animated film grain to eliminate 8-bit banding on dark meshes."""
+    idx = (frame // 2) % len(_GRAIN_UP)
+    if strength <= 1:
+        return cv2.subtract(cv2.add(rgb, _GRAIN_UP[idx]), _GRAIN_DN[idx])
+    return cv2.subtract(cv2.add(rgb, _GRAIN_UP[idx] * strength), _GRAIN_DN[idx] * strength)
+
+
+def fill_ambient_mesh(
+    target: surfaces.DirectSurface,
+    t: float,
+    *,
+    base_top: str,
+    base_bot: str,
+    orbs: list[tuple[float, float, float, str, float]],
+) -> None:
+    """Render full-bleed atmospheric lighting mesh at 480x270 and upscale smoothly to 1920x1080."""
+    c = _MESH_SURF.getCanvas()
+    bg = sk.GradientShader.MakeLinear(
+        points=[(0.0, 0.0), (0.0, 270.0)],
+        colors=[tokens.argb(base_top), tokens.argb(base_bot)],
+        positions=[0.0, 1.0],
+    )
+    c.drawRect(sk.Rect.MakeXYWH(0, 0, 480, 270), sk.Paint(Shader=bg))
+    for cx, cy, rad, col_hex, alpha in orbs:
+        sh = sk.GradientShader.MakeRadial(
+            center=(cx * 0.25, cy * 0.25),
+            radius=rad * 0.25,
+            colors=[tokens.argb(col_hex, alpha), tokens.argb(col_hex, 0.0)],
+            positions=[0.0, 1.0],
+        )
+        c.drawRect(sk.Rect.MakeXYWH(0, 0, 480, 270), sk.Paint(Shader=sh))
+    cv2.resize(_MESH_BUF, (tokens.WIDTH, tokens.HEIGHT), dst=target.buf, interpolation=cv2.INTER_LINEAR)
+
+
+@lru_cache(maxsize=4)
+def _studio_paper_rgba(warmth: int = 0) -> np.ndarray:
+    """Pre-bake radiant full-bleed architectural warm paper studio backdrop."""
+    ds = surfaces.make_surface()
+    c = ds.canvas
+    c.clear(tokens.argb("#F6F6F2", 1.0))
+    # Sculptural skylight key from upper center-left
+    key = sk.GradientShader.MakeRadial(
+        center=(760.0, 180.0),
+        radius=1420.0,
+        colors=[tokens.argb("#FFFFFF", 0.96), tokens.argb("#F4F5F2", 0.12), tokens.argb("#E6EAE7", 0.45)],
+        positions=[0.0, 0.55, 1.0],
+    )
+    c.drawRect(sk.Rect.MakeXYWH(0, 0, tokens.WIDTH, tokens.HEIGHT), sk.Paint(Shader=key))
+    # Subtle soft sage-emerald floor bounce at lower-right
+    bounce = sk.GradientShader.MakeRadial(
+        center=(1580.0, 960.0),
+        radius=820.0,
+        colors=[tokens.argb("#DCEBE4", 0.52), tokens.argb("#DCEBE4", 0.0)],
+        positions=[0.0, 1.0],
+    )
+    c.drawRect(sk.Rect.MakeXYWH(0, 0, tokens.WIDTH, tokens.HEIGHT), sk.Paint(Shader=bounce))
+    return ds.buf.copy()
+
+
+def fill_studio_paper(target: surfaces.DirectSurface) -> None:
+    """Blit full-bleed architectural warm studio paper in <1ms."""
+    np.copyto(target.buf, _studio_paper_rgba(0))
+
+
+def draw_checkmark(canvas: sk.Canvas, cx: float, cy: float, size: float, color: int, stroke: float = 2.6) -> None:
+    """Draw a crisp vector checkmark (avoids missing Unicode glyphs in system fonts)."""
+    p = sk.Path()
+    p.moveTo(cx - size * 0.42, cy + size * 0.02)
+    p.lineTo(cx - size * 0.10, cy + size * 0.34)
+    p.lineTo(cx + size * 0.46, cy - size * 0.30)
+    paint = sk.Paint(
+        AntiAlias=True,
+        Style=sk.Paint.kStroke_Style,
+        StrokeWidth=stroke,
+        StrokeCap=sk.Paint.kRound_Cap,
+        StrokeJoin=sk.Paint.kRound_Join,
+        Color=color,
+    )
+    canvas.drawPath(p, paint)
+
+
+@lru_cache(maxsize=16)
+def _cached_soft_shadow(w_i: int, h_i: int, rad_i: int, color_hex: str, sigma_i: int, alpha_q: int) -> sk.Image:
+    """Pre-render a true Gaussian photographic drop shadow once via OpenCV (~2ms once, 0.4ms blit)."""
+    pad = int(math.ceil(sigma_i * 3.2)) + 8
+    sw, sh = w_i + pad * 2, h_i + pad * 2
+    buf = np.zeros((sh, sw, 4), dtype=np.uint8)
+    surf = sk.Surface.MakeRasterDirect(
+        sk.ImageInfo.Make(sw, sh, sk.ColorType.kRGBA_8888_ColorType, sk.AlphaType.kPremul_AlphaType),
+        buf,
+    )
+    rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(pad, pad, w_i, h_i), float(rad_i), float(rad_i))
+    surf.getCanvas().drawRRect(rr, sk.Paint(AntiAlias=True, Color=0xFFFFFFFF))
+    alpha_f = cv2.GaussianBlur(buf[..., 3].astype(np.float32) / 255.0, (0, 0), float(sigma_i))
+    alpha_f = np.clip(alpha_f * (alpha_q / 1000.0), 0.0, 1.0)
+    r, g, b = tokens.rgb(color_hex)
+    out = np.zeros((sh, sw, 4), dtype=np.uint8)
+    # Premultiplied RGBA
+    out[..., 0] = np.rint(r * alpha_f).astype(np.uint8)
+    out[..., 1] = np.rint(g * alpha_f).astype(np.uint8)
+    out[..., 2] = np.rint(b * alpha_f).astype(np.uint8)
+    out[..., 3] = np.rint(255.0 * alpha_f).astype(np.uint8)
+    return sk.Image.fromarray(out, colorType=sk.ColorType.kRGBA_8888_ColorType)
+
+
+def draw_soft_shadow(
+    canvas: sk.Canvas,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    radius: float,
+    *,
+    dy: float = 28.0,
+    sigma: float = 34.0,
+    color_hex: str = "#09120F",
+    alpha: float = 0.28,
+) -> None:
+    """Draw a true silky Gaussian studio shadow (zero hard stepped rings)."""
+    wi, hi, ri, si = round(w), round(h), round(radius), round(sigma)
+    pad = int(math.ceil(si * 3.2)) + 8
+    img = _cached_soft_shadow(wi, hi, ri, color_hex, si, round(alpha * 1000))
+    canvas.drawImage(img, x - pad, y + dy - pad)
+
+
+def draw_glass_card(
+    canvas: sk.Canvas,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    *,
+    radius: float = 34.0,
+    dark: bool = True,
+    alpha: float = 1.0,
+    shadow_strength: float = 1.0,
+    emerald_rim: float = 0.0,
+) -> sk.RRect:
+    """Draw an Apple/Linear sculpted frosted-glass surface with silky Gaussian shadow & specular rim."""
+    rect = sk.Rect.MakeXYWH(x, y, w, h)
+    rrect = sk.RRect.MakeRectXY(rect, radius, radius)
+
+    # Silky two-layer studio shadow (ambient soft spread + tight contact grounding)
+    if shadow_strength > 0.01:
+        draw_soft_shadow(canvas, x, y, w, h, radius, dy=34.0, sigma=36.0, color_hex="#07100D", alpha=0.28 * shadow_strength * alpha)
+        draw_soft_shadow(canvas, x, y, w, h, radius, dy=10.0, sigma=12.0, color_hex="#07100D", alpha=0.18 * shadow_strength * alpha)
+
+    # Glass body fill
+    if dark:
+        fill_col = tokens.argb("#111B18", 0.94 * alpha)
+    else:
+        fill_col = tokens.argb("#FFFFFF", 0.94 * alpha)
+    canvas.drawRRect(rrect, sk.Paint(AntiAlias=True, Color=fill_col))
+
+    # Subtle internal skylight sheen at top of glass
+    canvas.save()
+    canvas.clipRRect(rrect, doAntiAlias=True)
+    sheen = sk.GradientShader.MakeLinear(
+        points=[(x, y), (x, y + h * 0.48)],
+        colors=[tokens.argb("#FFFFFF", (0.09 if dark else 0.30) * alpha), tokens.argb("#FFFFFF", 0.0)],
+        positions=[0.0, 1.0],
+    )
+    canvas.drawRect(rect, sk.Paint(Shader=sheen))
+    canvas.restore()
+
+    # Beveled edge rim (brighter along top edge, optional emerald charge glow)
+    rim_grad = sk.GradientShader.MakeLinear(
+        points=[(x, y), (x, y + h)],
+        colors=[
+            tokens.argb("#6EE7B7" if emerald_rim > 0.2 else "#FFFFFF", (0.26 + 0.55 * emerald_rim) * alpha),
+            tokens.argb("#34D399" if emerald_rim > 0.2 else "#FFFFFF", (0.08 + 0.25 * emerald_rim) * alpha),
+        ],
+        positions=[0.0, 1.0],
+    )
+    canvas.drawRRect(
+        rrect,
+        sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Shader=rim_grad),
+    )
+    return rrect
+
+
+# ── Beat 2: Stylized Full-Bleed App Surface Tiles (Premultiplied RGBA for fx.stamp) ──
+def _make_tile_surface(w: int, h: int) -> tuple[sk.Surface, np.ndarray]:
+    buf = np.zeros((h, w, 4), dtype=np.uint8)
+    info = sk.ImageInfo.Make(w, h, sk.ColorType.kRGBA_8888_ColorType, sk.AlphaType.kPremul_AlphaType)
+    return sk.Surface.MakeRasterDirect(info, buf), buf
+
+
+@lru_cache(maxsize=1)
+def build_parallax_app_tiles() -> dict[str, np.ndarray]:
+    """Pre-render 4 crisp, modern, stylized full-bleed Android app tiles (premultiplied RGBA)
+    for Beat 2's multi-depth fx.stamp parallax pass (zero cartoon wireframes!)."""
+    tiles: dict[str, np.ndarray] = {}
+
+    # 1. Dark Streaming Music Player Surface (760x500)
+    w, h = 760, 500
+    s, buf = _make_tile_surface(w, h)
+    c = s.getCanvas()
+    rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(0, 0, w, h), 32, 32)
+    c.save()
+    c.clipRRect(rr, doAntiAlias=True)
+    bg = sk.GradientShader.MakeLinear(
+        points=[(0, 0), (w, h)],
+        colors=[tokens.argb("#121A2A"), tokens.argb("#0E1719"), tokens.argb("#152522")],
+        positions=[0.0, 0.55, 1.0],
+    )
+    c.drawRect(sk.Rect.MakeXYWH(0, 0, w, h), sk.Paint(Shader=bg))
+    # Abstract architectural album art square (deep emerald & amber bokeh spheres)
+    art = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(44, 48, 250, 250), 22, 22)
+    c.save()
+    c.clipRRect(art, doAntiAlias=True)
+    ag = sk.GradientShader.MakeLinear(
+        points=[(44, 48), (294, 298)],
+        colors=[tokens.argb("#1E3A5F"), tokens.argb("#0F4C3A"), tokens.argb("#0A171C")],
+        positions=[0.0, 0.55, 1.0],
+    )
+    c.drawRect(sk.Rect.MakeXYWH(44, 48, 250, 250), sk.Paint(Shader=ag))
+    c.drawCircle(210, 124, 92, sk.Paint(AntiAlias=True, Color=tokens.argb("#34D399", 0.34)))
+    c.drawCircle(116, 232, 86, sk.Paint(AntiAlias=True, Color=tokens.argb("#60A5FA", 0.30)))
+    c.restore()
+    typography.draw_text(c, "NOW STREAMING", 328, 102, 15, tokens.argb("#6EE7B7", 0.85), tokens.FONT_SEMIBOLD, tracking=0.10)
+    typography.draw_text(c, "Midnight Drive", 328, 154, 40, tokens.argb("#FFFFFF", 0.96), tokens.FONT_BOLD, tracking=-0.03)
+    typography.draw_text(c, "Hana & The Drift  ·  Studio Master", 328, 194, 19, tokens.argb("#9CB4B0", 0.85), tokens.FONT_REGULAR)
+    # Spectrum waveform bars
+    heights = [18, 34, 52, 28, 64, 46, 32, 58, 70, 42, 26, 48, 60, 36, 22, 40, 50, 30]
+    for i, bh in enumerate(heights):
+        col = "#34D399" if i < 11 else "#384B4D"
+        c.drawRRect(
+            sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(328 + i * 20, 296 - bh, 11, bh), 5.5, 5.5),
+            sk.Paint(AntiAlias=True, Color=tokens.argb(col, 0.88)),
+        )
+    # Bottom progress rail
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(44, 368, w - 88, 6), 3, 3), sk.Paint(Color=tokens.argb("#FFFFFF", 0.14)))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(44, 368, (w - 88) * 0.62, 6), 3, 3), sk.Paint(Color=tokens.argb("#34D399", 0.92)))
+    c.drawCircle(w / 2.0, 430, 30, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF", 0.94)))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(w / 2.0 - 8, 419, 5.5, 22), 2, 2), sk.Paint(Color=tokens.argb("#0E1719")))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(w / 2.0 + 2.5, 419, 5.5, 22), 2, 2), sk.Paint(Color=tokens.argb("#0E1719")))
+    c.restore()
+    c.drawRRect(rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.5, Color=tokens.argb("#FFFFFF", 0.15)))
+    tiles["player"] = buf.copy()
+
+    # 2. Dark Architectural Turn-by-Turn Navigation Surface (740x520)
+    w, h = 740, 520
+    s, buf = _make_tile_surface(w, h)
+    c = s.getCanvas()
+    rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(0, 0, w, h), 32, 32)
+    c.save()
+    c.clipRRect(rr, doAntiAlias=True)
+    c.drawRect(sk.Rect.MakeXYWH(0, 0, w, h), sk.Paint(Color=tokens.argb("#111722")))
+    # Subtle urban street blocks
+    block_p = sk.Paint(AntiAlias=True, Color=tokens.argb("#1A2332"))
+    for bx, by, bw, bh in (
+        (30, 140, 150, 120), (210, 140, 190, 120), (430, 140, 270, 110),
+        (30, 290, 150, 180), (210, 290, 170, 170), (420, 280, 280, 190),
+    ):
+        c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bx, by, bw, bh), 14, 14), block_p)
+    # Glowing teal navigation route
+    route = sk.Path()
+    route.moveTo(195, 510)
+    route.lineTo(195, 276)
+    route.lineTo(410, 276)
+    route.lineTo(410, 120)
+    c.drawPath(route, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=18, StrokeCap=sk.Paint.kRound_Cap, StrokeJoin=sk.Paint.kRound_Join, Color=tokens.argb("#38BDF8", 0.28)))
+    c.drawPath(route, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=8, StrokeCap=sk.Paint.kRound_Cap, StrokeJoin=sk.Paint.kRound_Join, Color=tokens.argb("#38BDF8", 0.95)))
+    c.drawCircle(195, 368, 14, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF")))
+    c.drawCircle(195, 368, 8, sk.Paint(AntiAlias=True, Color=tokens.argb("#0EA5E9")))
+    # Top navigation banner
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(28, 26, w - 56, 86), 22, 22), sk.Paint(AntiAlias=True, Color=tokens.argb("#0E5A42", 0.96)))
+    typography.draw_text(c, "300 m", 58, 60, 26, tokens.argb("#FFFFFF"), tokens.FONT_BOLD, tnum=True)
+    typography.draw_text(c, "Turn right onto Harbor Blvd", 58, 92, 18, tokens.argb("#C6F6D5"), tokens.FONT_SEMIBOLD)
+    typography.draw_text(c, "12 min", w - 56, 72, 20, tokens.argb("#A7F3D0"), tokens.FONT_SEMIBOLD, align=1.0, center_y=True)
+    c.restore()
+    c.drawRRect(rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.5, Color=tokens.argb("#FFFFFF", 0.15)))
+    tiles["maps"] = buf.copy()
+
+    # 3. Crisp Editorial Reading Article Surface (720x500)
+    w, h = 720, 500
+    s, buf = _make_tile_surface(w, h)
+    c = s.getCanvas()
+    rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(0, 0, w, h), 32, 32)
+    c.save()
+    c.clipRRect(rr, doAntiAlias=True)
+    c.drawRect(sk.Rect.MakeXYWH(0, 0, w, h), sk.Paint(Color=tokens.argb("#FAF9F5")))
+    typography.draw_text(c, "ESSAY  ·  DESIGN & SOUND", 54, 72, 14, tokens.argb(tokens.BRAND_GREEN), tokens.FONT_SEMIBOLD, tracking=0.09)
+    typography.draw_text(c, "Listening without", 54, 130, 44, tokens.argb("#18181B"), tokens.FONT_BOLD, tracking=-0.035)
+    typography.draw_text(c, "losing your place.", 54, 178, 44, tokens.argb("#63636A"), tokens.FONT_BOLD, tracking=-0.035)
+    # Accent pull-quote bar
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(54, 214, 5, 64), 2.5, 2.5), sk.Paint(Color=tokens.argb(tokens.BRAND_GREEN)))
+    typography.draw_text(c, "Great utilities stay quietly present over the work", 76, 238, 19, tokens.argb("#27272A"), tokens.FONT_SEMIBOLD)
+    typography.draw_text(c, "you are already doing, never demanding a tab switch.", 76, 266, 19, tokens.argb("#52525B"), tokens.FONT_REGULAR)
+    # Clean editorial body columns
+    for r_i in range(4):
+        ry = 316 + r_i * 36
+        rw = 590 if r_i != 3 else 410
+        c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(54, ry, rw, 12), 6, 6), sk.Paint(Color=tokens.argb("#E4E4DF")))
+    c.restore()
+    c.drawRRect(rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.5, Color=tokens.argb("#000000", 0.08)))
+    tiles["reader"] = buf.copy()
+
+    # 4. Sleek Modern Messaging / Chat Surface (700x480)
+    w, h = 700, 480
+    s, buf = _make_tile_surface(w, h)
+    c = s.getCanvas()
+    rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(0, 0, w, h), 32, 32)
+    c.save()
+    c.clipRRect(rr, doAntiAlias=True)
+    c.drawRect(sk.Rect.MakeXYWH(0, 0, w, h), sk.Paint(Color=tokens.argb("#15191C")))
+    # Header bar
+    c.drawRect(sk.Rect.MakeXYWH(0, 0, w, 78), sk.Paint(Color=tokens.argb("#1C2226")))
+    c.drawCircle(56, 39, 18, sk.Paint(AntiAlias=True, Color=tokens.argb("#087C59")))
+    typography.draw_text(c, "S", 56, 39, 18, tokens.argb("#FFFFFF"), tokens.FONT_BOLD, align=0.5, center_y=True)
+    typography.draw_text(c, "Studio Group", 90, 34, 19, tokens.argb("#FFFFFF"), tokens.FONT_SEMIBOLD, center_y=True)
+    typography.draw_text(c, "3 online", 90, 56, 13, tokens.argb("#6EE7B7"), tokens.FONT_REGULAR, center_y=True)
+    # Incoming bubble
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(40, 110, 430, 74), 22, 22), sk.Paint(AntiAlias=True, Color=tokens.argb("#222B30")))
+    typography.draw_text(c, "Wait, what is the chorus line in that", 64, 138, 17.5, tokens.argb("#E6EDF0"), tokens.FONT_REGULAR)
+    typography.draw_text(c, "Korean track you sent earlier?", 64, 164, 17.5, tokens.argb("#E6EDF0"), tokens.FONT_REGULAR)
+    # Outgoing emerald bubble
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(220, 212, 440, 74), 22, 22), sk.Paint(AntiAlias=True, Color=tokens.argb("#0D5C43")))
+    typography.draw_text(c, "Sending it now — lyrics are floating", 244, 240, 17.5, tokens.argb("#FFFFFF"), tokens.FONT_SEMIBOLD)
+    typography.draw_text(c, "right over my chat with romaja on.", 244, 266, 17.5, tokens.argb("#D1FAE5"), tokens.FONT_REGULAR)
+    # Second incoming bubble
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(40, 314, 340, 58), 22, 22), sk.Paint(AntiAlias=True, Color=tokens.argb("#222B30")))
+    typography.draw_text(c, "No way, installing right now.", 64, 343, 17.5, tokens.argb("#E6EDF0"), tokens.FONT_REGULAR, center_y=True)
+    c.restore()
+    c.drawRRect(rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.5, Color=tokens.argb("#FFFFFF", 0.14)))
+    tiles["chat"] = buf.copy()
+
+    return tiles
+
+
+def draw_hero_floating_pill(
+    canvas: sk.Canvas,
+    cx: float,
+    cy: float,
+    w: float,
+    h: float,
+    *,
+    track_label: str,
+    prev_line: str,
+    active_line: str,
+    next_line: str,
+    line_slide_dy: float = 0.0,
+    progress: float = 0.42,
+    t: float = 0.0,
+    emerald_rim: float = 0.15,
+    alpha: float = 1.0,
+) -> tuple[float, float, float, float]:
+    """Draw the signature sculpted Floating Lyrics glass pill centered at (cx, cy)."""
+    x, y = cx - w / 2.0, cy - h / 2.0
+    rrect = draw_glass_card(canvas, x, y, w, h, radius=32.0, dark=True, alpha=alpha, shadow_strength=1.25, emerald_rim=emerald_rim)
+
+    canvas.save()
+    canvas.clipRRect(rrect, doAntiAlias=True)
+
+    # Top chrome row
+    surfaces.draw_app_icon(canvas, x + 28, y + 22, 34, shadow=False)
+    typography.draw_text(canvas, track_label, x + 76, y + 39, 19.0, tokens.argb("#C2D4CC", 0.92 * alpha), tokens.FONT_SEMIBOLD, center_y=True)
+    # Live equalizer bars top-right
+    for i in range(4):
+        bh = 8 + 11 * abs(math.sin(t * (6.2 + i * 1.3) + i * 0.9))
+        canvas.drawRRect(
+            sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + w - 58 + i * 8, y + 48 - bh, 4.5, bh), 2.25, 2.25),
+            sk.Paint(AntiAlias=True, Color=tokens.argb("#34D399", 0.92 * alpha)),
+        )
+    canvas.drawLine(x + 26, y + 72, x + w - 26, y + 72, sk.Paint(Color=tokens.argb("#FFFFFF", 0.09 * alpha), StrokeWidth=1.0))
+
+    # Lyric body (clipped cleanly for crisp vertical line advance)
+    body_rect = sk.Rect.MakeLTRB(x + 24, y + 78, x + w - 24, y + h - 42)
+    canvas.save()
+    canvas.clipRect(body_rect)
+    mid_y = y + 78 + (h - 120) * 0.5 + line_slide_dy
+
+    # Active emerald highlight pill behind current lyric
+    band_l, band_t, band_r, band_b = x + 28, mid_y - 38, x + w - 28, mid_y + 38
+    canvas.drawRRect(
+        sk.RRect.MakeRectXY(sk.Rect.MakeLTRB(band_l, band_t, band_r, band_b), 18, 18),
+        sk.Paint(AntiAlias=True, Color=tokens.argb("#34D399", 0.13 * alpha)),
+    )
+    canvas.drawRRect(
+        sk.RRect.MakeRectXY(sk.Rect.MakeLTRB(band_l + 4, band_t + 12, band_l + 10, band_b - 12), 3, 3),
+        sk.Paint(AntiAlias=True, Color=tokens.argb("#6EE7B7", 0.96 * alpha)),
+    )
+
+    if prev_line:
+        typography.draw_text(canvas, prev_line, x + 56, mid_y - 68, 22.0, tokens.argb("#9CB2A8", 0.44 * alpha), tokens.FONT_REGULAR, center_y=True)
+    typography.draw_text(canvas, active_line, x + 56, mid_y, 41.0, tokens.argb("#E6FFF3", alpha), tokens.FONT_BOLD, tracking=-0.025, center_y=True)
+    if next_line:
+        typography.draw_text(canvas, next_line, x + 56, mid_y + 68, 23.0, tokens.argb("#B6C8C0", 0.64 * alpha), tokens.FONT_REGULAR, center_y=True)
+    canvas.restore()
+
+    # Ultra-clean bottom progress hairline
+    bar_x, bar_y, bar_w = x + 28, y + h - 22, w - 56
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bar_x, bar_y, bar_w, 4.5), 2.25, 2.25), sk.Paint(Color=tokens.argb("#FFFFFF", 0.14 * alpha)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bar_x, bar_y, bar_w * max(0.05, min(1.0, progress)), 4.5), 2.25, 2.25), sk.Paint(Color=tokens.argb("#6EE7B7", 0.94 * alpha)))
+
+    canvas.restore()
+    return (band_l, band_t, band_r, band_b)
+
+
+# ── Beat 3: Dirty-Title Cleaning via kinetic.SharedText ───────────────────────
+@lru_cache(maxsize=1)
+def get_dirty_title_shared() -> kt.SharedText:
+    """Build kinetic.SharedText morphing noisy player title -> clean title on the exact baseline."""
+    dirty = lt.shape(tokens.FONT_SEMIBOLD, "Midnight Drive (Official MV) [4K]", tracking=-0.02).place(
+        40.0, 960.0, 334.8, align=0.5, center_ink=True
+    )
+    clean = lt.shape(tokens.FONT_SEMIBOLD, "Midnight Drive", tracking=-0.02).place(
+        40.0, 960.0, dirty.baseline, align=0.5, center_ink=False
+    )
+    return kt.SharedText(dirty, clean, "Midnight Drive")
+
+
+# ── Beat 4: fx.Transfer Ink Particles (Hangul -> Offline Pronunciation & AI Translation) ──
+def _rasterize_text_alpha(
+    text: str,
+    size: float,
+    font_path: str,
+    crop_w: int,
+    crop_h: int,
+    x_pos: float,
+    y_pos: float,
+    *,
+    align: float = 0.5,
+    tracking: float = -0.015,
+) -> np.ndarray:
+    """Render a crisp single-line glyph coverage mask in [0, 1] float32 inside (crop_h, crop_w)."""
+    buf = np.zeros((crop_h, crop_w, 4), dtype=np.uint8)
+    info = sk.ImageInfo.Make(crop_w, crop_h, sk.ColorType.kRGBA_8888_ColorType, sk.AlphaType.kPremul_AlphaType)
+    surf = sk.Surface.MakeRasterDirect(info, buf)
+    typography.draw_text(
+        surf.getCanvas(),
+        text,
+        x_pos,
+        y_pos,
+        size,
+        tokens.argb("#FFFFFF", 1.0),
+        font_path,
+        align=align,
+        tracking=tracking,
+        center_y=True,
+    )
+    return (buf[..., 3].astype(np.float32)) / 255.0
+
+
+@lru_cache(maxsize=1)
+def build_ink_transfers() -> dict:
+    """Precompute tight-crop fx.Transfer ink particle engines for Beat 4."""
+    # Crop covers centered foreign lyric stack: x in [260, 1660] (w=1400), y in [250, 720] (h=470)
+    cw, ch = 1400, 470
+    ox, oy = 260, 250
+    hangul_text = "밤하늘 아래 불빛이 번져"
+    pron_text = "bam-ha-neul a-rae bul-bi-chi beon-jyeo"
+    trans_text = "Beneath the night sky, city lights bloom"
+
+    m_hangul = _rasterize_text_alpha(hangul_text, 82.0, tokens.FONT_KR_BOLD, cw, ch, cw / 2.0, 118.0, tracking=-0.02)
+    m_pron = _rasterize_text_alpha(pron_text, 38.0, tokens.FONT_SEMIBOLD, cw, ch, cw / 2.0, 232.0, tracking=-0.01)
+    m_trans = _rasterize_text_alpha(trans_text, 44.0, tokens.FONT_ITALIC, cw, ch, cw / 2.0, 326.0, tracking=-0.01)
+
+    t_pron = fx.Transfer(m_hangul, m_pron, count=4200, seed=19, stagger=0.28, bend=(0, 36), spread=8)
+    t_trans = fx.Transfer(m_pron, m_trans, count=3800, seed=31, stagger=0.26, bend=(0, 32), spread=7)
+    return {
+        "origin": (ox, oy),
+        "size": (cw, ch),
+        "m_hangul": m_hangul,
+        "m_pron": m_pron,
+        "m_trans": m_trans,
+        "t_pron": t_pron,
+        "t_trans": t_trans,
+    }
+
+
+def composite_ink_mask(
+    rgb: np.ndarray,
+    mask: np.ndarray,
+    origin: tuple[int, int],
+    color_hex: str,
+    alpha: float = 1.0,
+) -> np.ndarray:
+    """Fast linear alpha-composite of a float32 [0,1] glyph/particle coverage mask onto RGB."""
+    if alpha <= 0.005:
+        return rgb
+    ox, oy = origin
+    ch, cw = mask.shape
+    cov = (mask * alpha)[..., None]
+    col = np.array(tokens.rgb(color_hex), dtype=np.float32)[None, None, :]
+    patch = rgb[oy : oy + ch, ox : ox + cw].astype(np.float32)
+    blended = patch * (1.0 - cov) + col * cov
+    out = rgb.copy()
+    out[oy : oy + ch, ox : ox + cw] = np.rint(blended).clip(0, 255).astype(np.uint8)
+    return out
+
+
+# ── Beat 4 & Beat 2: fx.rack Focus-Arrival Premultiplied Patches ─────────────
+@lru_cache(maxsize=16)
+def build_glass_pill_patch(
+    label: str,
+    bg_hex: str,
+    text_hex: str,
+    border_hex: str,
+    dot_hex: str | None = None,
+    size: float = 20.0,
+    height: float = 52.0,
+    pad_x: float = 24.0,
+) -> np.ndarray:
+    """Pre-render a padded premultiplied RGBA glass pill ready for fx.rack focus arrivals."""
+    adv, _ = typography.measure_text(label, size, tokens.FONT_SEMIBOLD)
+    dot_extra = 18.0 if dot_hex else 0.0
+    pw = int(math.ceil(adv + pad_x * 2 + dot_extra))
+    ph = int(math.ceil(height))
+    pad = 44  # generous padding for fx.rack shift & Gaussian blur
+    w, h = pw + pad * 2, ph + pad * 2
+    s, buf = _make_tile_surface(w, h)
+    c = s.getCanvas()
+    rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(pad, pad, pw, ph), ph / 2.0, ph / 2.0)
+    c.drawRRect(rr, sk.Paint(AntiAlias=True, Color=tokens.argb(bg_hex, 0.92)))
+    c.drawRRect(rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.6, Color=tokens.argb(border_hex, 0.65)))
+    tx = pad + pad_x
+    if dot_hex:
+        c.drawCircle(tx + 5, pad + ph / 2.0, 5.0, sk.Paint(AntiAlias=True, Color=tokens.argb(dot_hex, 1.0)))
+        tx += 18.0
+    typography.draw_text(c, label, tx, pad + ph / 2.0, size, tokens.argb(text_hex, 1.0), tokens.FONT_SEMIBOLD, center_y=True)
+    return buf.copy()
+
+
+@lru_cache(maxsize=8)
+def build_text_patch(
+    text: str,
+    size: float,
+    color_hex: str,
+    font_path: str = tokens.FONT_BOLD,
+    tracking: float = -0.03,
+) -> np.ndarray:
+    """Pre-render a centered, padded premultiplied RGBA text patch for fx.rack focus arrivals."""
+    adv, (_, top, _, bot) = typography.measure_text(text, size, font_path, tracking=tracking)
+    pad = 54
+    w = int(math.ceil(adv)) + pad * 2
+    h = int(math.ceil(bot - top)) + pad * 2
+    s, buf = _make_tile_surface(w, h)
+    typography.draw_text(
+        s.getCanvas(),
+        text,
+        w / 2.0,
+        h / 2.0,
+        size,
+        tokens.argb(color_hex, 1.0),
+        font_path,
+        align=0.5,
+        tracking=tracking,
+        center_y=True,
+    )
+    return buf.copy()
+
+
+# ── Beat 5: Cellular fx.Front.from_mask Advancing Matte ──────────────────────
+@lru_cache(maxsize=1)
+def build_stage_eruption_front() -> fx.Front:
+    """Create a refined micro-cellular fx.Front seeded directly from the active emerald bar."""
+    mask = np.zeros((tokens.HEIGHT, tokens.WIDTH), dtype=np.float32)
+    mask[402:442, 320:1600] = 1.0
+    return fx.Front.from_mask(mask, cell=7, jitter=0.05, seed=17)
+
+
+# ── Beat 6: Apple Music Sing-Grade Fullscreen Karaoke Stage with DOF + fx.spill ──
+def draw_cinema_karaoke_stage(
+    target: surfaces.DirectSurface,
+    t: float,
+    stage_t: float,
+    frame: int,
+    *,
+    lines: list[dict],
+    track_title: str = "Small Hours",
+    artist: str = "Floating Lyrics · Studio",
+    stage_duration: float = 7.45,
+) -> np.ndarray:
+    """Render ZERO-caption full-bleed concert Karaoke Stage with optical DOF blur,
+    subtle 3% cinematic push-in, KaraokeInterludeDots, and fx.spill syllable linear bloom."""
+    # Deep nocturnal ambient light mesh (drifting emerald, midnight teal, subtle indigo)
+    orbs = [
+        (460.0 + 130.0 * math.sin(stage_t * 0.42), 280.0 + 70.0 * math.cos(stage_t * 0.34), 760.0, "#105844", 0.72),
+        (1460.0 - 110.0 * math.cos(stage_t * 0.38), 790.0 - 65.0 * math.sin(stage_t * 0.36), 700.0, "#172A58", 0.64),
+        (980.0 + 90.0 * math.sin(stage_t * 0.55 + 1.2), 540.0 + 45.0 * math.cos(stage_t * 0.48), 540.0, "#0E4B49", 0.44),
+    ]
+    fill_ambient_mesh(target, t, base_top="#0A1916", base_bot="#060A0C", orbs=orbs)
+    canvas = target.canvas
+
+    # Minimal authentic /stage top chrome (ZERO PowerPoint headline!)
+    surfaces.draw_app_icon(canvas, 76, 48, 44, shadow=False)
+    typography.draw_text(canvas, track_title, 136, 62, 22, tokens.argb("#FFFFFF", 0.94), tokens.FONT_SEMIBOLD, center_y=True)
+    typography.draw_text(canvas, artist, 136, 86, 15, tokens.argb("#9CB5AA", 0.76), tokens.FONT_REGULAR, center_y=True)
+
+    # Top-right Pro Karaoke pill symmetrically aligned to WIDTH - 76
+    pro_label = "Karaoke Mode  ·  PRO"
+    pro_adv, _ = typography.measure_text(pro_label, 15.5, tokens.FONT_SEMIBOLD)
+    pro_w = pro_adv + 32.0 + 14.0
+    surfaces.draw_pill(
+        canvas,
+        tokens.WIDTH - 76.0 - pro_w,
+        52,
+        pro_label,
+        bg_color=tokens.argb("#113429", 0.92),
+        text_color=tokens.argb("#6EE7B7", 1.0),
+        border_color=tokens.argb("#34D399", 0.52),
+        size=15.5,
+        height=38.0,
+        pad_x=16.0,
+        dot_color=tokens.argb("#34D399", 1.0),
+    )
+
+    # Determine active line & smooth spring-like scroll
+    active_idx = 0
+    for idx, item in enumerate(lines):
+        if stage_t >= item["start"]:
+            active_idx = idx
+    scroll_pos = float(active_idx)
+    if active_idx > 0:
+        dt = stage_t - lines[active_idx]["start"]
+        if dt < 0.40:
+            e = 1.0 - (1.0 - max(0.0, dt / 0.40)) ** 3
+            scroll_pos = (active_idx - 1) + e
+
+    # Subtle 3.2% cinematic push-in across the chorus
+    cam_scale = 1.0 + 0.032 * max(0.0, min(1.0, stage_t / stage_duration))
+    focal_y = 538.0
+    row_gap = 158.0
+
+    # Animated KaraokeInterludeDots lead-in cue (first 0.58s of stage before lyric 1 sweeps)
+    if stage_t < 0.68:
+        dot_alpha = (1.0 - st.travel(stage_t, 0.45, 0.68)) * st.arrive(stage_t, 0.0, 0.16)
+        if dot_alpha > 0.02:
+            for d_i in range(3):
+                pulse = 0.55 + 0.45 * math.sin(stage_t * 14.0 - d_i * 0.95)
+                dx = tokens.WIDTH / 2.0 + (d_i - 1) * 26.0
+                r = 6.5 + 2.2 * pulse
+                canvas.drawCircle(
+                    dx,
+                    focal_y - 122.0,
+                    r,
+                    sk.Paint(AntiAlias=True, Color=tokens.argb("#6EE7B7", (0.45 + 0.55 * pulse) * dot_alpha)),
+                )
+
+    canvas.save()
+    canvas.clipRect(sk.Rect.MakeLTRB(0, 125, tokens.WIDTH, 945))
+    canvas.translate(tokens.WIDTH / 2.0, focal_y)
+    canvas.scale(cam_scale, cam_scale)
+    canvas.translate(-tokens.WIDTH / 2.0, -focal_y)
+
+    # Track the active syllable sweep frontier in screen coordinates for real fx.spill linear bloom!
+    bloom_pt: tuple[float, float] | None = None
+
+    for idx, item in enumerate(lines):
+        rel = idx - scroll_pos
+        y = focal_y + rel * row_gap
+        if y < 90 or y > 990:
+            continue
+        dist = abs(rel)
+        if dist < 0.52:
+            scale_t = max(0.0, 1.0 - dist * 1.2)
+            sz = 76.0 + 12.0 * scale_t  # Monumental 88px active display lyric!
+            typography.draw_karaoke_line(
+                canvas,
+                item["words"],
+                stage_t,
+                tokens.WIDTH / 2.0,
+                y,
+                sz,
+                font_path=tokens.FONT_BOLD,
+                unswept_alpha=0.28,
+                line_alpha=1.0,
+            )
+            # Locate exact active syllable frontier for real fx.spill linear-light bloom
+            words_tuple = tuple(w for w, _, _ in item["words"])
+            _, _, segs = typography._karaoke_line_cache(tokens.FONT_BOLD, words_tuple, round(sz * 2) * 5)
+            for (_, w_start, w_end), (_, (wl, wt, wr, wb)) in zip(item["words"], segs):
+                if w_start <= stage_t <= w_end:
+                    p = (stage_t - w_start) / max(1e-4, w_end - w_start)
+                    sx = tokens.WIDTH / 2.0 + (wl + (wr - wl) * p) * cam_scale
+                    sy = focal_y + (y - focal_y + (wt + wb) * 0.5) * cam_scale
+                    bloom_pt = (sx, sy)
+                    break
+        else:
+            # TRUE optical depth-of-field Gaussian blur on adjacent/far rows!
+            dof_sigma = 3.2 if dist < 1.35 else 6.8
+            alpha = max(0.14, 0.44 - 0.16 * (dist - 1.0)) if rel < 0 else max(0.14, 0.34 - 0.12 * (dist - 1.0))
+            full_text = " ".join(w for w, _, _ in item["words"])
+            typography.draw_text(
+                canvas,
+                full_text,
+                tokens.WIDTH / 2.0,
+                y,
+                58.0,
+                tokens.argb("#D6ECE3" if rel < 0 else "#C5DDD4", alpha),
+                tokens.FONT_SEMIBOLD,
+                align=0.5,
+                tracking=-0.025,
+                blur_sigma=dof_sigma,
+            )
+
+    canvas.restore()
+
+    # Ultra-minimal bottom stage playback rail
+    bar_w = 880.0
+    bar_x = (tokens.WIDTH - bar_w) / 2.0
+    bar_y = 988.0
+    prog = max(0.0, min(1.0, (stage_t + 1.4) / (stage_duration + 2.4)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bar_x, bar_y, bar_w, 4.0), 2.0, 2.0), sk.Paint(Color=tokens.argb("#FFFFFF", 0.14)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bar_x, bar_y, bar_w * prog, 4.0), 2.0, 2.0), sk.Paint(Color=tokens.argb("#6EE7B7", 0.92)))
+    canvas.drawCircle(bar_x + bar_w * prog, bar_y + 2.0, 6.5, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF")))
+    sec_cur = int(15 + stage_t)
+    typography.draw_text(canvas, f"0:{sec_cur:02d}", bar_x - 20, bar_y + 2.0, 14.5, tokens.argb("#9CB5AA", 0.80), tokens.FONT_SEMIBOLD, align=1.0, center_y=True, tnum=True)
+    typography.draw_text(canvas, "1:08", bar_x + bar_w + 20, bar_y + 2.0, 14.5, tokens.argb("#9CB5AA", 0.65), tokens.FONT_SEMIBOLD, align=0.0, center_y=True, tnum=True)
+
+    rgb = target.to_rgb()
+
+    # Real fx.spill linear-light anamorphic halation gliding subtly across the active syllable!
+    if bloom_pt is not None:
+        bx, by = int(round(bloom_pt[0])), int(round(bloom_pt[1]))
+        rx, ry = 280, 190  # > 3.5 * radius so Gaussian tail decays cleanly to 0 before crop edge
+        cl, ct = max(0, bx - rx), max(0, by - ry)
+        cr, cb = min(tokens.WIDTH, bx + rx), min(tokens.HEIGHT, by + ry)
+        if cr > cl + 20 and cb > ct + 20:
+            crop = np.ascontiguousarray(rgb[ct:cb, cl:cr])
+            ch, cw = crop.shape[:2]
+            yy, xx = np.indices((ch, cw), dtype=np.float32)
+            dx = (xx - (bx - cl)) / 44.0
+            dy = (yy - (by - ct)) / 24.0
+            emitter = np.exp(-0.5 * (dx * dx + dy * dy)).astype(np.float32)
+            lit = fx.spill(crop, emitter, tokens.rgb("#B9F6DE"), radius=46.0, gain=0.34)
+            rgb = rgb.copy()
+            rgb[ct:cb, cl:cr] = lit
+
+    return apply_cinema_grain(rgb, frame, strength=1)
+
+
+# ── Beat 7: Sculptural Brand Finale (168px Icon + Specular Sweep + Optical Center) ──
+def draw_sculptural_finale(
+    target: surfaces.DirectSurface,
+    t: float,
+    t_land: float,
+    t_settled: float,
+) -> np.ndarray:
+    """Render the luminous studio paper finale: 168px official app mark with gentle specular
+    sweep + tight-tracked 84px Floating Lyrics + Android/Google Play/web pill, 100% static after t_settled."""
+    fill_studio_paper(target)
+    canvas = target.canvas
+
+    is_static = t >= t_settled
+    p_icon = 1.0 if is_static else st.arrive(t, t_land, t_land + 0.42)
+    p_word = 1.0 if is_static else st.arrive(t, t_land + 0.10, t_land + 0.56)
+    p_pill = 1.0 if is_static else st.arrive(t, t_land + 0.22, t_land + 0.68)
+
+    icon_sz = 168.0
+    # Total visual stack height ~ 168 + 42 + 78 + 26 + 34 + 38 + 48 = 434px -> optically centered at Y=540
+    top_y = (tokens.HEIGHT - 434.0) / 2.0 - 4.0
+    cx = tokens.WIDTH / 2.0
+
+    # Sculptural 168px official icon with multi-layer soft ambient/contact shadow
+    ic_scale = 0.90 + 0.10 * p_icon
+    ic_dy = 18.0 * (1.0 - p_icon)
+    ic_cy = top_y + icon_sz / 2.0 + ic_dy
+
+    canvas.save()
+    canvas.translate(cx, ic_cy)
+    canvas.scale(ic_scale, ic_scale)
+    # Silky Gaussian two-layer studio shadow beneath official squircle (zero hard edges!)
+    rad = icon_sz * 0.235
+    draw_soft_shadow(canvas, -icon_sz / 2.0, -icon_sz / 2.0, icon_sz, icon_sz, rad, dy=22.0, sigma=24.0, color_hex="#1E3A5F", alpha=0.26 * p_icon)
+    draw_soft_shadow(canvas, -icon_sz / 2.0, -icon_sz / 2.0, icon_sz, icon_sz, rad, dy=7.0, sigma=8.0, color_hex="#0F172A", alpha=0.14 * p_icon)
+    surfaces.draw_app_icon(canvas, -icon_sz / 2.0, -icon_sz / 2.0, icon_sz, shadow=False)
+
+    # Gentle diagonal specular light sheen sweeping across icon BEFORE t_settled (strictly 0 once static!)
+    if not is_static and t_land + 0.18 < t < t_settled - 0.05:
+        sw_p = st.travel(t, t_land + 0.18, t_settled - 0.05, power=1.8)
+        rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(-icon_sz / 2.0, -icon_sz / 2.0, icon_sz, icon_sz), rad, rad)
+        canvas.save()
+        canvas.clipRRect(rr, doAntiAlias=True)
+        sx = -icon_sz * 1.1 + sw_p * icon_sz * 2.2
+        sh = sk.GradientShader.MakeLinear(
+            points=[(sx - 44, -icon_sz / 2), (sx + 44, icon_sz / 2)],
+            colors=[tokens.argb("#FFFFFF", 0.0), tokens.argb("#FFFFFF", 0.38 * math.sin(math.pi * sw_p)), tokens.argb("#FFFFFF", 0.0)],
+            positions=[0.0, 0.5, 1.0],
+        )
+        canvas.drawRect(sk.Rect.MakeXYWH(-icon_sz / 2.0, -icon_sz / 2.0, icon_sz, icon_sz), sk.Paint(Shader=sh))
+        canvas.restore()
+    canvas.restore()
+
+    # Tight-tracked 84px "Floating Lyrics" wordmark
+    if p_word > 0.01:
+        blur_w = 0.0 if is_static else 4.5 * (1.0 - p_word)
+        typography.draw_text(
+            canvas,
+            "Floating Lyrics",
+            cx,
+            top_y + icon_sz + 76.0 + 16.0 * (1.0 - p_word),
+            84.0,
+            tokens.argb(tokens.INK, p_word),
+            tokens.FONT_BOLD,
+            align=0.5,
+            tracking=-0.038,
+            center_y=True,
+            blur_sigma=blur_w,
+        )
+        typography.draw_text(
+            canvas,
+            "Your lyrics. Over every app.",
+            cx,
+            top_y + icon_sz + 148.0 + 14.0 * (1.0 - p_word),
+            34.0,
+            tokens.argb(tokens.MUTED, 0.94 * p_word),
+            tokens.FONT_REGULAR,
+            align=0.5,
+            tracking=-0.018,
+            center_y=True,
+        )
+
+    # Clean unified Android · Google Play · floating-lyrics.web.app pill
+    if p_pill > 0.01:
+        pill_label = "Android  ·  Google Play  ·  floating-lyrics.web.app"
+        adv, _ = typography.measure_text(pill_label, 19.0, tokens.FONT_SEMIBOLD)
+        pw = adv + 52.0 + 16.0
+        px = cx - pw / 2.0
+        py = top_y + icon_sz + 206.0 + 12.0 * (1.0 - p_pill)
+        surfaces.draw_pill(
+            canvas,
+            px,
+            py,
+            pill_label,
+            bg_color=tokens.argb(tokens.INK, p_pill),
+            text_color=tokens.argb(tokens.WHITE, p_pill),
+            size=19.0,
+            pad_x=26.0,
+            height=48.0,
+            dot_color=tokens.argb(tokens.ICON_NOTE_GREEN, p_pill),
+        )
+
+    return target.to_rgb()
