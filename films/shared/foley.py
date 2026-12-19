@@ -159,4 +159,21 @@ def generate_studio_foley(out_dir: Path) -> dict[str, Path]:
     ) * env
     files["finale_resolve"] = _write_wav(out_dir / "finale_resolve.wav", np.column_stack([f_l, f_r]))
 
+    # 8. Luminous glass-prism scan sweep (for Beat 4A live Japanese prism sweep, stereo L->R pan, peak at 340ms)
+    dur = 0.92
+    n = int(RATE * dur)
+    t = np.linspace(0, dur, n, endpoint=False)
+    env = np.exp(-0.5 * ((t - 0.34) / np.where(t < 0.34, 0.16, 0.24)) ** 2)
+    air = _bandpass(rng.normal(0, 1, (n, 2)), 1400, 5600, order=3) * env[:, None] * 0.35
+    # Rising crystalline harmonic sweep (E5 -> B5 -> F#6 -> C#7) moving left -> right
+    pan_r = np.clip(0.20 + 0.72 * (t / dur), 0.1, 0.95)
+    pan_l = np.sqrt(1.0 - pan_r ** 2)
+    tone = (
+        np.sin(2 * np.pi * (659.25 + 90.0 * (t / dur)) * t) * 0.26
+        + np.sin(2 * np.pi * (987.77 + 120.0 * (t / dur)) * t) * 0.18
+        + np.sin(2 * np.pi * 1479.98 * t) * 0.12
+    ) * env
+    prism = air + np.column_stack([tone * pan_l, tone * pan_r])
+    files["prism_sweep"] = _write_wav(out_dir / "prism_sweep.wav", prism)
+
     return files

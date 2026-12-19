@@ -119,6 +119,37 @@ def draw_text(
     return (l + x, t + y, r + x, b + y)
 
 
+def draw_two_tone_headline(
+    canvas: sk.Canvas,
+    part_a: str,
+    part_b: str,
+    cx: float,
+    cy: float,
+    size: float,
+    color_a: int,
+    color_b: int,
+    font_path: str = tokens.FONT_BOLD,
+    *,
+    tracking: float = -0.036,
+    blur_sigma: float = 0.0,
+) -> None:
+    """Draw a centered two-color single-line headline with BOTH spans locked to the exact
+    same typographic baseline (zero vertical jitter from differing ascenders/descenders)."""
+    full = f"{part_a} {part_b}"
+    full_adv, (_, ink_t, _, ink_b) = measure_text(full, size, font_path, tracking=tracking)
+    pre_adv, _ = measure_text(f"{part_a} ", size, font_path, tracking=tracking)
+    lx = cx - full_adv / 2.0
+    baseline_y = cy - (ink_t + ink_b) * 0.5
+    draw_text(
+        canvas, part_a, lx, baseline_y, size, color_a, font_path,
+        align=0.0, tracking=tracking, center_y=False, blur_sigma=blur_sigma,
+    )
+    draw_text(
+        canvas, part_b, lx + pre_adv, baseline_y, size, color_b, font_path,
+        align=0.0, tracking=tracking, center_y=False, blur_sigma=blur_sigma,
+    )
+
+
 def draw_editorial_headline(
     canvas: sk.Canvas,
     clause_a: str,
@@ -193,8 +224,11 @@ def draw_karaoke_line(
     font_path: str = tokens.FONT_BOLD,
     unswept_alpha: float = 0.30,
     line_alpha: float = 1.0,
+    word_scale_lift: float = 0.05,
+    flat_line_mode: bool = False,
 ) -> tuple[float, float, float, float]:
-    """Render a Pro Karaoke Mode line with smooth 60fps word-level left-to-right sweep."""
+    """Render a Pro Karaoke Mode line with smooth 60fps word-level left-to-right sweep
+    and subtle 1.05x active-word optical scale lift (or flat whole-line mode for A/B contrast)."""
     # Quantize size to 0.5px so scaling into center stays silky while hitting cache
     size_q = round(size * 2) * 5
     words_tuple = tuple(w for w, _, _ in words)
@@ -203,45 +237,73 @@ def draw_karaoke_line(
     canvas.save()
     canvas.translate(x_center, y_baseline)
 
+    if flat_line_mode:
+        # Flat, static whole-line highlight (used in Beat 5A before Word-by-word Karaoke snaps in)
+        flat_paint = sk.Paint(
+            AntiAlias=True,
+            Color=tokens.argb("#DCE5E1", 0.78 * line_alpha),
+        )
+        canvas.drawPath(full_path, flat_paint)
+        canvas.restore()
+        l_ink, t_ink, r_ink, b_ink = full_ink
+        return (l_ink + x_center, t_ink + y_baseline, r_ink + x_center, b_ink + y_baseline)
+
     base_paint = sk.Paint(
         AntiAlias=True,
         Color=tokens.argb(tokens.STAGE_KARAOKE_UNSWEPT, unswept_alpha * line_alpha),
     )
-    canvas.drawPath(full_path, base_paint)
-
     swept_paint = sk.Paint(
         AntiAlias=True,
         Color=tokens.argb(tokens.STAGE_KARAOKE_SWEPT, line_alpha),
     )
     glow_paint = sk.Paint(
         AntiAlias=True,
-        Color=tokens.argb(tokens.STAGE_KARAOKE_EDGE, 0.52 * line_alpha),
+        Color=tokens.argb(tokens.STAGE_KARAOKE_EDGE, 0.56 * line_alpha),
     )
     glow_paint.setMaskFilter(sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, 8.0))
 
+    # Draw per-word so an actively sung word lifts smoothly by 1.05x around its optical center
+    # without leaving a double-ghost underneath!
     for (_, w_start, w_end), (seg_path, (wl, wt, wr, wb)) in zip(words, segs):
         if stage_t <= w_start:
+            canvas.drawPath(seg_path, base_paint)
             continue
-        clip_top = wt - 24.0
-        clip_bot = wb + 24.0
+
+        clip_top = wt - 28.0
+        clip_bot = wb + 28.0
         if stage_t >= w_end:
             p = 1.0
         else:
             p = max(0.0, min(1.0, (stage_t - w_start) / max(1e-4, w_end - w_start)))
 
-        active_bump = -3.0 * (4.0 * p * (1.0 - p)) if 0.0 < p < 1.0 else 0.0
+        bell = (4.0 * p * (1.0 - p)) if 0.0 < p < 1.0 else 0.0
+        active_bump = -3.8 * bell
+        w_sc = 1.0 + word_scale_lift * bell
+        wcx = (wl + wr) * 0.5
+        wcy = (wt + wb) * 0.5
         sweep_x = wl - 2.0 + (wr - wl + 6.0) * p
 
         canvas.save()
+        if w_sc != 1.0 or active_bump != 0.0:
+            canvas.translate(wcx, wcy + active_bump)
+            canvas.scale(w_sc, w_sc)
+            canvas.translate(-wcx, -wcy)
+
+        # Draw unswept remainder of the active word
+        if p < 1.0:
+            canvas.drawPath(seg_path, base_paint)
+
+        # Draw luminous swept portion clipped cleanly to the moving frontier
+        canvas.save()
         canvas.clipRect(sk.Rect.MakeLTRB(wl - 18.0, clip_top, sweep_x, clip_bot))
-        if active_bump != 0.0:
-            canvas.translate(0.0, active_bump)
         if 0.04 < p < 0.98:
             canvas.save()
-            canvas.clipRect(sk.Rect.MakeLTRB(sweep_x - 36.0, clip_top, sweep_x + 4.0, clip_bot))
+            canvas.clipRect(sk.Rect.MakeLTRB(sweep_x - 38.0, clip_top, sweep_x + 4.0, clip_bot))
             canvas.drawPath(seg_path, glow_paint)
             canvas.restore()
         canvas.drawPath(seg_path, swept_paint)
+        canvas.restore()
+
         canvas.restore()
 
     canvas.restore()

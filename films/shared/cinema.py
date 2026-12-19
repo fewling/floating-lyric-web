@@ -1388,3 +1388,576 @@ def draw_sculptural_android_phone(
     # Subtle recessed OLED glass inner rim
     canvas.drawRRect(scr_rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.2, Color=tokens.argb("#FFFFFF", 0.10)))
     return strip_rect
+
+
+# ── V4 Beat 4: Multi-Script Light-Prism Sing-Along (Japanese -> Korean fx.Transfer) ──
+@lru_cache(maxsize=1)
+def build_multiscript_ink_transfers() -> dict:
+    """Precompute tight-crop masks & fx.Transfer glyph particle morphs for V4 Beat 4:
+    Japanese ('夜風が窓を叩く') -> Korean ('밤하늘 아래 불빛이 번져') on the exact optical baseline."""
+    cw, ch = 1480, 440
+    ox, oy = 220, 268
+
+    jp_lyric = "夜風が窓を叩く"
+    jp_pron = "yo-ka-ze  ga  ma-do  o  ta-ta-ku"
+    jp_trans = "A night breeze taps the glass"
+
+    kr_lyric = "밤하늘 아래 불빛이 번져"
+    kr_pron = "bam-ha-neul  a-rae  bul-bi-chi  beon-jyeo"
+    kr_trans = "Beneath the night sky, city lights bloom"
+
+    m_jp = _rasterize_text_alpha(jp_lyric, 88.0, tokens.FONT_JP_BOLD, cw, ch, cw / 2.0, 114.0, tracking=0.02)
+    m_jp_pron = _rasterize_text_alpha(jp_pron, 35.0, tokens.FONT_SEMIBOLD, cw, ch, cw / 2.0, 232.0, tracking=-0.01)
+    m_jp_trans = _rasterize_text_alpha(jp_trans, 43.0, tokens.FONT_ITALIC, cw, ch, cw / 2.0, 326.0, tracking=-0.01)
+
+    m_kr = _rasterize_text_alpha(kr_lyric, 82.0, tokens.FONT_KR_BOLD, cw, ch, cw / 2.0, 114.0, tracking=-0.02)
+    m_kr_pron = _rasterize_text_alpha(kr_pron, 35.0, tokens.FONT_SEMIBOLD, cw, ch, cw / 2.0, 232.0, tracking=-0.01)
+    m_kr_trans = _rasterize_text_alpha(kr_trans, 43.0, tokens.FONT_ITALIC, cw, ch, cw / 2.0, 326.0, tracking=-0.01)
+
+    t_jp_to_kr = fx.Transfer(m_jp, m_kr, count=4800, seed=23, stagger=0.25, bend=(0, -28), spread=9)
+    t_pron_morph = fx.Transfer(m_jp_pron, m_kr_pron, count=3000, seed=41, stagger=0.22, bend=(0, 18), spread=6)
+    t_trans_morph = fx.Transfer(m_jp_trans, m_kr_trans, count=3000, seed=53, stagger=0.22, bend=(0, 18), spread=6)
+
+    return {
+        "origin": (ox, oy),
+        "size": (cw, ch),
+        "m_jp": m_jp,
+        "m_jp_pron": m_jp_pron,
+        "m_jp_trans": m_jp_trans,
+        "m_kr": m_kr,
+        "m_kr_pron": m_kr_pron,
+        "m_kr_trans": m_kr_trans,
+        "t_jp_to_kr": t_jp_to_kr,
+        "t_pron_morph": t_pron_morph,
+        "t_trans_morph": t_trans_morph,
+    }
+
+
+def apply_glass_prism_beam(
+    rgb: np.ndarray,
+    beam_x: float,
+    y_top: int,
+    y_bot: int,
+    intensity: float,
+) -> np.ndarray:
+    """Apply a luminous vertical emerald-cyan glass-prism scan beam with real fx.spill linear light."""
+    if intensity <= 0.01:
+        return rgb
+    h, w = rgb.shape[:2]
+    bx = int(round(beam_x))
+    rx = 180  # > 3.5 * radius so Gaussian bloom decays cleanly to zero inside crop
+    cl, cr = max(0, bx - rx), min(w, bx + rx)
+    ct, cb = max(0, y_top - 90), min(h, y_bot + 90)
+    if cr <= cl + 10 or cb <= ct + 10:
+        return rgb
+
+    crop = np.ascontiguousarray(rgb[ct:cb, cl:cr])
+    ch, cw = crop.shape[:2]
+    yy, xx = np.indices((ch, cw), dtype=np.float32)
+
+    # Vertical soft fade at top & bottom ends of the glass prism blade
+    vy = np.clip(np.minimum((yy - (y_top - ct)) / 48.0, ((y_bot - ct) - yy) / 48.0), 0.0, 1.0)
+    dx = xx - (beam_x - cl)
+    # Razor core + subtle asymmetric refractive trailing tail behind beam
+    core = np.exp(-0.5 * (dx / 3.2) ** 2) * vy
+    trail = np.where(dx <= 0.0, np.exp(-0.5 * (dx / 26.0) ** 2), np.exp(-0.5 * (dx / 9.0) ** 2)) * vy * 0.42
+    emitter = np.clip(core + trail, 0.0, 1.0).astype(np.float32)
+
+    # Real linear-light emerald prism spill
+    lit = fx.spill(crop, emitter, tokens.rgb("#4ADE80"), radius=42.0, gain=0.72 * intensity)
+    # Crisp bright white-mint specular core filament
+    filament = (core * 0.92 * intensity)[..., None]
+    core_col = np.array([232.0, 255.0, 246.0], dtype=np.float32)[None, None, :]
+    lit = np.rint(lit.astype(np.float32) * (1.0 - filament) + core_col * filament).clip(0, 255).astype(np.uint8)
+
+    out = rgb.copy()
+    out[ct:cb, cl:cr] = lit
+    return out
+
+
+# ── V4 Beat 5: Dynamic-Palette Multi-Angle Karaoke Stage + Landscape Standby Phone ──
+def _lerp_hex(hex_a: str, hex_b: str, u: float) -> str:
+    u = max(0.0, min(1.0, u))
+    ra, ga, ba = tokens.rgb(hex_a)
+    rb, gb, bb = tokens.rgb(hex_b)
+    r = round(ra + (rb - ra) * u)
+    g = round(ga + (gb - ga) * u)
+    b = round(ba + (bb - ba) * u)
+    return f"#{r:02X}{g:02X}{b:02X}"
+
+
+def draw_v4_karaoke_stage(
+    target: surfaces.DirectSurface,
+    t: float,
+    stage_t: float,
+    frame: int,
+    *,
+    lines: list[dict],
+    track_title: str = "Small Hours",
+    artist: str = "Floating Lyrics  ·  Studio",
+    stage_duration: float = 5.4,
+    palette_shift: float = 0.0,
+    flat_line_mode: bool = False,
+    compare_pill_alpha: float = 0.0,
+    compare_is_karaoke: bool = False,
+    compare_flip_glow: float = 0.0,
+    show_beat_dots: bool = False,
+) -> np.ndarray:
+    """Render V4 full-bleed Karaoke Stage:
+    - Zero persistent 'Word-synced' / 'AI synced' status pills in stage top bar (PR #394).
+    - Dynamic concert palette shifting from deep emerald -> midnight indigo + violet/amber rim!
+    - 1.05x active-word optical scale lift + fx.spill halation + optional Beat 5A Line->Word Aha! toggle."""
+    # Dynamic concert lighting mesh (breaks monochrome green into vibrant concert indigo/violet/amber!)
+    top_bg = _lerp_hex("#0A1916", "#0D1022", palette_shift)
+    bot_bg = _lerp_hex("#060A0C", "#070710", palette_shift)
+    orb1_col = _lerp_hex("#105E47", "#3B267D", palette_shift)
+    orb2_col = _lerp_hex("#172C5C", "#8C3B74", palette_shift)
+    orb3_col = _lerp_hex("#0E504E", "#B45309", palette_shift)
+    orb3_a = 0.42 + 0.14 * palette_shift
+
+    orbs = [
+        (430.0 + 140.0 * math.sin(stage_t * 0.65), 270.0 + 75.0 * math.cos(stage_t * 0.52), 820.0, orb1_col, 0.76),
+        (1490.0 - 125.0 * math.cos(stage_t * 0.58), 780.0 - 70.0 * math.sin(stage_t * 0.54), 760.0, orb2_col, 0.68),
+        (1040.0 + 130.0 * math.sin(stage_t * 0.80 + 1.0), 500.0 + 60.0 * math.cos(stage_t * 0.72), 620.0, orb3_col, orb3_a),
+    ]
+    fill_ambient_mesh(target, t, base_top=top_bg, base_bot=bot_bg, orbs=orbs)
+    canvas = target.canvas
+
+    # Clean authentic /stage top chrome (strictly NO persistent Word-synced / AI synced pills!)
+    surfaces.draw_app_icon(canvas, 76, 48, 44, shadow=False)
+    typography.draw_text(canvas, track_title, 136, 62, 22, tokens.argb("#FFFFFF", 0.95), tokens.FONT_SEMIBOLD, center_y=True)
+    typography.draw_text(canvas, artist, 136, 86, 15, tokens.argb("#A9BDB5", 0.78), tokens.FONT_REGULAR, center_y=True)
+
+    pro_label = "Karaoke Mode  ·  PRO"
+    pro_adv, _ = typography.measure_text(pro_label, 15.5, tokens.FONT_SEMIBOLD)
+    pro_w = pro_adv + 32.0 + 14.0
+    surfaces.draw_pill(
+        canvas,
+        tokens.WIDTH - 76.0 - pro_w,
+        52,
+        pro_label,
+        bg_color=tokens.argb(_lerp_hex("#113429", "#24193E", palette_shift), 0.92),
+        text_color=tokens.argb(_lerp_hex("#6EE7B7", "#E9D5FF", palette_shift * 0.55), 1.0),
+        border_color=tokens.argb(_lerp_hex("#34D399", "#A78BFA", palette_shift * 0.65), 0.55),
+        size=15.5,
+        height=38.0,
+        pad_x=16.0,
+        dot_color=tokens.argb(_lerp_hex("#34D399", "#F59E0B", palette_shift * 0.45), 1.0),
+    )
+
+    # Beat 5A temporary editorial A/B comparison toggle pill (dissolves cleanly before Beat 5B!)
+    cmp_rect = None
+    if compare_pill_alpha > 0.02:
+        c_lbl = "Word-by-word Karaoke" if compare_is_karaoke else "Standard line sync"
+        c_adv, _ = typography.measure_text(c_lbl, 21.0, tokens.FONT_SEMIBOLD)
+        cw = c_adv + 68.0
+        cx_l = (tokens.WIDTH - cw) / 2.0
+        cy_t = 178.0
+        c_bg = "#114433" if compare_is_karaoke else "#222A2D"
+        c_fg = "#A7F3D0" if compare_is_karaoke else "#A1B0B5"
+        c_bd = "#34D399" if compare_is_karaoke else "#FFFFFF"
+        c_dot = "#34D399" if compare_is_karaoke else "#64748B"
+        cmp_rect = surfaces.draw_pill(
+            canvas,
+            cx_l,
+            cy_t,
+            c_lbl,
+            bg_color=tokens.argb(c_bg, 0.95 * compare_pill_alpha),
+            text_color=tokens.argb(c_fg, compare_pill_alpha),
+            border_color=tokens.argb(c_bd, (0.78 if compare_is_karaoke else 0.18) * compare_pill_alpha),
+            size=21.0,
+            height=50.0,
+            pad_x=26.0,
+            dot_color=tokens.argb(c_dot, compare_pill_alpha),
+        )
+
+    # Determine active line & crisp spring scroll
+    active_idx = 0
+    for idx, item in enumerate(lines):
+        if stage_t >= item["start"]:
+            active_idx = idx
+    scroll_pos = float(active_idx)
+    if active_idx > 0:
+        dt = stage_t - lines[active_idx]["start"]
+        if dt < 0.34:
+            e = 1.0 - (1.0 - max(0.0, dt / 0.34)) ** 3
+            scroll_pos = (active_idx - 1) + e
+
+    cam_scale = 1.0 + 0.038 * max(0.0, min(1.0, stage_t / max(0.1, stage_duration)))
+    focal_y = 542.0
+    row_gap = 160.0
+
+    canvas.save()
+    canvas.clipRect(sk.Rect.MakeLTRB(0, 130, tokens.WIDTH, 945))
+    canvas.translate(tokens.WIDTH / 2.0, focal_y)
+    canvas.scale(cam_scale, cam_scale)
+    canvas.translate(-tokens.WIDTH / 2.0, -focal_y)
+
+    bloom_pt: tuple[float, float] | None = None
+    active_word_box: tuple[float, float, float] | None = None
+
+    for idx, item in enumerate(lines):
+        rel = idx - scroll_pos
+        y = focal_y + rel * row_gap
+        if y < 90 or y > 990:
+            continue
+        dist = abs(rel)
+        if dist < 0.52:
+            scale_t = max(0.0, 1.0 - dist * 1.2)
+            sz = 78.0 + 12.0 * scale_t  # Monumental 90px display lyric!
+            use_flat = flat_line_mode and (idx == 0)
+            typography.draw_karaoke_line(
+                canvas,
+                item["words"],
+                stage_t,
+                tokens.WIDTH / 2.0,
+                y,
+                sz,
+                font_path=tokens.FONT_BOLD,
+                unswept_alpha=0.28,
+                line_alpha=1.0,
+                word_scale_lift=0.055,
+                flat_line_mode=use_flat,
+            )
+            if not use_flat:
+                words_tuple = tuple(w for w, _, _ in item["words"])
+                _, _, segs = typography._karaoke_line_cache(tokens.FONT_BOLD, words_tuple, round(sz * 2) * 5)
+                for (_, w_start, w_end), (_, (wl, wt, wr, wb)) in zip(item["words"], segs):
+                    if w_start <= stage_t <= w_end:
+                        p = (stage_t - w_start) / max(1e-4, w_end - w_start)
+                        sx = tokens.WIDTH / 2.0 + (wl + (wr - wl) * p) * cam_scale
+                        sy = focal_y + (y - focal_y + (wt + wb) * 0.5) * cam_scale
+                        bloom_pt = (sx, sy)
+                        active_word_box = (tokens.WIDTH / 2.0 + (wl + wr) * 0.5, y + wb + 34.0, p)
+                        break
+        else:
+            dof_sigma = 3.2 if dist < 1.35 else 6.8
+            alpha = max(0.14, 0.42 - 0.16 * (dist - 1.0)) if rel < 0 else max(0.14, 0.32 - 0.12 * (dist - 1.0))
+            full_text = " ".join(w for w, _, _ in item["words"])
+            typography.draw_text(
+                canvas,
+                full_text,
+                tokens.WIDTH / 2.0,
+                y,
+                58.0,
+                tokens.argb("#DCE8F2" if palette_shift > 0.4 else "#D6ECE3", alpha),
+                tokens.FONT_SEMIBOLD,
+                align=0.5,
+                tracking=-0.025,
+                blur_sigma=dof_sigma,
+            )
+
+    # Beat 5A live rhythmic syllable/beat pulse dots right beneath the currently sung word!
+    if show_beat_dots and active_word_box is not None:
+        wcx, wy, wp = active_word_box
+        for d_i in range(3):
+            pulse = 0.45 + 0.55 * math.sin(wp * math.pi * 2.0 - d_i * 0.9)
+            rad = 5.5 + 3.0 * max(0.0, pulse)
+            canvas.drawCircle(
+                wcx + (d_i - 1) * 22.0,
+                wy,
+                rad,
+                sk.Paint(AntiAlias=True, Color=tokens.argb("#6EE7B7", 0.55 + 0.45 * max(0.0, pulse))),
+            )
+
+    canvas.restore()
+
+    # Minimal bottom playback rail
+    bar_w = 880.0
+    bar_x = (tokens.WIDTH - bar_w) / 2.0
+    bar_y = 988.0
+    prog = max(0.0, min(1.0, (stage_t + 1.2) / (stage_duration + 2.0)))
+    rail_col = _lerp_hex("#6EE7B7", "#C084FC", palette_shift * 0.55)
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bar_x, bar_y, bar_w, 4.0), 2.0, 2.0), sk.Paint(Color=tokens.argb("#FFFFFF", 0.14)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bar_x, bar_y, bar_w * prog, 4.0), 2.0, 2.0), sk.Paint(Color=tokens.argb(rail_col, 0.94)))
+    canvas.drawCircle(bar_x + bar_w * prog, bar_y + 2.0, 6.5, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF")))
+    sec_cur = int(15 + stage_t)
+    typography.draw_text(canvas, f"0:{sec_cur:02d}", bar_x - 20, bar_y + 2.0, 14.5, tokens.argb("#A9BDB5", 0.80), tokens.FONT_SEMIBOLD, align=1.0, center_y=True, tnum=True)
+    typography.draw_text(canvas, "1:08", bar_x + bar_w + 20, bar_y + 2.0, 14.5, tokens.argb("#A9BDB5", 0.65), tokens.FONT_SEMIBOLD, align=0.0, center_y=True, tnum=True)
+
+    rgb = target.to_rgb()
+
+    # Real fx.spill linear-light anamorphic halation gliding across the active sung syllable!
+    if bloom_pt is not None:
+        bx, by = int(round(bloom_pt[0])), int(round(bloom_pt[1]))
+        rx, ry = 280, 190
+        cl, ct = max(0, bx - rx), max(0, by - ry)
+        cr, cb = min(tokens.WIDTH, bx + rx), min(tokens.HEIGHT, by + ry)
+        if cr > cl + 20 and cb > ct + 20:
+            crop = np.ascontiguousarray(rgb[ct:cb, cl:cr])
+            ch, cw = crop.shape[:2]
+            yy, xx = np.indices((ch, cw), dtype=np.float32)
+            dx = (xx - (bx - cl)) / 44.0
+            dy = (yy - (by - ct)) / 24.0
+            emitter = np.exp(-0.5 * (dx * dx + dy * dy)).astype(np.float32)
+            bloom_hex = _lerp_hex("#B9F6DE", "#FDE68A", palette_shift * 0.48)
+            lit = fx.spill(crop, emitter, tokens.rgb(bloom_hex), radius=46.0, gain=0.38)
+            rgb = rgb.copy()
+            rgb[ct:cb, cl:cr] = lit
+
+    # Crisp emerald fx.spill flash on Beat 5A Line -> Word toggle flip!
+    if cmp_rect is not None and compare_flip_glow > 0.02:
+        from . import transitions as _tr
+        rgb = _tr.emerald_contact_spill(rgb, tuple(round(v) for v in cmp_rect), compare_flip_glow, radius=32.0, corner_radius=25.0)
+
+    return apply_cinema_grain(rgb, frame, strength=1)
+
+
+def draw_landscape_android_phone_stage(
+    target: surfaces.DirectSurface,
+    t: float,
+    stage_t: float,
+    frame: int,
+    *,
+    lines: list[dict],
+    pull_p: float = 1.0,
+    text_p: float = 1.0,
+) -> np.ndarray:
+    """Render V4 Beat 5C: Dramatic pull-back framing the live vibrant Karaoke Stage inside
+    the sculptural obsidian-titanium Android phone rotated horizontally in Landscape Standby / Desk Mode,
+    with real colored screen-light reflection spilling onto the dark studio desk surface below!"""
+    # Deep atmospheric nocturnal studio backdrop with indigo + emerald + warm concert rim orbs
+    orbs = [
+        (560.0 + 70.0 * math.sin(stage_t * 0.6), 440.0, 760.0, "#2E236C", 0.62),
+        (1360.0 - 65.0 * math.cos(stage_t * 0.55), 500.0, 740.0, "#0F5947", 0.56),
+        (960.0, 620.0, 640.0, "#7C2D63", 0.42),
+    ]
+    fill_ambient_mesh(target, t, base_top="#080A14", base_bot="#05060A", orbs=orbs)
+    c = target.canvas
+
+    # Sleek reflective dark studio desk surface horizon (y = 852..1080)
+    desk_y = 846.0
+    desk_grad = sk.GradientShader.MakeLinear(
+        points=[(0.0, desk_y), (0.0, tokens.HEIGHT)],
+        colors=[tokens.argb("#141926", 0.96), tokens.argb("#07090F", 1.0)],
+        positions=[0.0, 1.0],
+    )
+    c.drawRect(sk.Rect.MakeLTRB(0.0, desk_y, tokens.WIDTH, tokens.HEIGHT), sk.Paint(Shader=desk_grad))
+    c.drawLine(0.0, desk_y, tokens.WIDTH, desk_y, sk.Paint(Color=tokens.argb("#FFFFFF", 0.08), StrokeWidth=1.2))
+
+    # Colored ambient screen light spilling & reflecting realistically onto the desk surface!
+    ref_a = max(0.0, min(1.0, pull_p))
+    if ref_a > 0.05:
+        for rx, rrad, rcol, ra in (
+            (690.0, 420.0, "#6366F1", 0.44),
+            (960.0, 480.0, "#34D399", 0.40),
+            (1240.0, 400.0, "#C084FC", 0.36),
+            (1160.0, 260.0, "#F59E0B", 0.24),
+        ):
+            rsh = sk.GradientShader.MakeRadial(
+                center=(rx, desk_y + 24.0),
+                radius=rrad,
+                colors=[tokens.argb(rcol, ra * ref_a), tokens.argb(rcol, 0.0)],
+                positions=[0.0, 1.0],
+            )
+            c.save()
+            c.clipRect(sk.Rect.MakeLTRB(0.0, desk_y, tokens.WIDTH, tokens.HEIGHT))
+            c.scale(1.0, 0.36)
+            c.drawCircle(rx, (desk_y + 24.0) / 0.36, rrad, sk.Paint(Shader=rsh))
+            c.restore()
+        # Subtle luminous specular reflection of the horizontal phone's bottom rim on the desk
+        edge_sh = sk.GradientShader.MakeLinear(
+            points=[(420.0, desk_y + 4.0), (1500.0, desk_y + 4.0)],
+            colors=[
+                tokens.argb("#6366F1", 0.0),
+                tokens.argb("#818CF8", 0.38 * ref_a),
+                tokens.argb("#6EE7B7", 0.48 * ref_a),
+                tokens.argb("#C084FC", 0.34 * ref_a),
+                tokens.argb("#C084FC", 0.0),
+            ],
+            positions=[0.0, 0.22, 0.50, 0.78, 1.0],
+        )
+        c.drawRect(sk.Rect.MakeXYWH(420.0, desk_y + 1.0, 1080.0, 5.0), sk.Paint(Shader=edge_sh))
+
+    # Smooth cinematic camera pull-back transform (1.72x full-screen zoom -> 1.0x sculptural desk framing!)
+    pw, ph = 1152.0, 540.0
+    pcx, pcy = tokens.WIDTH / 2.0, 576.0
+    cam_zoom = st.mix(1.72, 1.0, pull_p)
+    cam_cy = st.mix(540.0, pcy, pull_p)
+
+    c.save()
+    c.translate(pcx, cam_cy)
+    c.scale(cam_zoom, cam_zoom)
+    c.translate(-pcx, -pcy)
+
+    px, py = pcx - pw / 2.0, pcy - ph / 2.0
+    outer_r = 58.0
+    outer_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(px, py, pw, ph), outer_r, outer_r)
+
+    # Grounded desk contact shadow beneath the horizontal titanium phone
+    draw_soft_shadow(c, px, py, pw, ph, outer_r, dy=26.0, sigma=32.0, color_hex="#020308", alpha=0.68 * ref_a)
+    draw_soft_shadow(c, px, py, pw, ph, outer_r, dy=8.0, sigma=10.0, color_hex="#020308", alpha=0.55 * ref_a)
+
+    # Physical titanium side buttons along top edge of horizontal chassis
+    btn_p = sk.Paint(AntiAlias=True, Color=tokens.argb("#4C555B"))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(px + 220, py - 3.5, 96, 4.5), 2.2, 2.2), btn_p)
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(px + 344, py - 3.5, 58, 4.5), 2.2, 2.2), btn_p)
+
+    # Brushed obsidian-titanium metallic horizontal frame
+    frame_grad = sk.GradientShader.MakeLinear(
+        points=[(px, py), (px + pw, py + ph)],
+        colors=[tokens.argb("#646E75"), tokens.argb("#252B31"), tokens.argb("#454E56"), tokens.argb("#191E23"), tokens.argb("#67727A")],
+        positions=[0.0, 0.25, 0.52, 0.78, 1.0],
+    )
+    c.drawRRect(outer_rr, sk.Paint(AntiAlias=True, Shader=frame_grad))
+    rim_grad = sk.GradientShader.MakeLinear(
+        points=[(px, py), (px + pw, py + ph)],
+        colors=[tokens.argb("#FFFFFF", 0.38), tokens.argb("#A78BFA", 0.16), tokens.argb("#6EE7B7", 0.24)],
+        positions=[0.0, 0.5, 1.0],
+    )
+    c.drawRRect(outer_rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Shader=rim_grad))
+
+    # Recessed matte-black bezel + crisp rounded landscape OLED screen
+    bz_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(px + 5, py + 5, pw - 10, ph - 10), 53.0, 53.0)
+    c.drawRRect(bz_rr, sk.Paint(AntiAlias=True, Color=tokens.argb("#07090D")))
+
+    spad = 13.0
+    sx, sy, sw, sh = px + spad, py + spad, pw - 2 * spad, ph - 2 * spad
+    scr_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx, sy, sw, sh), 45.0, 45.0)
+
+    c.save()
+    c.clipRRect(scr_rr, doAntiAlias=True)
+
+    # Vibrant multi-color concert OLED gradient mesh inside the horizontal phone
+    scr_bg = sk.GradientShader.MakeLinear(
+        points=[(sx, sy), (sx + sw, sy + sh)],
+        colors=[tokens.argb("#121633"), tokens.argb("#0B1A20"), tokens.argb("#1C132D")],
+        positions=[0.0, 0.52, 1.0],
+    )
+    c.drawRect(sk.Rect.MakeXYWH(sx, sy, sw, sh), sk.Paint(Shader=scr_bg))
+    for ox, oy, orad, ocol, oa in (
+        (sx + sw * 0.26 + 50 * math.sin(stage_t * 0.8), sy + sh * 0.30, 380.0, "#4F46E5", 0.42),
+        (sx + sw * 0.76 - 45 * math.cos(stage_t * 0.7), sy + sh * 0.72, 360.0, "#10B981", 0.36),
+        (sx + sw * 0.54, sy + sh * 0.48, 300.0, "#C026D3", 0.24),
+        (sx + sw * 0.82, sy + sh * 0.24, 240.0, "#D97706", 0.24),
+    ):
+        osh = sk.GradientShader.MakeRadial(center=(ox, oy), radius=orad, colors=[tokens.argb(ocol, oa), tokens.argb(ocol, 0.0)], positions=[0.0, 1.0])
+        c.drawRect(sk.Rect.MakeXYWH(sx, sy, sw, sh), sk.Paint(Shader=osh))
+
+    # Clean minimal stage chrome inside Landscape Standby Phone (NO Word-synced / AI synced pills!)
+    surfaces.draw_app_icon(c, sx + 48, sy + 28, 34, shadow=False)
+    typography.draw_text(c, "Small Hours", sx + 94, sy + 39, 17.5, tokens.argb("#FFFFFF", 0.94), tokens.FONT_SEMIBOLD, center_y=True)
+    typography.draw_text(c, "Floating Lyrics  ·  Standby Stage", sx + 94, sy + 59, 12.0, tokens.argb("#B9CED0", 0.76), tokens.FONT_REGULAR, center_y=True)
+
+    # Subtle clock on right (Standby / Desk Mode visual cue!)
+    typography.draw_text(c, "9:41", sx + sw - 38, sy + 44, 18.0, tokens.argb("#E2E8F0", 0.86), tokens.FONT_SEMIBOLD, align=1.0, center_y=True, tnum=True)
+
+    # Live sweeping Karaoke lyrics inside horizontal phone (centered cleanly with DOF rows!)
+    active_idx = 0
+    for idx, item in enumerate(lines):
+        if stage_t >= item["start"]:
+            active_idx = idx
+    scroll_pos = float(active_idx)
+    if active_idx > 0:
+        dt = stage_t - lines[active_idx]["start"]
+        if dt < 0.34:
+            e = 1.0 - (1.0 - max(0.0, dt / 0.34)) ** 3
+            scroll_pos = (active_idx - 1) + e
+
+    ly_mid = sy + sh * 0.54
+    ly_gap = 104.0
+    bloom_pt: tuple[float, float] | None = None
+
+    for idx, item in enumerate(lines):
+        rel = idx - scroll_pos
+        y = ly_mid + rel * ly_gap
+        if y < sy + 95 or y > sy + sh - 55:
+            continue
+        dist = abs(rel)
+        if dist < 0.52:
+            sz = 58.0
+            typography.draw_karaoke_line(
+                c,
+                item["words"],
+                stage_t,
+                sx + sw / 2.0,
+                y,
+                sz,
+                font_path=tokens.FONT_BOLD,
+                unswept_alpha=0.30,
+                line_alpha=1.0,
+                word_scale_lift=0.055,
+            )
+            words_tuple = tuple(w for w, _, _ in item["words"])
+            _, _, segs = typography._karaoke_line_cache(tokens.FONT_BOLD, words_tuple, round(sz * 2) * 5)
+            for (_, w_start, w_end), (_, (wl, wt, wr, wb)) in zip(item["words"], segs):
+                if w_start <= stage_t <= w_end:
+                    p = (stage_t - w_start) / max(1e-4, w_end - w_start)
+                    # Convert screen-local point to canvas coords under cam_zoom
+                    lx = sx + sw / 2.0 + (wl + (wr - wl) * p)
+                    ly = y + (wt + wb) * 0.5
+                    bloom_pt = (pcx + (lx - pcx) * cam_zoom, cam_cy + (ly - pcy) * cam_zoom)
+                    break
+        else:
+            full_text = " ".join(w for w, _, _ in item["words"])
+            typography.draw_text(
+                c,
+                full_text,
+                sx + sw / 2.0,
+                y,
+                36.0,
+                tokens.argb("#DCE8F5", 0.34 if rel < 0 else 0.28),
+                tokens.FONT_SEMIBOLD,
+                align=0.5,
+                tracking=-0.02,
+                blur_sigma=2.6,
+            )
+
+    # Crisp left-edge punch-hole camera (authentic horizontal Android hardware!)
+    c.drawCircle(sx + 22, sy + sh / 2.0, 8.0, sk.Paint(AntiAlias=True, Color=tokens.argb("#04060A")))
+    c.drawCircle(sx + 20, sy + sh / 2.0 - 2.0, 2.2, sk.Paint(AntiAlias=True, Color=tokens.argb("#60A5FA", 0.42)))
+
+    # Ultra-clean bottom playback rail & landscape gesture pill
+    rail_w = sw * 0.54
+    rx_l = sx + (sw - rail_w) / 2.0
+    ry_b = sy + sh - 46.0
+    prog = max(0.0, min(1.0, (stage_t + 0.8) / 6.2))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(rx_l, ry_b, rail_w, 3.5), 1.75, 1.75), sk.Paint(Color=tokens.argb("#FFFFFF", 0.16)))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(rx_l, ry_b, rail_w * prog, 3.5), 1.75, 1.75), sk.Paint(Color=tokens.argb("#6EE7B7", 0.94)))
+    c.drawCircle(rx_l + rail_w * prog, ry_b + 1.75, 5.2, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF")))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw / 2.0 - 74, sy + sh - 13, 148, 4.0), 2.0, 2.0), sk.Paint(Color=tokens.argb("#FFFFFF", 0.42)))
+
+    c.restore()  # end screen clip
+
+    # Subtle glass specular edge & reflection highlight on horizontal OLED
+    c.drawRRect(scr_rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.2, Color=tokens.argb("#FFFFFF", 0.14)))
+    c.restore()  # end pull-back transform
+
+    # Crisp minimal negative-space editorial copy cleanly above the horizontal phone (ZERO clutter!)
+    if text_p > 0.01:
+        ty_off = 18.0 * (1.0 - text_p)
+        typography.draw_two_tone_headline(
+            c,
+            "Fullscreen",
+            "Karaoke Stage.",
+            tokens.WIDTH / 2.0,
+            118.0 + ty_off,
+            60.0,
+            tokens.argb("#FFFFFF", text_p),
+            tokens.argb("#6EE7B7", text_p),
+            tokens.FONT_BOLD,
+            tracking=-0.036,
+            blur_sigma=3.5 * (1.0 - text_p),
+        )
+        typography.draw_text(c, "Every word. Right on the beat.", tokens.WIDTH / 2.0, 184.0 + ty_off * 0.7, 26.0, tokens.argb("#B6CDD0", 0.92 * text_p), tokens.FONT_REGULAR, align=0.5, center_y=True)
+
+    rgb = target.to_rgb()
+
+    # Real fx.spill linear-light syllable glow inside the horizontal landscape phone!
+    if bloom_pt is not None:
+        bx, by = int(round(bloom_pt[0])), int(round(bloom_pt[1]))
+        rx, ry = 220, 150
+        cl, ct = max(0, bx - rx), max(0, by - ry)
+        cr, cb = min(tokens.WIDTH, bx + rx), min(tokens.HEIGHT, by + ry)
+        if cr > cl + 20 and cb > ct + 20:
+            crop = np.ascontiguousarray(rgb[ct:cb, cl:cr])
+            ch, cw = crop.shape[:2]
+            yy, xx = np.indices((ch, cw), dtype=np.float32)
+            dx = (xx - (bx - cl)) / 36.0
+            dy = (yy - (by - ct)) / 20.0
+            emitter = np.exp(-0.5 * (dx * dx + dy * dy)).astype(np.float32)
+            lit = fx.spill(crop, emitter, tokens.rgb("#A7F3D0"), radius=36.0, gain=0.34)
+            rgb = rgb.copy()
+            rgb[ct:cb, cl:cr] = lit
+
+    return apply_cinema_grain(rgb, frame, strength=1)
