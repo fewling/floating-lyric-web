@@ -60,7 +60,7 @@ films\.venv\Scripts\python.exe films\01-launch\build.py
 Outputs written to `films/01-launch/out/`:
 - `floating-lyrics-launch-1080p60.mp4`
 - `contact-sheet.png`
-- `stills/01-kinetic-open.png`, `02-over-any-app.png`, `03-macro-sync.png`, `04-ink-translation.png`, `05-stage-eruption.png`, `06-karaoke-stage.png`, `07-end-mark.png`
+- `stills/01-any-player.png`, `02-phone-chat-overlay.png`, `03-phone-maps-minimal-disruption.png`, `04-macro-sync.png`, `05-ink-translation.png`, `06-karaoke-stage.png`, `07-end-mark.png`
 
 ## Verification Commands (Cinetic Studio Gate)
 

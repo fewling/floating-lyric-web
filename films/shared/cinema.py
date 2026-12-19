@@ -851,14 +851,14 @@ def draw_sculptural_finale(
         )
         typography.draw_text(
             canvas,
-            "Your lyrics. Over every app.",
+            "Any player. Any app. Never in your way.",
             cx,
             top_y + icon_sz + 148.0 + 14.0 * (1.0 - p_word),
-            34.0,
+            33.0,
             tokens.argb(tokens.MUTED, 0.94 * p_word),
             tokens.FONT_REGULAR,
             align=0.5,
-            tracking=-0.018,
+            tracking=-0.016,
             center_y=True,
         )
 
@@ -883,3 +883,508 @@ def draw_sculptural_finale(
         )
 
     return target.to_rgb()
+
+
+# ── V3 Beat 1: Recognizable Music Player Ecosystem Pills ─────────────────────
+PLAYER_ECOSYSTEM = [
+    ("Spotify", "#1DB954", "bars"),
+    ("YouTube Music", "#FF2D46", "play"),
+    ("Apple Music", "#FA4D6C", "note"),
+    ("SoundCloud", "#FF6B1A", "wave"),
+    ("Tidal", "#F1F5F9", "diamond"),
+    ("Local FLAC / MP3", "#2DD4BF", "disc"),
+]
+
+
+def _draw_player_glyph(canvas: sk.Canvas, cx: float, cy: float, kind: str, color_hex: str, alpha: float) -> None:
+    """Draw a clean geometric music-app color glyph (distinct, crisp, zero copyrighted bitmaps)."""
+    col = tokens.argb(color_hex, alpha)
+    if kind == "bars":
+        # 3 gentle curved acoustic arcs inside emerald disc
+        canvas.drawCircle(cx, cy, 13.0, sk.Paint(AntiAlias=True, Color=col))
+        p = sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=2.0, StrokeCap=sk.Paint.kRound_Cap, Color=tokens.argb("#07150C", alpha))
+        for dy, r_w in ((-3.5, 7.0), (0.5, 5.5), (4.2, 4.0)):
+            arc = sk.Path()
+            arc.moveTo(cx - r_w, cy + dy + 1.0)
+            arc.quadTo(cx, cy + dy - 2.2, cx + r_w, cy + dy + 1.0)
+            canvas.drawPath(arc, p)
+    elif kind == "play":
+        canvas.drawCircle(cx, cy, 13.0, sk.Paint(AntiAlias=True, Color=col))
+        canvas.drawCircle(cx, cy, 8.8, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.4, Color=tokens.argb("#FFFFFF", 0.85 * alpha)))
+        tri = sk.Path()
+        tri.moveTo(cx - 2.8, cy - 4.4)
+        tri.lineTo(cx + 4.8, cy)
+        tri.lineTo(cx - 2.8, cy + 4.4)
+        tri.close()
+        canvas.drawPath(tri, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF", alpha)))
+    elif kind == "note":
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(cx - 12.5, cy - 12.5, 25.0, 25.0), 6.5, 6.5), sk.Paint(AntiAlias=True, Color=col))
+        wp = sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF", alpha))
+        canvas.drawCircle(cx - 3.2, cy + 4.8, 3.0, wp)
+        canvas.drawCircle(cx + 4.4, cy + 3.4, 3.0, wp)
+        canvas.drawRect(sk.Rect.MakeXYWH(cx - 1.2, cy - 6.0, 2.0, 10.8), wp)
+        canvas.drawRect(sk.Rect.MakeXYWH(cx + 6.4, cy - 7.4, 2.0, 10.8), wp)
+        canvas.drawRect(sk.Rect.MakeXYWH(cx - 1.2, cy - 7.4, 9.6, 2.6), wp)
+    elif kind == "wave":
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(cx - 12.5, cy - 12.5, 25.0, 25.0), 6.5, 6.5), sk.Paint(AntiAlias=True, Color=col))
+        wp = sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF", alpha))
+        for i, bh in enumerate((6, 11, 14, 10, 7)):
+            canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(cx - 8.5 + i * 3.8, cy + 6.5 - bh, 2.3, bh), 1.1, 1.1), wp)
+    elif kind == "diamond":
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(cx - 12.5, cy - 12.5, 25.0, 25.0), 6.5, 6.5), sk.Paint(AntiAlias=True, Color=tokens.argb("#1E242B", alpha)))
+        wp = sk.Paint(AntiAlias=True, Color=col)
+        for dx, dy in ((-5.5, -2.5), (0.0, -2.5), (5.5, -2.5), (0.0, 3.2)):
+            d = sk.Path()
+            d.moveTo(cx + dx, cy + dy - 2.6)
+            d.lineTo(cx + dx + 2.6, cy + dy)
+            d.lineTo(cx + dx, cy + dy + 2.6)
+            d.lineTo(cx + dx - 2.6, cy + dy)
+            d.close()
+            canvas.drawPath(d, wp)
+    else:
+        canvas.drawCircle(cx, cy, 13.0, sk.Paint(AntiAlias=True, Color=col))
+        canvas.drawCircle(cx, cy, 4.2, sk.Paint(AntiAlias=True, Color=tokens.argb("#071917", alpha)))
+
+
+def draw_player_ecosystem_row(
+    canvas: sk.Canvas,
+    t: float,
+    y_center: float,
+    *,
+    start_t: float = 0.20,
+    step_s: float = 0.2325,  # exact 129 BPM eighth/half-beat rhythmic snap!
+) -> None:
+    """Render two crisp centered rows of recognizable Android music player pills snapping on beat."""
+    rows = [PLAYER_ECOSYSTEM[:3], PLAYER_ECOSYSTEM[3:]]
+    pill_h = 54.0
+    gap_x = 18.0
+    gap_y = 18.0
+    global_idx = 0
+
+    for r_i, row in enumerate(rows):
+        widths = []
+        for name, _, _ in row:
+            adv, _ = typography.measure_text(name, 22.0, tokens.FONT_SEMIBOLD)
+            widths.append(adv + 76.0)
+        total_w = sum(widths) + gap_x * (len(row) - 1)
+        cur_x = (tokens.WIDTH - total_w) / 2.0
+        ry = y_center + (r_i - 0.5) * (pill_h + gap_y)
+
+        for (name, accent_hex, kind), pw in zip(row, widths):
+            t_in = start_t + global_idx * step_s
+            global_idx += 1
+            if t < t_in - 0.01:
+                cur_x += pw + gap_x
+                continue
+            p = st.arrive(t, t_in, t_in + 0.18)
+            dy = 16.0 * (1.0 - p)
+            # Brief bright highlight flash right when each player snaps on beat
+            hit_glow = max(0.0, 1.0 - (t - t_in) / 0.28) if t >= t_in else 0.0
+            rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(cur_x, ry - pill_h / 2.0 + dy, pw, pill_h), pill_h / 2.0, pill_h / 2.0)
+            canvas.drawRRect(rr, sk.Paint(AntiAlias=True, Color=tokens.argb("#121D1A", 0.94 * p)))
+            canvas.drawRRect(
+                rr,
+                sk.Paint(
+                    AntiAlias=True,
+                    Style=sk.Paint.kStroke_Style,
+                    StrokeWidth=1.6 + 1.0 * hit_glow,
+                    Color=tokens.argb(accent_hex, (0.42 + 0.55 * hit_glow) * p),
+                ),
+            )
+            _draw_player_glyph(canvas, cur_x + 28.0, ry + dy, kind, accent_hex, p)
+            typography.draw_text(
+                canvas,
+                name,
+                cur_x + 52.0,
+                ry + dy,
+                22.0,
+                tokens.argb("#F3FAF6", p),
+                tokens.FONT_SEMIBOLD,
+                center_y=True,
+            )
+            cur_x += pw + gap_x
+
+
+# ── V3 Beat 2: Photoreal Obsidian-Titanium Android Hardware + Live Mobile Apps ──
+def _draw_mobile_chat_app(canvas: sk.Canvas, x: float, y: float, w: float, h: float, local_t: float) -> None:
+    """Real dark-mode Android messaging app with active live scrolling + typing composer."""
+    canvas.drawRect(sk.Rect.MakeXYWH(x, y, w, h), sk.Paint(Color=tokens.argb("#0E1316")))
+
+    # Chat app top bar (below status bar at y+46)
+    canvas.drawRect(sk.Rect.MakeXYWH(x, y + 44, w, 58), sk.Paint(Color=tokens.argb("#151C21")))
+    canvas.drawCircle(x + 36, y + 73, 17, sk.Paint(AntiAlias=True, Color=tokens.argb("#0D7A58")))
+    typography.draw_text(canvas, "M", x + 36, y + 73, 16, tokens.argb("#FFFFFF"), tokens.FONT_BOLD, align=0.5, center_y=True)
+    typography.draw_text(canvas, "Maya", x + 64, y + 66, 17, tokens.argb("#F4F8F6"), tokens.FONT_SEMIBOLD, center_y=True)
+    typography.draw_text(canvas, "Active now", x + 64, y + 85, 12, tokens.argb("#6EE7B7"), tokens.FONT_REGULAR, center_y=True)
+    canvas.drawLine(x, y + 102, x + w, y + 102, sk.Paint(Color=tokens.argb("#FFFFFF", 0.06), StrokeWidth=1.0))
+
+    # Scrolling message thread (scrolls gently upward as user reads/types)
+    scroll_dy = -34.0 * st.travel(local_t, 0.35, 2.05, power=1.6)
+    canvas.save()
+    canvas.clipRect(sk.Rect.MakeLTRB(x, y + 104, x + w, y + h - 252))
+    canvas.translate(0.0, scroll_dy)
+
+    msgs = [
+        (False, 224, "Are we still on for tonight?", "9:38"),
+        (True, 260, "Yes! Just finished the mix.", "9:39"),
+        (False, 286, "Send me that track you played", "9:39"),
+        (False, 250, "the chorus was stuck in my head", "9:40"),
+        (True, 294, "Listening right now on Spotify", "9:40"),
+        (False, 236, "Wait how do you remember all", "9:41"),
+        (False, 194, "the words already haha", "9:41"),
+    ]
+    my = y + 230.0  # Starts cleanly below the compact slim floating lyric strip!
+    for is_me, bw, text, ts in msgs:
+        bx = (x + w - bw - 16) if is_me else (x + 16)
+        bg = "#0C5A41" if is_me else "#1C242A"
+        fg = "#FFFFFF" if is_me else "#E4ECEF"
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bx, my, bw, 46), 18, 18), sk.Paint(AntiAlias=True, Color=tokens.argb(bg)))
+        typography.draw_text(canvas, text, bx + 16, my + 23, 14.5, tokens.argb(fg), tokens.FONT_REGULAR, center_y=True)
+        my += 56.0
+    canvas.restore()
+
+    # Active reply composer bar + sleek dark Android keyboard (proving real live phone usage!)
+    comp_y = y + h - 248
+    canvas.drawRect(sk.Rect.MakeXYWH(x, comp_y, w, 248), sk.Paint(Color=tokens.argb("#11171B")))
+    canvas.drawLine(x, comp_y, x + w, comp_y, sk.Paint(Color=tokens.argb("#FFFFFF", 0.08), StrokeWidth=1.0))
+    canvas.drawRRect(
+        sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 14, comp_y + 10, w - 74, 42), 21, 21),
+        sk.Paint(AntiAlias=True, Color=tokens.argb("#1B2329")),
+    )
+    full_reply = "Floating Lyrics! Zero app switching"
+    n_chars = min(len(full_reply), max(4, int(local_t * 16.5)))
+    typed = full_reply[:n_chars]
+    adv, _ = typography.measure_text(typed, 14.5, tokens.FONT_REGULAR)
+    typography.draw_text(canvas, typed, x + 30, comp_y + 31, 14.5, tokens.argb("#F0F6F3"), tokens.FONT_REGULAR, center_y=True)
+    # Crisp blinking text caret
+    if int(local_t * 4) % 2 == 0:
+        canvas.drawRect(sk.Rect.MakeXYWH(x + 32 + adv, comp_y + 21, 2.0, 20.0), sk.Paint(Color=tokens.argb("#34D399")))
+    # Send button circle
+    canvas.drawCircle(x + w - 34, comp_y + 31, 18, sk.Paint(AntiAlias=True, Color=tokens.argb("#10A37F")))
+    send_tri = sk.Path()
+    send_tri.moveTo(x + w - 39, comp_y + 25)
+    send_tri.lineTo(x + w - 26, comp_y + 31)
+    send_tri.lineTo(x + w - 39, comp_y + 37)
+    send_tri.close()
+    canvas.drawPath(send_tri, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF")))
+
+    # Minimalist dark Gboard-style key grid (4 clean rows, highlighting tapped key rhythmically!)
+    rows_keys = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+    active_key_idx = n_chars % 10
+    ky = comp_y + 66
+    for r_i, keys_str in enumerate(rows_keys):
+        nk = len(keys_str)
+        kw = (w - 24 - (nk - 1) * 5) / nk
+        start_x = x + 12 + (r_i * 12)
+        if r_i == 2:
+            start_x = x + 46
+            kw = (w - 92 - (nk - 1) * 5) / nk
+        for k_i, ch in enumerate(keys_str):
+            kx = start_x + k_i * (kw + 5)
+            pressed = (r_i == (n_chars % 3)) and (k_i == active_key_idx % nk)
+            kcol = "#2E463F" if pressed else "#1E262C"
+            canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(kx, ky, kw, 34), 6, 6), sk.Paint(AntiAlias=True, Color=tokens.argb(kcol)))
+            typography.draw_text(canvas, ch, kx + kw / 2.0, ky + 17, 14, tokens.argb("#DCE5E8"), tokens.FONT_REGULAR, align=0.5, center_y=True)
+        ky += 42
+    # Space bar row
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 92, ky, w - 184, 34), 8, 8), sk.Paint(AntiAlias=True, Color=tokens.argb("#1E262C")))
+
+
+def _draw_mobile_maps_app(canvas: sk.Canvas, x: float, y: float, w: float, h: float, local_t: float) -> None:
+    """Real dark-mode Android turn-by-turn navigation screen with green top turn banner."""
+    canvas.drawRect(sk.Rect.MakeXYWH(x, y, w, h), sk.Paint(Color=tokens.argb("#101720")))
+
+    # Subtle scrolling urban map blocks & avenues
+    map_drift = local_t * 36.0
+    canvas.save()
+    canvas.clipRect(sk.Rect.MakeXYWH(x, y, w, h))
+    blk = sk.Paint(AntiAlias=True, Color=tokens.argb("#182230"))
+    for row_i in range(-1, 8):
+        by = y + row_i * 145.0 + (map_drift % 145.0)
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 14, by, 140, 110), 12, 12), blk)
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 196, by + 18, 192, 102), 12, 12), blk)
+    # Cross avenue highlight
+    canvas.drawRect(sk.Rect.MakeXYWH(x, y + 412 + (map_drift % 145.0) * 0.25, w, 26), sk.Paint(Color=tokens.argb("#202D3E")))
+
+    # Glowing blue-teal GPS navigation route
+    route = sk.Path()
+    route.moveTo(x + 174, y + h - 80)
+    route.lineTo(x + 174, y + 425)
+    route.lineTo(x + w - 20, y + 425)
+    canvas.drawPath(route, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=20, StrokeCap=sk.Paint.kRound_Cap, StrokeJoin=sk.Paint.kRound_Join, Color=tokens.argb("#38BDF8", 0.25)))
+    canvas.drawPath(route, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=9, StrokeCap=sk.Paint.kRound_Cap, StrokeJoin=sk.Paint.kRound_Join, Color=tokens.argb("#38BDF8", 0.96)))
+
+    # Live GPS navigation chevron puck moving smoothly along route
+    puck_y = y + 610 - local_t * 32.0
+    canvas.drawCircle(x + 174, puck_y, 24, sk.Paint(AntiAlias=True, Color=tokens.argb("#38BDF8", 0.22)))
+    canvas.drawCircle(x + 174, puck_y, 13, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF")))
+    canvas.drawCircle(x + 174, puck_y, 8, sk.Paint(AntiAlias=True, Color=tokens.argb("#0284C7")))
+
+    # Green top turn-by-turn navigation banner (y+52..y+148 — why the lyric bar glides neatly below it!)
+    canvas.drawRRect(
+        sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 14, y + 52, w - 28, 92), 20, 20),
+        sk.Paint(AntiAlias=True, Color=tokens.argb("#0B6347", 0.97)),
+    )
+    # Turn-right arrow icon
+    ap = sk.Path()
+    ap.moveTo(x + 42, y + 118)
+    ap.lineTo(x + 42, y + 86)
+    ap.lineTo(x + 64, y + 86)
+    canvas.drawPath(ap, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=4.5, StrokeCap=sk.Paint.kRound_Cap, StrokeJoin=sk.Paint.kRound_Join, Color=tokens.argb("#FFFFFF")))
+    typography.draw_text(canvas, "200 m", x + 84, y + 84, 24, tokens.argb("#FFFFFF"), tokens.FONT_BOLD, center_y=True, tnum=True)
+    typography.draw_text(canvas, "Turn right on Harbor Blvd", x + 84, y + 116, 15.5, tokens.argb("#C6F6D5"), tokens.FONT_SEMIBOLD, center_y=True)
+
+    # Bottom ETA navigation sheet
+    canvas.drawRRect(
+        sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 14, y + h - 116, w - 28, 86), 24, 24),
+        sk.Paint(AntiAlias=True, Color=tokens.argb("#151E28", 0.96)),
+    )
+    typography.draw_text(canvas, "11 min", x + 36, y + h - 82, 23, tokens.argb("#6EE7B7"), tokens.FONT_BOLD, center_y=True)
+    typography.draw_text(canvas, "4.2 km  ·  9:52 arrival", x + 36, y + h - 52, 13.5, tokens.argb("#9CB0C0"), tokens.FONT_REGULAR, center_y=True)
+    surfaces.draw_pill(canvas, x + w - 102, y + h - 92, "Exit", bg_color=tokens.argb("#991B1B"), text_color=tokens.argb("#FEE2E2"), size=14.0, height=36.0, pad_x=18.0)
+    canvas.restore()
+
+
+def _draw_mobile_article_app(canvas: sk.Canvas, x: float, y: float, w: float, h: float, local_t: float) -> None:
+    """Bright editorial article app actively scrolling smoothly underneath the compact dark lyric bar."""
+    canvas.drawRect(sk.Rect.MakeXYWH(x, y, w, h), sk.Paint(Color=tokens.argb("#FAF9F5")))
+
+    scroll_dy = -110.0 * st.travel(local_t, 0.15, 2.0, power=1.4)
+    canvas.save()
+    canvas.clipRect(sk.Rect.MakeLTRB(x, y + 48, x + w, y + h - 20))
+    canvas.translate(0.0, scroll_dy)
+
+    ay = y + 178.0  # Starts cleanly below the compact top floating strip!
+    typography.draw_text(canvas, "DESIGN  ·  5 MIN READ", x + 26, ay, 11.5, tokens.argb(tokens.BRAND_GREEN), tokens.FONT_SEMIBOLD, tracking=0.09)
+    typography.draw_text(canvas, "Staying in flow", x + 26, ay + 40, 32, tokens.argb("#18181B"), tokens.FONT_BOLD, tracking=-0.035)
+    typography.draw_text(canvas, "while the music plays.", x + 26, ay + 76, 32, tokens.argb("#63636A"), tokens.FONT_BOLD, tracking=-0.035)
+
+    # Subtle editorial banner card
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 26, ay + 106, w - 52, 132), 18, 18), sk.Paint(AntiAlias=True, Color=tokens.argb("#E4ECE7")))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 44, ay + 128, 4, 88), 2, 2), sk.Paint(Color=tokens.argb(tokens.BRAND_GREEN)))
+    typography.draw_text(canvas, "The best mobile tools stay", x + 62, ay + 150, 17, tokens.argb("#1E2924"), tokens.FONT_SEMIBOLD)
+    typography.draw_text(canvas, "lightweight, calm, and out", x + 62, ay + 176, 17, tokens.argb("#1E2924"), tokens.FONT_SEMIBOLD)
+    typography.draw_text(canvas, "of the way of your hands.", x + 62, ay + 202, 17, tokens.argb("#475650"), tokens.FONT_REGULAR)
+
+    # Real readable article paragraphs + clean rhythm lines
+    paras = [
+        "Switching back and forth between your",
+        "music player and your messages breaks",
+        "concentration every single chorus.",
+        "",
+        "A translucent lyric strip anchored cleanly",
+        "to your playback keeps every verse close",
+        "without stealing screen space from maps,",
+        "notes, or the conversation in front of you.",
+    ]
+    py = ay + 274.0
+    for line in paras:
+        if line:
+            typography.draw_text(canvas, line, x + 26, py, 15.5, tokens.argb("#343438"), tokens.FONT_REGULAR)
+        py += 26.0
+    for extra in range(5):
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 26, py + extra * 28, w - 52 - (extra % 2) * 44, 10), 5, 5), sk.Paint(Color=tokens.argb("#E5E5DF")))
+    canvas.restore()
+
+
+def draw_compact_mobile_lyric_strip(
+    canvas: sk.Canvas,
+    x: float,
+    y: float,
+    w: float,
+    *,
+    source_name: str = "Spotify",
+    source_color: str = "#1DB954",
+    active_line: str = "A little light comes drifting through",
+    next_line: str = "We take the long way home tonight",
+    line_slide_dy: float = 0.0,
+    t: float = 0.0,
+    drag_touch_p: float = 0.0,
+    alpha: float = 1.0,
+) -> tuple[float, float, float, float]:
+    """Ultra-slim, low-profile translucent Floating Lyrics strip (~98px tall) proving minimal disruption."""
+    h = 98.0
+    rect = sk.Rect.MakeXYWH(x, y, w, h)
+    rrect = sk.RRect.MakeRectXY(rect, 20.0, 20.0)
+
+    # Crisp elevation shadow so it clearly FLOATS over the Android app underneath
+    draw_soft_shadow(canvas, x, y, w, h, 20.0, dy=12.0, sigma=14.0, color_hex="#050A08", alpha=0.34 * alpha)
+
+    # Translucent frosted dark-glass pill
+    canvas.drawRRect(rrect, sk.Paint(AntiAlias=True, Color=tokens.argb("#0E1A17", 0.90 * alpha)))
+    rim_col = "#6EE7B7" if drag_touch_p > 0.1 else "#FFFFFF"
+    canvas.drawRRect(
+        rrect,
+        sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.4, Color=tokens.argb(rim_col, (0.22 + 0.50 * drag_touch_p) * alpha)),
+    )
+
+    canvas.save()
+    canvas.clipRRect(rrect, doAntiAlias=True)
+
+    # Ultra-slim source bar (16px icon + player badge + Small Hours + tiny EQ bars)
+    surfaces.draw_app_icon(canvas, x + 12, y + 10, 18, shadow=False)
+    canvas.drawCircle(x + 40, y + 19, 3.8, sk.Paint(AntiAlias=True, Color=tokens.argb(source_color, alpha)))
+    typography.draw_text(canvas, f"{source_name}  ·  Small Hours", x + 50, y + 19, 11.5, tokens.argb("#B8CEC4", 0.92 * alpha), tokens.FONT_SEMIBOLD, center_y=True)
+    # Mini drag handle center-top + 3 micro audio bars right
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + w / 2.0 - 16, y + 5, 32, 3), 1.5, 1.5), sk.Paint(Color=tokens.argb("#FFFFFF", (0.25 + 0.45 * drag_touch_p) * alpha)))
+    for i in range(3):
+        bh = 4 + 6 * abs(math.sin(t * (6.5 + i * 1.4) + i))
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + w - 28 + i * 5.5, y + 23 - bh, 3.0, bh), 1.5, 1.5), sk.Paint(Color=tokens.argb("#34D399", 0.92 * alpha)))
+
+    # Active lyric line + subtle next preview (clipped cleanly)
+    canvas.save()
+    canvas.clipRect(sk.Rect.MakeLTRB(x + 10, y + 32, x + w - 10, y + h - 6))
+    canvas.drawRRect(
+        sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 12, y + 40 + line_slide_dy, 3.5, 24), 1.75, 1.75),
+        sk.Paint(AntiAlias=True, Color=tokens.argb("#6EE7B7", alpha)),
+    )
+    typography.draw_text(canvas, active_line, x + 24, y + 52 + line_slide_dy, 18.5, tokens.argb("#EAFFF5", alpha), tokens.FONT_BOLD, tracking=-0.02, center_y=True)
+    typography.draw_text(canvas, next_line, x + 24, y + 78 + line_slide_dy, 12.5, tokens.argb("#A5BDB3", 0.62 * alpha), tokens.FONT_REGULAR, center_y=True)
+    canvas.restore()
+    canvas.restore()
+
+    # Delicate translucent fingertip touch-ripple while gliding aside in Maps!
+    if drag_touch_p > 0.02:
+        tx, ty = x + w * 0.78, y + h * 0.52
+        canvas.drawCircle(tx, ty, 24.0 + 10.0 * (1.0 - drag_touch_p), sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF", 0.22 * drag_touch_p)))
+        canvas.drawCircle(tx, ty, 14.0, sk.Paint(AntiAlias=True, Color=tokens.argb("#6EE7B7", 0.35 * drag_touch_p)))
+        canvas.drawCircle(
+            tx, ty, 24.0 + 10.0 * (1.0 - drag_touch_p),
+            sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.5, Color=tokens.argb("#FFFFFF", 0.55 * drag_touch_p)),
+        )
+
+    return (x, y, x + w, y + h)
+
+
+def draw_sculptural_android_phone(
+    canvas: sk.Canvas,
+    cx: float,
+    cy: float,
+    *,
+    w: float = 424.0,
+    h: float = 906.0,
+    app_from: int = 0,
+    app_to: int = 0,
+    swipe_p: float = 0.0,
+    app_local_t: float = 0.0,
+    overlay_y_rel: float = 112.0,
+    overlay_alpha: float = 1.0,
+    overlay_source: tuple[str, str] = ("Spotify", "#1DB954"),
+    active_line: str = "A little light comes drifting through",
+    next_line: str = "We take the long way home tonight",
+    line_slide_dy: float = 0.0,
+    drag_touch_p: float = 0.0,
+    t: float = 0.0,
+) -> tuple[float, float, float, float]:
+    """Render an Apple-keynote-grade obsidian-titanium Android phone with live app UI
+    and an unobtrusive compact Floating Lyrics strip floating smoothly over top."""
+    x, y = cx - w / 2.0, cy - h / 2.0
+    outer_r = 56.0
+    outer_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x, y, w, h), outer_r, outer_r)
+
+    # Grounded silky two-layer studio shadow
+    draw_soft_shadow(canvas, x, y, w, h, outer_r, dy=36.0, sigma=42.0, color_hex="#020605", alpha=0.58)
+    draw_soft_shadow(canvas, x, y, w, h, outer_r, dy=12.0, sigma=14.0, color_hex="#020605", alpha=0.40)
+
+    # Physical titanium side hardware buttons (volume rocker + power button on right rail)
+    btn_p = sk.Paint(AntiAlias=True, Color=tokens.argb("#444C4A"))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + w - 1, y + 190, 4.5, 92), 2.2, 2.2), btn_p)
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + w - 1, y + 312, 4.5, 56), 2.2, 2.2), btn_p)
+
+    # Brushed dark obsidian-titanium metallic chassis gradient
+    frame_grad = sk.GradientShader.MakeLinear(
+        points=[(x, y), (x + w, y + h)],
+        colors=[tokens.argb("#57615E"), tokens.argb("#232928"), tokens.argb("#3E4745"), tokens.argb("#181D1C"), tokens.argb("#5E6865")],
+        positions=[0.0, 0.24, 0.52, 0.78, 1.0],
+    )
+    canvas.drawRRect(outer_rr, sk.Paint(AntiAlias=True, Shader=frame_grad))
+
+    # Crisp metallic outer specular rim highlight
+    rim_grad = sk.GradientShader.MakeLinear(
+        points=[(x, y), (x + w * 0.8, y + h)],
+        colors=[tokens.argb("#FFFFFF", 0.34), tokens.argb("#FFFFFF", 0.08), tokens.argb("#6EE7B7", 0.16)],
+        positions=[0.0, 0.55, 1.0],
+    )
+    canvas.drawRRect(outer_rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Shader=rim_grad))
+
+    # Recessed matte-black glass bezel
+    bezel_pad = 5.0
+    bz_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + bezel_pad, y + bezel_pad, w - 2 * bezel_pad, h - 2 * bezel_pad), 51.0, 51.0)
+    canvas.drawRRect(bz_rr, sk.Paint(AntiAlias=True, Color=tokens.argb("#080B0B")))
+
+    # Live OLED screen area
+    spad = 12.0
+    sx, sy, sw, sh = x + spad, y + spad, w - 2 * spad, h - 2 * spad
+    scr_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx, sy, sw, sh), 44.0, 44.0)
+
+    def _draw_app(mode: int, ax: float, lt_s: float) -> None:
+        if mode == 0:
+            _draw_mobile_chat_app(canvas, ax, sy, sw, sh, lt_s)
+        elif mode == 1:
+            _draw_mobile_maps_app(canvas, ax, sy, sw, sh, lt_s)
+        else:
+            _draw_mobile_article_app(canvas, ax, sy, sw, sh, lt_s)
+
+    canvas.save()
+    canvas.clipRRect(scr_rr, doAntiAlias=True)
+
+    # Render live app UI + inertial horizontal Android gesture swipe!
+    if app_from == app_to or swipe_p <= 0.0:
+        _draw_app(app_from, sx, app_local_t)
+        light_status = (app_from == 2)
+    elif swipe_p >= 1.0:
+        _draw_app(app_to, sx, app_local_t)
+        light_status = (app_to == 2)
+    else:
+        dx = -sw * swipe_p
+        _draw_app(app_from, sx + dx, 1.8)
+        _draw_app(app_to, sx + sw + dx, 0.0)
+        light_status = (app_to == 2 and swipe_p > 0.5)
+
+    # Authentic Android status bar (9:41 left, 5G + signal + battery right, auto-contrast!)
+    sb_col = "#18181B" if light_status else "#F4F8F6"
+    typography.draw_text(canvas, "9:41", sx + 28, sy + 24, 14.0, tokens.argb(sb_col, 0.94), tokens.FONT_SEMIBOLD, center_y=True, tnum=True)
+    # Top-center punch-hole selfie camera with subtle optical lens glint
+    canvas.drawCircle(sx + sw / 2.0, sy + 22, 7.5, sk.Paint(AntiAlias=True, Color=tokens.argb("#050707")))
+    canvas.drawCircle(sx + sw / 2.0 - 2.0, sy + 20, 2.0, sk.Paint(AntiAlias=True, Color=tokens.argb("#3B82F6", 0.35)))
+    # 5G + signal bars + battery pill
+    typography.draw_text(canvas, "5G", sx + sw - 74, sy + 24, 12.0, tokens.argb(sb_col, 0.88), tokens.FONT_SEMIBOLD, align=1.0, center_y=True)
+    for bi in range(4):
+        bh = 4.0 + bi * 2.4
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw - 68 + bi * 4.2, sy + 29 - bh, 2.6, bh), 1, 1), sk.Paint(Color=tokens.argb(sb_col, 0.90)))
+    canvas.drawRRect(
+        sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw - 46, sy + 18, 22, 11.5), 3.0, 3.0),
+        sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.4, Color=tokens.argb(sb_col, 0.82)),
+    )
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw - 43.5, sy + 20.5, 16, 6.5), 1.5, 1.5), sk.Paint(Color=tokens.argb(sb_col, 0.90)))
+
+    # Bottom Android gesture nav pill (slides right visibly during app switch!)
+    pill_dx = 44.0 * math.sin(math.pi * swipe_p) if 0.0 < swipe_p < 1.0 else 0.0
+    canvas.drawRRect(
+        sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw / 2.0 - 54 + pill_dx, sy + sh - 13, 108, 4.5), 2.25, 2.25),
+        sk.Paint(AntiAlias=True, Color=tokens.argb(sb_col, 0.65)),
+    )
+
+    # Compact, ultra-slim translucent Floating Lyrics strip floating over the live app!
+    strip_rect = (sx + 14, sy + overlay_y_rel, sx + sw - 14, sy + overlay_y_rel + 98.0)
+    if overlay_alpha > 0.02:
+        strip_rect = draw_compact_mobile_lyric_strip(
+            canvas,
+            sx + 14.0,
+            sy + overlay_y_rel,
+            sw - 28.0,
+            source_name=overlay_source[0],
+            source_color=overlay_source[1],
+            active_line=active_line,
+            next_line=next_line,
+            line_slide_dy=line_slide_dy,
+            t=t,
+            drag_touch_p=drag_touch_p,
+            alpha=overlay_alpha,
+        )
+
+    canvas.restore()
+
+    # Subtle recessed OLED glass inner rim
+    canvas.drawRRect(scr_rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.2, Color=tokens.argb("#FFFFFF", 0.10)))
+    return strip_rect
