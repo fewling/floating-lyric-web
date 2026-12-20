@@ -4,11 +4,12 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Rendered videos, audio renders, intermediate caches, and third-party audio downloads
+# Rendered videos, audio renders, intermediate caches, and third-party/generated audio
 **/out/
 **/cache/
 **/work/
 **/audio/downloads/
+**/audio/elevenlabs-sfx/
 audio/downloads/
 *.mp4
 *.mov

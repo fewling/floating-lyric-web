@@ -639,14 +639,14 @@ def draw_cinema_karaoke_stage(
     typography.draw_text(canvas, artist, 136, 86, 15, tokens.argb("#9CB5AA", 0.76), tokens.FONT_REGULAR, center_y=True)
 
     # Top-right Pro Karaoke pill symmetrically aligned to WIDTH - 76
-    pro_label = "Karaoke Mode  ·  PRO"
-    pro_adv, _ = typography.measure_text(pro_label, 15.5, tokens.FONT_SEMIBOLD)
-    pro_w = pro_adv + 32.0 + 14.0
+    mode_label = "Karaoke Mode"
+    mode_adv, _ = typography.measure_text(mode_label, 15.5, tokens.FONT_SEMIBOLD)
+    mode_w = mode_adv + 32.0 + 14.0
     surfaces.draw_pill(
         canvas,
-        tokens.WIDTH - 76.0 - pro_w,
+        tokens.WIDTH - 76.0 - mode_w,
         52,
-        pro_label,
+        mode_label,
         bg_color=tokens.argb("#113429", 0.92),
         text_color=tokens.argb("#6EE7B7", 1.0),
         border_color=tokens.argb("#34D399", 0.52),
@@ -787,6 +787,8 @@ def draw_sculptural_finale(
     t: float,
     t_land: float,
     t_settled: float,
+    *,
+    tagline: str = "Any player. Any app. Never in your way.",
 ) -> np.ndarray:
     """Render the luminous studio paper finale: 168px official app mark with gentle specular
     sweep + tight-tracked 84px Floating Lyrics + Android/Google Play/web pill, 100% static after t_settled."""
@@ -858,7 +860,7 @@ def draw_sculptural_finale(
         )
         typography.draw_text(
             canvas,
-            "Any player. Any app. Never in your way.",
+            tagline,
             cx,
             top_y + icon_sz + 148.0 + 14.0 * (1.0 - p_word),
             33.0,
@@ -1532,14 +1534,14 @@ def draw_v4_karaoke_stage(
     typography.draw_text(canvas, track_title, 136, 62, 22, tokens.argb("#FFFFFF", 0.95), tokens.FONT_SEMIBOLD, center_y=True)
     typography.draw_text(canvas, artist, 136, 86, 15, tokens.argb("#A9BDB5", 0.78), tokens.FONT_REGULAR, center_y=True)
 
-    pro_label = "Karaoke Mode  ·  PRO"
-    pro_adv, _ = typography.measure_text(pro_label, 15.5, tokens.FONT_SEMIBOLD)
-    pro_w = pro_adv + 32.0 + 14.0
+    mode_label = "Karaoke Mode"
+    mode_adv, _ = typography.measure_text(mode_label, 15.5, tokens.FONT_SEMIBOLD)
+    mode_w = mode_adv + 32.0 + 14.0
     surfaces.draw_pill(
         canvas,
-        tokens.WIDTH - 76.0 - pro_w,
+        tokens.WIDTH - 76.0 - mode_w,
         52,
-        pro_label,
+        mode_label,
         bg_color=tokens.argb(_lerp_hex("#113429", "#24193E", palette_shift), 0.92),
         text_color=tokens.argb(_lerp_hex("#6EE7B7", "#E9D5FF", palette_shift * 0.55), 1.0),
         border_color=tokens.argb(_lerp_hex("#34D399", "#A78BFA", palette_shift * 0.65), 0.55),
@@ -2584,7 +2586,7 @@ def draw_act2b_window_configs(
 
                 r3y = by + 226
                 typography.draw_text(c, "Built-in AI Translator", bx, r3y, 18.0, tokens.argb("#F0FAF6", p_in), tokens.FONT_SEMIBOLD, center_y=True)
-                typography.draw_text(c, "5/day Free  ·  Pro Unlimited  ·  Instant shared cache", bx, r3y + 26, 14.5, tokens.argb("#9CB5AA", 0.90 * p_in), tokens.FONT_REGULAR, center_y=True)
+                typography.draw_text(c, "Built-in AI translation  ·  Instant shared cache  ·  Private local .lrc", bx, r3y + 26, 14.5, tokens.argb("#9CB5AA", 0.90 * p_in), tokens.FONT_REGULAR, center_y=True)
                 surfaces.draw_pill(c, bx, r3y + 52, "Built-in AI", bg_color=tokens.argb("#123C2E", 0.95 * p_in), text_color=tokens.argb("#6EE7B7", p_in), border_color=tokens.argb("#34D399", 0.65 * p_in), size=15.5, height=38.0, pad_x=18.0, dot_color=tokens.argb("#34D399", p_in))
                 surfaces.draw_pill(c, bx + 150, r3y + 52, "Shared Instant Cache", bg_color=tokens.argb("#172B44", 0.95 * p_in), text_color=tokens.argb("#93C5FD", p_in), border_color=tokens.argb("#60A5FA", 0.58 * p_in), size=15.5, height=38.0, pad_x=18.0, dot_color=tokens.argb("#60A5FA", p_in))
 

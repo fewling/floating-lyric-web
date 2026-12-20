@@ -1,0 +1,79 @@
+[
+  {
+    "frame": 0,
+    "kind": "copy",
+    "label": "Nocturnal 3-script exact-baseline stack cycles JA -> KO -> ZH with 'Sing every language.' hook",
+    "line": "Sing every language.",
+    "role": "promise",
+    "feature": "Multilingual Lyric Recognition",
+    "motion": "snap",
+    "carry": "Japanese, Korean, and Traditional Chinese locking on exact baseline",
+    "readable": 12,
+    "read_until": 175,
+    "sample": 148
+  },
+  {
+    "frame": 177,
+    "kind": "action",
+    "label": "Vertical emerald glass-prism laser sweeps L->R across Japanese revealing fluent English AI translation live",
+    "line": "Built-in AI translation. Zero setup.",
+    "role": "proof",
+    "feature": "Built-in AI Translation",
+    "motion": "matchcut",
+    "carry": "luminous emerald scanner beam revealing bilingual lyric underneath",
+    "readable": 231,
+    "read_until": 441,
+    "sample": 252
+  },
+  {
+    "frame": 443,
+    "kind": "result",
+    "label": "Explosive chromatic fx.Transfer ink-particle morph transforms JA -> KO -> ZH with instant English translations",
+    "line": "Understand every line as it plays.",
+    "role": "proof",
+    "feature": "Live Cross-Script AI Translation",
+    "motion": "erupt",
+    "carry": "ink particles reforming directly into Korean Hangul and Traditional Chinese",
+    "readable": 469,
+    "read_until": 701,
+    "sample": 518
+  },
+  {
+    "frame": 703,
+    "kind": "product",
+    "label": "Bar 7 chorus slam into sculptural Android phone toggling live Stacked <-> Side-by-Side overlay & Preferred Language picker",
+    "line": "Stacked or Side-by-Side.",
+    "role": "proof",
+    "feature": "Translation Display Modes & Language Picker",
+    "motion": "bands",
+    "carry": "live bilingual overlay reflowing inside floating Android window",
+    "readable": 722,
+    "read_until": 943,
+    "sample": 884
+  },
+  {
+    "frame": 945,
+    "kind": "result",
+    "label": "Bright studio-paper architectural proof: Shared Instant Cache for public songs + Private Local .lrc files stay private",
+    "line": "Instant speed. Private files.",
+    "role": "proof",
+    "feature": "Shared Instant Cache & Private Local .lrc Protection",
+    "motion": "whip",
+    "carry": "18ms shared cache hit paired with private local .lrc shield",
+    "readable": 965,
+    "read_until": 1113,
+    "sample": 1072
+  },
+  {
+    "frame": 1115,
+    "kind": "brand",
+    "label": "Converging shutter slam reveals sculptural Floating Lyrics End Mark with 2.00s 100% music-only hold",
+    "line": "Every language. Built right in.",
+    "role": "lockup",
+    "motion": "slam",
+    "carry": "converging shutters collapsing onto optically centered mark",
+    "readable": 1148,
+    "read_until": 1302,
+    "sample": 1262
+  }
+]

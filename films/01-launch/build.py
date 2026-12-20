@@ -49,7 +49,7 @@ import stage as st  # noqa: E402
 FPS = tokens.FPS
 MIXKIT_DIR = FILM_DIR / "audio" / "downloads" / "mixkit"
 ELEVENLABS_BGM_DIR = FILM_DIR / "audio" / "downloads" / "elevenlabs-options"
-ELEVENLABS_SFX_DIR = FILM_DIR / "audio" / "downloads" / "elevenlabs-sfx"
+ELEVENLABS_SFX_DIR = FILMS_ROOT / "shared" / "audio" / "elevenlabs-sfx"
 
 
 @dataclass
@@ -350,8 +350,8 @@ PRESETS: dict[str, Timeline] = {
     "v7-mixkit": make_v7_mixkit_timeline(),
 }
 
-# Active timeline (updated in main() according to --preset)
-TL: Timeline = PRESETS["option-a"]
+# Active timeline (updated in main() according to --preset; Option B UK Garage 128 BPM locked default!)
+TL: Timeline = PRESETS["option-b"]
 
 _SURF_A = surfaces.make_surface()
 _SURF_B = surfaces.make_surface()
@@ -364,11 +364,11 @@ def build_hero_stills(tl: Timeline) -> list[tuple[str, int]]:
         ("02-phone-right-article", min(tl.f_t2b_start - 12, tl.f_yt_flip + 16)),
         ("03-resize-and-window-configs", tl.f_act2b + 36),
         ("04-one-tap-sync", min(tl.f_t4_start - 14, tl.f_studio_ver + 12)),
-        ("05-playhead-prism-matchcut", tl.f_t4_wipe_start + 26),
+        ("05-jp-prism-translation", tl.f_t4_wipe_start + 26),
         ("06-kr-ai-translation", min(tl.f_t5_start - 14, tl.f_kr_morph + 42)),
         ("07-karaoke-bar9-drop", tl.f_bar9 + 24),
-        ("08-karaoke-shrink-matchcut", tl.f_act5c + 14),
-        ("09-end-mark", tl.total_frames - 40),
+        ("07-karaoke-shrink-matchcut", tl.f_act5c + 14),
+        ("08-end-mark", tl.total_frames - 40),
     ]
 
 
@@ -448,7 +448,7 @@ def build_edit_manifest(tl: Timeline) -> list[dict]:
         {
             "frame": tl.f_t5_end, "kind": "action",
             "label": "1.16x macro punch-in on Standard line -> Word-by-word Karaoke Aha! + energetic 4-bar concert sweep",
-            "feature": "Word-by-Word Pro Karaoke Mode", "motion": "punch",
+            "feature": "Word-by-Word Karaoke Mode", "motion": "punch",
             "carry": "Small Hours 90px lyric sweeping word-by-word with active syllable halation",
             "readable": tl.f_t5_end + 8, "read_until": tl.f_act5c - 1, "sample": tl.f_bar10 + 30,
         },
@@ -991,7 +991,7 @@ def _render_act4_ai_translation(
     pills_spec = [
         (f0 + 18, "Built-in AI Translation", "#103A2D", "#7AE5BA", "#34D399", "#34D399"),
         (f0 + 30, "Shared Instant Cache", "#143734", "#C8F5E3", "#6EE7B7", "#6EE7B7"),
-        (f0 + 42, "Free Daily  ·  Pro Unlimited", "#172A42", "#93C5FD", "#60A5FA", "#60A5FA"),
+        (f0 + 42, "Stacked & Side-by-Side", "#172A42", "#93C5FD", "#60A5FA", "#60A5FA"),
     ]
     patches = [cinema.build_glass_pill_patch(lbl, bg, fg, bd, dot) for _, lbl, bg, fg, bd, dot in pills_spec]
     pad = 44
@@ -1394,7 +1394,7 @@ def save_contact_sheet(tl: Timeline, movie_path: Path, out_path: Path, cols: int
 def main() -> None:
     global TL, _SETTLED_FINALE_RGB
     parser = argparse.ArgumentParser(description="Build Floating Lyrics 01-launch Master Film V8")
-    parser.add_argument("--preset", choices=list(PRESETS.keys()), default="option-a", help="Musical beat-grid preset")
+    parser.add_argument("--preset", choices=list(PRESETS.keys()), default="option-b", help="Musical beat-grid preset (default: option-b UK Garage 128 BPM)")
     parser.add_argument("--sfx-pack", choices=["elevenlabs", "mixkit"], default=None, help="SFX pack (default: elevenlabs for V8 presets, mixkit for v7-mixkit)")
     parser.add_argument("--stills-only", action="store_true", help="Only render hero keyframe PNGs")
     parser.add_argument("--audio-only", action="store_true", help="Reuse existing picture-<revision>.mp4 and mix audio")

@@ -69,12 +69,11 @@ OVERLAY_BORDER = "#FFFFFF"  # used at low alpha ~0.16
 OVERLAY_ACTIVE_LYRIC = "#B9EDCE"  # signature mint luminous active line
 OVERLAY_WHITE = "#F5FAF7"
 OVERLAY_CONTEXT_LYRIC = "#B6C4BC"
-OVERLAY_PRONUNCIATION = "#7AE5BA"  # crisp offline romaja/romaji line
 OVERLAY_TRANSLATION = "#DDECE5"
 OVERLAY_PILL_BG = "#263B35"
 OVERLAY_PILL_ACCENT = "#34D399"
 
-# ── Palette: Fullscreen Lyric Stage & Pro Karaoke Mode (/stage) ──────────────
+# ── Palette: Fullscreen Lyric Stage & Karaoke Mode (/stage) ──────────────────
 STAGE_DARK_BG = "#0B1110"
 STAGE_DARK_TOP = "#122622"
 STAGE_DARK_GLOW_A = "#14483A"
@@ -98,3 +97,5 @@ FONT_KR_REGULAR = str(WIN_FONTS / "malgun.ttf")
 FONT_KR_BOLD = str(WIN_FONTS / "malgunbd.ttf")
 FONT_JP_MEDIUM = str(WIN_FONTS / "YuGothM.ttc")
 FONT_JP_BOLD = str(WIN_FONTS / "YuGothB.ttc")
+FONT_ZH_REGULAR = str(WIN_FONTS / "msjh.ttc")
+FONT_ZH_BOLD = str(WIN_FONTS / "msjhbd.ttc")
