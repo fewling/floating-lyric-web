@@ -1,0 +1,22 @@
+# Python virtual environment & bytecode
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Rendered videos, audio renders, intermediate caches, and third-party/generated audio
+**/out/
+**/cache/
+**/work/
+**/audio/downloads/
+**/audio/elevenlabs-sfx/
+audio/downloads/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.aac
+*.m4a

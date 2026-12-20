@@ -1,0 +1,53 @@
+[
+  {
+    "frame": 0,
+    "kind": "action",
+    "label": "Raw timestamped .lrc/.elrc source lines stamp directly into searchable Local Lyrics Library",
+    "line": "Bring your own .lrc library.",
+    "role": "promise",
+    "feature": "Local .lrc / .elrc Library",
+    "motion": "snap",
+    "carry": "timestamped .lrc lines imprinting into clean library cards",
+    "readable": 14,
+    "read_until": 190,
+    "sample": 132
+  },
+  {
+    "frame": 192,
+    "kind": "result",
+    "label": "Bright studio-paper macro cards prove Auto-Encoding Repair (UTF-8/Shift-JIS/GBK/EUC-KR), Album-Aware Track Matching, and Untimed Text Fallback",
+    "line": "Zero garbled text. Exact track match.",
+    "role": "proof",
+    "feature": "Auto-Encoding Repair, Album-Aware IDs & Untimed Fallback",
+    "motion": "bands",
+    "carry": "mojibake flipping to crisp CJK and album-aware matching locking cleanly",
+    "readable": 210,
+    "read_until": 502,
+    "sample": 468
+  },
+  {
+    "frame": 504,
+    "kind": "product",
+    "label": "fx.split + 2.5D perspective swing into sculptural Android phone & authentic 'Why did lyrics stop?' 5-Check OEM Health Troubleshooter",
+    "line": "Why did lyrics stop? Fixed in two taps.",
+    "role": "proof",
+    "feature": "5-Check OEM Health Troubleshooter",
+    "motion": "swing",
+    "carry": "two amber OEM battery/autostart flags flipping cleanly to 5/5 Emerald Ready",
+    "readable": 538,
+    "read_until": 1011,
+    "sample": 884
+  },
+  {
+    "frame": 1013,
+    "kind": "brand",
+    "label": "Converging shutter slam reveals sculptural Floating Lyrics End Mark with 2.00s 100% music-only stationary hold",
+    "line": "Your files. Rock-solid on every Android.",
+    "role": "lockup",
+    "motion": "slam",
+    "carry": "converging shutters collapsing onto optically centered mark",
+    "readable": 1046,
+    "read_until": 1200,
+    "sample": 1158
+  }
+]
