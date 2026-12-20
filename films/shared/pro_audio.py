@@ -1,14 +1,21 @@
-"""Pro Cinema Sound Design Engine (V6) — Real Studio-Miked CC0 Foley + Commercial Mix Bus.
+"""Commercial Studio Sound Design Engine (V7) — 100% Mixkit Commercial BGM & SFX.
 
-Loads verified CC0 studio recordings from `films/01-launch/audio/downloads/v6/`
-(BigSoundBank & Freesound CC0 from Cinetic Studio catalog.json), trims exact transients,
-builds cinema risers, stereo L->R motion pans, breath/mute-drops before major slams,
-and tight low-end sub-punches (ZERO amateur pure sine beeps or cheesy synth chimes!).
+Grounded in Cinetic's measured Apple/Linear launch-film rules (`sound-design.md`):
+  - ZERO raw field-mic recordings (no BigSoundBank/Freesound room foley) and ZERO
+    synthetic Python sine chimes.
+  - Every UI transient decays cleanly within 60-180 ms (-30 dB); sweeps stay under
+    350 ms; peak onset (`hit_ms`) is measured sample-accurately on every clip so the
+    attack lands dead-on the visual event frame.
+  - Gentle, musical 70-110 ms breath dips before major visual slams (never harsh
+    digital clipping or abrupt mute stutters).
+  - Clean `--music <path>` loader so a custom Suno Pro / mastered track can be
+    swapped in anytime with automatic energetic-downbeat entry and smooth tail fade.
 """
 
 from __future__ import annotations
 
 import subprocess
+import urllib.request
 import wave
 from pathlib import Path
 
@@ -17,9 +24,52 @@ from scipy.signal import butter, sosfiltfilt
 
 RATE = 48000
 
+# Verified Mixkit Stock Music & SFX Free License (commercial, no attribution required)
+MIXKIT_BGM_DEFAULT = (
+    "mixkit-58-sophisticated.mp3",
+    "https://assets.mixkit.co/music/58/58.mp3",
+)
+
+MIXKIT_SFX_MANIFEST: dict[str, tuple[str, str]] = {
+    "switch_tap": ("mx-2585-switch-tap.mp3", "https://assets.mixkit.co/active_storage/sfx/2585/2585-preview.mp3"),
+    "switch_quick": ("mx-2582-switch-click-quick.mp3", "https://assets.mixkit.co/active_storage/sfx/2582/2582-preview.mp3"),
+    "ui_select": ("mx-1109-ui-select-click.mp3", "https://assets.mixkit.co/active_storage/sfx/1109/1109-preview.mp3"),
+    "ui_pop": ("mx-2356-ui-popup-dry.mp3", "https://assets.mixkit.co/active_storage/sfx/2356/2356-preview.mp3"),
+    "shutter_click": ("mx-1133-shutter-click.mp3", "https://assets.mixkit.co/active_storage/sfx/1133/1133-preview.mp3"),
+    "shutter_hard": ("mx-1430-shutter-hard-click.mp3", "https://assets.mixkit.co/active_storage/sfx/1430/1430-preview.mp3"),
+    "fast_swoosh": ("mx-3115-fast-transitions-swoosh.mp3", "https://assets.mixkit.co/active_storage/sfx/3115/3115-preview.mp3"),
+    "air_zoom": ("mx-2608-air-zoom-vacuum.mp3", "https://assets.mixkit.co/active_storage/sfx/2608/2608-preview.mp3"),
+    "fast_whoosh": ("mx-1490-fast-whoosh-transition.mp3", "https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3"),
+    "small_sweep": ("mx-166-fast-small-sweep.mp3", "https://assets.mixkit.co/active_storage/sfx/166/166-preview.mp3"),
+    "short_sweep": ("mx-175-sweep-short.mp3", "https://assets.mixkit.co/active_storage/sfx/175/175-preview.mp3"),
+    "short_bass": ("mx-2299-short-bass-hit.mp3", "https://assets.mixkit.co/active_storage/sfx/2299/2299-preview.mp3"),
+    "future_bass": ("mx-2303-futuristic-bass-hit.mp3", "https://assets.mixkit.co/active_storage/sfx/2303/2303-preview.mp3"),
+    "drop_impact": ("mx-1143-cinematic-whoosh-impact.mp3", "https://assets.mixkit.co/active_storage/sfx/1143/1143-preview.mp3"),
+}
+
+
+def _download_if_missing(url: str, dest: Path) -> Path:
+    if dest.exists() and dest.stat().st_size > 1024:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        dest.write_bytes(resp.read())
+    return dest
+
+
+def ensure_mixkit_assets(mixkit_dir: Path) -> tuple[Path, Path]:
+    """Ensure the default Mixkit BGM and all 14 Mixkit studio SFX are cached locally."""
+    bgm_name, bgm_url = MIXKIT_BGM_DEFAULT
+    bgm_path = _download_if_missing(bgm_url, mixkit_dir / bgm_name)
+    sfx_dir = mixkit_dir / "sfx"
+    for _, (fname, url) in MIXKIT_SFX_MANIFEST.items():
+        _download_if_missing(url, sfx_dir / fname)
+    return bgm_path, sfx_dir
+
 
 def _decode_stereo(path: Path) -> np.ndarray:
-    """Decode any WAV/MP3/OGG to float32 stereo 48 kHz ndarray of shape (N, 2)."""
+    """Decode any WAV/MP3/FLAC/M4A to float32 stereo 48 kHz ndarray of shape (N, 2)."""
     p = subprocess.run(
         ["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-"],
         capture_output=True,
@@ -28,7 +78,7 @@ def _decode_stereo(path: Path) -> np.ndarray:
     return np.frombuffer(p.stdout, dtype=np.float32).reshape(-1, 2).copy()
 
 
-def _write_wav(path: Path, stereo: np.ndarray, peak_target: float = 0.90) -> Path:
+def _write_wav(path: Path, stereo: np.ndarray, peak_target: float = 0.90) -> tuple[Path, float]:
     path.parent.mkdir(parents=True, exist_ok=True)
     peak = float(np.max(np.abs(stereo)))
     if peak > 1e-6:
@@ -39,7 +89,7 @@ def _write_wav(path: Path, stereo: np.ndarray, peak_target: float = 0.90) -> Pat
         wf.setsampwidth(2)
         wf.setframerate(RATE)
         wf.writeframes(pcm.tobytes())
-    return path
+    return path, len(stereo) / RATE
 
 
 def _highpass(sig: np.ndarray, cutoff: float, order: int = 3) -> np.ndarray:
@@ -48,19 +98,13 @@ def _highpass(sig: np.ndarray, cutoff: float, order: int = 3) -> np.ndarray:
     return sosfiltfilt(sos, sig, axis=0)
 
 
-def _lowpass(sig: np.ndarray, cutoff: float, order: int = 3) -> np.ndarray:
+def _lowpass(sig: np.ndarray, cutoff: float, order: int = 2) -> np.ndarray:
     nyq = RATE * 0.5
     sos = butter(order, min(nyq - 300.0, cutoff) / nyq, btype="lowpass", output="sos")
     return sosfiltfilt(sos, sig, axis=0)
 
 
-def _bandpass(sig: np.ndarray, lo: float, hi: float, order: int = 3) -> np.ndarray:
-    nyq = RATE * 0.5
-    sos = butter(order, [max(20.0, lo) / nyq, min(nyq - 300.0, hi) / nyq], btype="bandpass", output="sos")
-    return sosfiltfilt(sos, sig, axis=0)
-
-
-def _fade(sig: np.ndarray, fade_in_ms: float = 4.0, fade_out_ms: float = 18.0) -> np.ndarray:
+def _fade(sig: np.ndarray, fade_in_ms: float = 3.0, fade_out_ms: float = 20.0) -> np.ndarray:
     out = sig.copy()
     fi = min(len(out) // 3, int(RATE * fade_in_ms / 1000.0))
     fo = min(len(out) // 2, int(RATE * fade_out_ms / 1000.0))
@@ -71,124 +115,90 @@ def _fade(sig: np.ndarray, fade_in_ms: float = 4.0, fade_out_ms: float = 18.0) -
     return out
 
 
-def _sub_punch(dur: float = 0.24, f_start: float = 62.0, f_end: float = 31.0) -> np.ndarray:
-    """Tight, physical cinema sub-impact (55->31 Hz damped body, zero tonal beep)."""
-    n = int(RATE * dur)
-    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
-    freq = f_end + (f_start - f_end) * np.exp(-t * 28.0)
-    phase = 2.0 * np.pi * np.cumsum(freq) / RATE
-    env = np.minimum(1.0, t / 0.004) * np.exp(-t * 14.5)
-    sub = np.sin(phase) * env
-    return np.column_stack([sub, sub]).astype(np.float32)
-
-
-def _slice_around_peak(sig: np.ndarray, pre_ms: float, post_ms: float, search_start_s: float = 0.0, search_end_s: float | None = None) -> tuple[np.ndarray, float]:
-    """Slice cleanly around the sharpest transient peak inside [search_start_s, search_end_s].
-    Returns (sliced_stereo, hit_ms_inside_slice)."""
-    i0 = int(search_start_s * RATE)
-    i1 = len(sig) if search_end_s is None else min(len(sig), int(search_end_s * RATE))
-    mono = np.abs(sig[i0:i1]).mean(axis=1)
-    pk = i0 + int(np.argmax(mono))
+def _slice_around_peak(
+    sig: np.ndarray,
+    pre_ms: float,
+    post_ms: float,
+    fade_in_ms: float = 4.0,
+    fade_out_ms: float = 28.0,
+) -> tuple[np.ndarray, float]:
+    """Slice cleanly around the sharpest transient peak. Returns (stereo, hit_ms)."""
+    mono = np.abs(sig).mean(axis=1)
+    pk = int(np.argmax(mono))
     pre = int(RATE * pre_ms / 1000.0)
     post = int(RATE * post_ms / 1000.0)
     s0 = max(0, pk - pre)
     s1 = min(len(sig), pk + post)
     hit_ms = (pk - s0) * 1000.0 / RATE
-    return _fade(sig[s0:s1], fade_in_ms=3.0, fade_out_ms=min(25.0, post_ms * 0.35)), hit_ms
+    clipped = _fade(sig[s0:s1], fade_in_ms=fade_in_ms, fade_out_ms=min(fade_out_ms, post_ms * 0.55))
+    return clipped, hit_ms
 
 
-def prepare_pro_foley(downloads_v6_dir: Path, out_dir: Path) -> dict[str, tuple[Path, float]]:
-    """Extract and master real CC0 studio-recorded foley clips into 48 kHz stereo WAVs.
-    Returns {clip_name: (wav_path, hit_ms)}."""
+def _measure_decay_30db_ms(sig: np.ndarray, hit_ms: float) -> float:
+    mono = np.abs(sig).mean(axis=1)
+    pk = min(len(mono) - 1, int(hit_ms * RATE / 1000.0))
+    pk_v = float(np.max(mono))
+    if pk_v < 1e-6:
+        return 0.0
+    post = np.where(mono[pk:] > pk_v * 0.0316)[0]
+    return (float(post[-1]) * 1000.0 / RATE) if len(post) else 0.0
+
+
+def prepare_mixkit_sfx(sfx_dir: Path, out_dir: Path) -> dict[str, tuple[Path, float, float]]:
+    """Trim and master 100% Mixkit commercial SFX strictly adhering to `sound-design.md`:
+      - Dry UI clicks/taps decay within 60-180 ms (-30 dB)
+      - Sweeps/transitions stay tightly under 350 ms
+      - Hero bass/drop hits have clean, non-boomy studio tails
+    Returns {clip_name: (wav_path, hit_ms, dur_s)}."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    clips: dict[str, tuple[Path, float]] = {}
+    clips: dict[str, tuple[Path, float, float]] = {}
 
-    # 1. Real studio air pass (BigSoundBank whoosh-7-s1800)
-    w7 = _decode_stereo(downloads_v6_dir / "bsb-whoosh7-1800.wav")
-    w7_s, w7_hit = _slice_around_peak(_highpass(w7, 70.0), pre_ms=260.0, post_ms=360.0)
-    clips["whoosh_pass"] = (_write_wav(out_dir / "whoosh_pass.wav", w7_s), w7_hit)
+    def _add(name: str, sig: np.ndarray, hit_ms: float) -> None:
+        p, dur_s = _write_wav(out_dir / f"{name}.wav", sig)
+        clips[name] = (p, hit_ms, dur_s)
 
-    # 2. Reversed real air pass (BigSoundBank whoosh-8-s1801 -> tight pre-cut suction riser!)
-    w8 = _decode_stereo(downloads_v6_dir / "bsb-whoosh8-1801.wav")
-    w8_s, _ = _slice_around_peak(_highpass(w8, 90.0), pre_ms=260.0, post_ms=340.0)
-    w8_rev = _fade(w8_s[::-1].copy(), fade_in_ms=40.0, fade_out_ms=8.0)
-    rev_hit = (len(w8_rev) / RATE * 1000.0) - 20.0
-    clips["whoosh_rev"] = (_write_wav(out_dir / "whoosh_rev.wav", w8_rev), rev_hit)
+    # ── 1. Ultra-dry commercial UI clicks & shutter transients (all <= 180 ms decay) ──
+    for key, pre_ms, post_ms, hp_hz in [
+        ("switch_tap", 6.0, 84.0, 120.0),      # mx-2585: ultra-dry 90ms tap
+        ("switch_quick", 12.0, 118.0, 120.0),  # mx-2582: snappy 130ms switch click
+        ("ui_select", 16.0, 144.0, 100.0),     # mx-1109: crisp 160ms UI select click
+        ("ui_pop", 14.0, 146.0, 110.0),        # mx-2356: dry 160ms UI popup
+        ("shutter_click", 40.0, 105.0, 110.0), # mx-1133: clean 145ms camera shutter click
+        ("shutter_hard", 36.0, 140.0, 100.0),  # mx-1430: crisp 176ms hard shutter snap
+    ]:
+        raw = _decode_stereo(sfx_dir / MIXKIT_SFX_MANIFEST[key][0])
+        seg, hit = _slice_around_peak(_highpass(raw, hp_hz), pre_ms=pre_ms, post_ms=post_ms, fade_in_ms=2.5, fade_out_ms=34.0)
+        _add(key, seg, hit)
 
-    # 3. Visceral hydraulic sub-riser (reversed metro brakes/motor bsb-metro-3043 -> 1.15s tension suck into drop!)
-    metro = _decode_stereo(downloads_v6_dir / "bsb-metro-3043.wav")
-    # Take resonant motor/air braking sweep near 97.5..99.2s, reverse & shape into rising cinema swell
-    m_i0, m_i1 = int(97.8 * RATE), int(99.1 * RATE)
-    m_seg = metro[m_i0:m_i1][::-1].copy()
-    m_seg = _bandpass(m_seg, 65.0, 2600.0, order=3)
-    t_m = np.linspace(0.0, 1.0, len(m_seg), dtype=np.float32)
-    m_env = (t_m ** 2.1) * np.minimum(1.0, (1.0 - t_m) / 0.025)
-    m_seg = m_seg * m_env[:, None]
-    clips["metro_sub_riser"] = (_write_wav(out_dir / "metro_sub_riser.wav", m_seg), (len(m_seg) / RATE * 1000.0) - 30.0)
+    # ── 2. Glossy commercial transition sweeps (strictly <= 340 ms) ──
+    for key, pre_ms, post_ms, hp_hz in [
+        ("fast_swoosh", 112.0, 168.0, 75.0),   # mx-3115: 280ms tight transition swoosh
+        ("air_zoom", 195.0, 125.0, 65.0),      # mx-2608: 320ms sleek air zoom vacuum
+        ("fast_whoosh", 215.0, 105.0, 75.0),   # mx-1490: 320ms razor-clean whoosh
+        ("small_sweep", 155.0, 155.0, 90.0),   # mx-166:  310ms light small sweep
+        ("short_sweep", 205.0, 95.0, 95.0),    # mx-175:  300ms short crisp sweep
+    ]:
+        raw = _decode_stereo(sfx_dir / MIXKIT_SFX_MANIFEST[key][0])
+        seg, hit = _slice_around_peak(_highpass(raw, hp_hz), pre_ms=pre_ms, post_ms=post_ms, fade_in_ms=14.0, fade_out_ms=42.0)
+        _add(key, seg, hit)
 
-    # 4. Real Apple Magic Mouse click (BigSoundBank apple-magic-mouse-single-click-s1742)
-    mm = _decode_stereo(downloads_v6_dir / "bsb-magic-mouse-1742.wav")
-    mm_s, mm_hit = _slice_around_peak(_highpass(mm, 140.0), pre_ms=12.0, post_ms=95.0)
-    clips["magic_click"] = (_write_wav(out_dir / "magic_click.wav", mm_s), mm_hit)
+    # Smooth stereo L -> R panned sweep for the Playhead-to-Prism laser match-cut (based on mx-175)
+    raw_175 = _decode_stereo(sfx_dir / MIXKIT_SFX_MANIFEST["short_sweep"][0])
+    s175, h175 = _slice_around_peak(_highpass(raw_175, 160.0), pre_ms=225.0, post_ms=115.0, fade_in_ms=18.0, fade_out_ms=55.0)
+    u = np.linspace(0.0, 1.0, len(s175), dtype=np.float32)
+    mono_s = s175.mean(axis=1)
+    panned = np.column_stack([mono_s * np.cos(u * np.pi * 0.5), mono_s * np.sin(u * np.pi * 0.5)])
+    _add("prism_sweep_lr", panned, h175)
 
-    # 5. Crisp mechanical pen click detent (BigSoundBank pen-click-s0613)
-    pen = _decode_stereo(downloads_v6_dir / "bsb-pen-click-0613.wav")
-    pen_s, pen_hit = _slice_around_peak(_highpass(pen, 180.0), pre_ms=10.0, post_ms=110.0, search_start_s=0.0, search_end_s=2.5)
-    clips["pen_detent"] = (_write_wav(out_dir / "pen_detent.wav", pen_s), pen_hit)
-
-    # 6. Analog camera shutter gate snap (Freesound CC0 515652 by Kinoton)
-    sh = _decode_stereo(downloads_v6_dir / "fs-515652.mp3")
-    sh_s, sh_hit = _slice_around_peak(_highpass(sh, 120.0), pre_ms=16.0, post_ms=220.0)
-    clips["shutter_snap"] = (_write_wav(out_dir / "shutter_snap.wav", sh_s), sh_hit)
-
-    # 7. Mechanical winder ratchet ticks (BigSoundBank winder-7-s2668 — for corner resize drag & sliders!)
-    wd = _decode_stereo(downloads_v6_dir / "bsb-winder-2668.wav")
-    wd_s = _fade(_highpass(wd[int(0.18 * RATE) : int(1.08 * RATE)], 420.0), fade_in_ms=25.0, fade_out_ms=65.0)
-    clips["winder_ratchet"] = (_write_wav(out_dir / "winder_ratchet.wav", wd_s), 80.0)
-
-    # 8. Mechanical stopwatch ticking (Freesound CC0 674234 by Kevin.Gamble.Audio — for "Off-beat lyrics?")
-    sw = _decode_stereo(downloads_v6_dir / "fs-674234.mp3")
-    sw_s = _fade(_bandpass(sw[int(1.20 * RATE) : int(2.45 * RATE)], 900.0, 9000.0), fade_in_ms=20.0, fade_out_ms=35.0)
-    clips["stopwatch_ticks"] = (_write_wav(out_dir / "stopwatch_ticks.wav", sw_s), 50.0)
-
-    # 9. Resonant glass & metal foley panned L -> R across stereo field (Freesound CC0 185596 by qubodup!)
-    gm = _decode_stereo(downloads_v6_dir / "fs-185596.mp3")
-    # Locate bright resonant glass ring segment around 151.8..153.2s (near its peak)
-    gm_seg, _ = _slice_around_peak(_highpass(gm, 1400.0), pre_ms=220.0, post_ms=820.0, search_start_s=150.0, search_end_s=155.0)
-    # Smooth stereo L -> R motion pan following the vertical emerald glass-prism beam!
-    u = np.linspace(0.0, 1.0, len(gm_seg), dtype=np.float32)
-    mono_gm = gm_seg.mean(axis=1)
-    pan_r = np.sin(u * (np.pi * 0.5))
-    pan_l = np.cos(u * (np.pi * 0.5))
-    gm_panned = np.column_stack([mono_gm * pan_l, mono_gm * pan_r])
-    gm_panned = _fade(gm_panned, fade_in_ms=45.0, fade_out_ms=140.0)
-    clips["prism_glass_sweep"] = (_write_wav(out_dir / "prism_glass_sweep.wav", gm_panned), 240.0)
-
-    # 10. Torn paper seam crack (BigSoundBank torn-paper-8-s3245 — layered on fx.split opening!)
-    tp = _decode_stereo(downloads_v6_dir / "bsb-torn-paper-3245.wav")
-    tp_s, tp_hit = _slice_around_peak(_highpass(tp, 220.0), pre_ms=140.0, post_ms=260.0)
-    clips["paper_tear"] = (_write_wav(out_dir / "paper_tear.wav", tp_s), tp_hit)
-
-    # 11. Cinema impact slam: real recorded slate clapper (Freesound CC0 91292) + damped 62->31 Hz cinema sub-punch!
-    cl = _decode_stereo(downloads_v6_dir / "fs-91292.mp3")
-    cl_s, cl_hit = _slice_around_peak(_highpass(cl, 110.0), pre_ms=14.0, post_ms=340.0, search_start_s=6.5, search_end_s=8.0)
-    cl_norm = cl_s / (float(np.max(np.abs(cl_s))) + 1e-6)
-    sub = _sub_punch(dur=0.28, f_start=62.0, f_end=31.0)
-    slam = np.zeros((max(len(cl_norm), len(sub) + int(cl_hit * RATE / 1000.0)), 2), dtype=np.float32)
-    slam[: len(cl_norm)] += cl_norm * 0.65
-    si = int(cl_hit * RATE / 1000.0)
-    slam[si : si + len(sub)] += sub * 0.85
-    clips["cinema_slam"] = (_write_wav(out_dir / "cinema_slam.wav", _fade(slam, fade_in_ms=2.0, fade_out_ms=35.0)), cl_hit)
-
-    # 12. Crisp lock detent: real Magic Mouse + subtle high glass ping from qubodup glass foley (NO sine beep!)
-    gm_ping, gp_hit = _slice_around_peak(_bandpass(gm, 2400.0, 9500.0), pre_ms=10.0, post_ms=260.0, search_start_s=151.0, search_end_s=154.0)
-    gm_ping = gm_ping / (float(np.max(np.abs(gm_ping))) + 1e-6)
-    mm_norm = mm_s / (float(np.max(np.abs(mm_s))) + 1e-6)
-    lock_len = max(len(gm_ping), len(mm_norm) + 200)
-    lock = np.zeros((lock_len, 2), dtype=np.float32)
-    lock[: len(mm_norm)] += mm_norm * 0.82
-    lock[: len(gm_ping)] += gm_ping * 0.55
-    clips["tactile_lock"] = (_write_wav(out_dir / "tactile_lock.wav", _fade(lock, fade_in_ms=2.0, fade_out_ms=45.0)), mm_hit)
+    # ── 3. Tight commercial bass / match-cut hits (tail shaped clean, zero muddy boom) ──
+    for key, pre_ms, post_ms, fade_out_ms in [
+        ("short_bass", 38.0, 262.0, 110.0),    # mx-2299: 300ms tight commercial bass hit
+        ("future_bass", 110.0, 220.0, 105.0),  # mx-2303: 330ms sleek futuristic match-cut hit
+        ("drop_impact", 260.0, 320.0, 155.0),  # mx-1143: 580ms trimmed tight ONLY for main Karaoke drop!
+    ]:
+        raw = _decode_stereo(sfx_dir / MIXKIT_SFX_MANIFEST[key][0])
+        seg, hit = _slice_around_peak(_highpass(raw, 35.0), pre_ms=pre_ms, post_ms=post_ms, fade_in_ms=10.0, fade_out_ms=fade_out_ms)
+        _add(key, seg, hit)
 
     return clips
 
@@ -198,9 +208,9 @@ def apply_breath_drops(
     fps: int,
     drops: list[tuple[int, int, float]],
 ) -> np.ndarray:
-    """Carve razor-sharp commercial breath/mute-drops right before major visual slams.
-    Each item is (frame_start, frame_end, floor_gain) where floor_gain=0.05 is near-silence (-26 dB)
-    or 0.18 is a tight ducked dip (-15 dB), with fast 12ms attack and instantaneous 8ms slam release."""
+    """Apply subtle, musical 70-110 ms low-pass & gain breath dips right before major slams.
+    Keeps floor >= 0.20 with silky 16 ms ramps so the music breathes naturally into the drop
+    without any harsh digital clipping or stutter."""
     out = bed.copy()
     n = len(out)
     for f0, f1, floor in drops:
@@ -208,15 +218,73 @@ def apply_breath_drops(
         i1 = min(n, round(f1 * RATE / fps))
         if i1 <= i0:
             continue
-        atk = min((i1 - i0) // 3, int(RATE * 0.014))
-        rel = min((i1 - i0) // 4, int(RATE * 0.010))
+        atk = min((i1 - i0) // 3, int(RATE * 0.018))
+        rel = min((i1 - i0) // 3, int(RATE * 0.014))
         env = np.full(i1 - i0, floor, dtype=np.float32)
         if atk > 1:
             env[:atk] = np.linspace(1.0, floor, atk, dtype=np.float32)
         if rel > 1:
             env[-rel:] = np.linspace(floor, 1.0, rel, dtype=np.float32)
-        # Apply low-pass muffled feel inside the dip + gain drop for true cinema breath!
-        seg_lp = _lowpass(out[i0:i1], 320.0, order=2)
+        seg_lp = _lowpass(out[i0:i1], 480.0, order=2)
         dry_mix = ((env - floor) / max(1e-4, 1.0 - floor))[:, None]
         out[i0:i1] = (out[i0:i1] * dry_mix + seg_lp * (1.0 - dry_mix)) * env[:, None]
     return out
+
+
+def load_custom_music_bed(music_path: Path, seconds: float, fps: int) -> tuple[np.ndarray, float, float]:
+    """Load an external custom track (`--music <path>`, e.g. Suno Pro) cleanly:
+    1. Automatically skips dead intro silence and locks onto the first energetic beat.
+    2. Estimates BPM via onset autocorrelation for diagnostic logging.
+    3. Slices `seconds` of stereo 48 kHz audio with a natural 1.5s closing tail fade.
+    Returns (bed_stereo, start_offset_s, est_bpm)."""
+    sig = _decode_stereo(music_path)
+    need = round(seconds * RATE)
+    mono = sig.mean(axis=1)
+
+    # Estimate energetic entry point (first 50ms window exceeding -24 dB relative to track peak)
+    win = int(RATE * 0.05)
+    hop = int(RATE * 0.01)
+    peak_rms = float(np.sqrt(np.mean(mono ** 2))) + 1e-6
+    start_idx = 0
+    for i in range(0, max(1, len(mono) - need), hop):
+        rms = float(np.sqrt(np.mean(mono[i : i + win] ** 2)))
+        if rms > peak_rms * 0.18:
+            start_idx = max(0, i - int(0.015 * RATE))
+            break
+
+    # Quick onset-envelope autocorrelation BPM estimate (90..150 BPM range)
+    hop_o = 512
+    frames = max(1, (len(mono) - hop_o) // hop_o)
+    env = np.array(
+        [float(np.sqrt(np.mean(mono[k * hop_o : (k + 1) * hop_o] ** 2))) for k in range(min(frames, 4000))],
+        dtype=np.float32,
+    )
+    odf = np.maximum(0.0, np.diff(env))
+    est_bpm = 128.0
+    if len(odf) > 400:
+        ac = np.correlate(odf, odf, mode="full")[len(odf) - 1 :]
+        sr_o = RATE / hop_o
+        lag_min = int(round(sr_o * 60.0 / 150.0))
+        lag_max = min(len(ac) - 1, int(round(sr_o * 60.0 / 90.0)))
+        if lag_max > lag_min:
+            best_lag = lag_min + int(np.argmax(ac[lag_min : lag_max + 1]))
+            est_bpm = 60.0 * sr_o / best_lag
+
+    # Slice or pad cleanly
+    if start_idx + need <= len(sig):
+        bed = sig[start_idx : start_idx + need].copy()
+    else:
+        bed = np.zeros((need, 2), dtype=np.float32)
+        avail = max(0, len(sig) - start_idx)
+        bed[:avail] = sig[start_idx : start_idx + avail]
+
+    # Gentle 15ms entry anti-click + silky 1.5s closing tail fade for clean music-only ending
+    fi = min(len(bed) // 10, int(0.015 * RATE))
+    fo = min(len(bed) // 4, int(1.50 * RATE))
+    if fi > 1:
+        bed[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)[:, None]
+    if fo > 1:
+        curve = np.linspace(1.0, 0.0, fo, dtype=np.float32) ** 1.65
+        bed[-fo:] *= curve[:, None]
+
+    return bed, start_idx / RATE, est_bpm

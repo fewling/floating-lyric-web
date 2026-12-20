@@ -2,18 +2,18 @@
   {
     "frame": 0,
     "kind": "copy",
-    "label": "Obsidian hook 'Any music player.' snaps Spotify, YouTube Music, Apple Music, SoundCloud, Tidal, Local FLAC/MP3 on 100 BPM Resonance groove",
+    "label": "Obsidian hook 'Any music player.' snaps Spotify, YouTube Music, Apple Music, SoundCloud, Tidal, Local FLAC/MP3 on 130 BPM Sophisticated groove",
     "line": "Any music player.",
     "role": "promise",
     "feature": "Universal Music Player Support",
     "motion": "snap",
     "carry": "emerald accent cracking open via fx.split + 2.5D perspective swing",
     "readable": 12,
-    "read_until": 112,
-    "sample": 96
+    "read_until": 102,
+    "sample": 90
   },
   {
-    "frame": 114,
+    "frame": 104,
     "kind": "product",
     "label": "High-velocity fx.split + 2.5D perspective swing reveals sculptural Android phone typing live in Chat with slim Floating Lyrics strip",
     "line": "On your phone. Over any app.",
@@ -21,12 +21,12 @@
     "feature": "Mobile Floating Overlay",
     "motion": "swing",
     "carry": "compact translucent lyric strip docked below status bar",
-    "readable": 134,
-    "read_until": 222,
-    "sample": 182
+    "readable": 124,
+    "read_until": 212,
+    "sample": 172
   },
   {
-    "frame": 216,
+    "frame": 208,
     "kind": "action",
     "label": "Macro 1.16x camera punch-in onto Maps turn-by-turn navigation while touch-ripple glides slim lyric strip below green turn banner",
     "line": "Never in your way.",
@@ -34,12 +34,12 @@
     "feature": "Minimal-Disruption Mobile Overlay",
     "motion": "punch",
     "carry": "slim lyric strip repositioned smoothly clear of Maps banner",
-    "readable": 236,
-    "read_until": 322,
-    "sample": 274
+    "readable": 224,
+    "read_until": 314,
+    "sample": 264
   },
   {
-    "frame": 324,
+    "frame": 316,
     "kind": "action",
     "label": "Staggered fx.bands polarity slam shifts Android phone LEFT -> RIGHT on scrolling bright Article with live Spotify -> YouTube Music switch",
     "line": "Keep scrolling. Stay in sync.",
@@ -47,12 +47,12 @@
     "feature": "Cross-App & Multi-Player Continuity",
     "motion": "bands",
     "carry": "dynamic right-side phone framing with slim dark-glass lyric strip",
-    "readable": 334,
-    "read_until": 424,
-    "sample": 374
+    "readable": 326,
+    "read_until": 410,
+    "sample": 366
   },
   {
-    "frame": 425,
+    "frame": 412,
     "kind": "action",
     "label": "Elastic whip-pull reveals Free-Form Corner Resize stretching slim strip -> tall 4-line card -> wide bar with live adaptive reflow",
     "line": "Resize freely.",
@@ -60,12 +60,12 @@
     "feature": "Free-Form Window Resize",
     "motion": "stretch",
     "carry": "glowing corner resize arc and live window dimension reflow",
-    "readable": 444,
-    "read_until": 538,
-    "sample": 476
+    "readable": 432,
+    "read_until": 514,
+    "sample": 464
   },
   {
-    "frame": 540,
+    "frame": 516,
     "kind": "action",
     "label": "Explosive staggered horizontal card ejection launches real 3-section Window Configs Tab (Styling, Element Visibilities, Translation Settings) morphing phone overlay live",
     "line": "Style every detail.",
@@ -73,25 +73,25 @@
     "feature": "Window Configs Tab (Styling, Visibilities & Translation)",
     "motion": "eject",
     "carry": "live border, colors, opacity, outline, alignment, milliseconds, progress bar and translation modes",
-    "readable": 554,
-    "read_until": 712,
-    "sample": 574
+    "readable": 530,
+    "read_until": 658,
+    "sample": 554
   },
   {
-    "frame": 714,
+    "frame": 660,
     "kind": "action",
-    "label": "100ms mute-drop + vertical whip-blur chromatic polarity slam into 'Off-beat lyrics?' -> +0.4s expanding emerald shockwave locking 'Locked in one tap.' + Studio Version",
+    "label": "83ms musical breath dip + vertical whip-blur chromatic polarity slam into 'Off-beat lyrics?' -> +0.4s expanding emerald shockwave locking 'Locked in one tap.' + Studio Version",
     "line": "Off-beat lyrics? Locked in one tap.",
     "role": "proof",
     "feature": "One-Tap Timing Sync & Lyric Switcher",
     "motion": "whip",
-    "carry": "live audio waveform beat-grid and glowing vertical emerald playhead",
-    "readable": 728,
-    "read_until": 862,
-    "sample": 820
+    "carry": "live 130 BPM audio waveform beat-grid and glowing vertical emerald playhead",
+    "readable": 674,
+    "read_until": 802,
+    "sample": 764
   },
   {
-    "frame": 864,
+    "frame": 804,
     "kind": "result",
     "label": "TRUE MATCH-CUT: glowing waveform playhead detaches and sweeps L->R across 1920x1080 as emerald glass-prism beam revealing Japanese -> English, then chromatic fx.Transfer bursts into Korean",
     "line": "Sing every language.",
@@ -99,52 +99,52 @@
     "feature": "Built-in AI Translation & Shared Instant Cache",
     "motion": "matchcut",
     "carry": "playhead laser wiping bright studio into nocturnal obsidian AI translation",
-    "readable": 892,
-    "read_until": 1070,
-    "sample": 906
+    "readable": 830,
+    "read_until": 988,
+    "sample": 844
   },
   {
-    "frame": 1074,
+    "frame": 991,
     "kind": "effect",
-    "label": "133ms breathless beat-stop + reversed metro sub-riser erupts via cellular fx.Front + chromatic bloom onto Resonance Climax Drop",
+    "label": "100ms musical breath dip erupts via cellular fx.Front + chromatic bloom dead-on Bar 9 Sophisticated Climax Drop",
     "motion": "erupt",
     "carry": "charged emerald divider bar erupting edge-to-edge",
-    "sample": 1084
+    "sample": 1000
   },
   {
-    "frame": 1097,
+    "frame": 1012,
     "kind": "action",
-    "label": "1.16x macro punch-in on Standard line -> Word-by-word Karaoke Aha! snap + energetic 2-line sweep with 1.06x active-word lift and emerald->indigo/violet/amber concert shift",
+    "label": "1.16x macro punch-in on Standard line -> Word-by-word Karaoke Aha! snap + energetic 2-line sweep with 1.06x active-word lift and emerald->indigo/violet/amber concert shift on Bar 10 peak",
     "feature": "Word-by-Word Pro Karaoke Mode",
     "motion": "punch",
     "carry": "Small Hours 90px lyric sweeping word-by-word with active syllable halation",
-    "readable": 1104,
-    "read_until": 1259,
-    "sample": 1188
+    "readable": 1020,
+    "read_until": 1217,
+    "sample": 1140
   },
   {
-    "frame": 1260,
+    "frame": 1218,
     "kind": "result",
-    "label": "Seamless physical shrink-into-titanium-bezel match-cut frames live dynamic Karaoke Stage inside horizontal Landscape Standby Android phone on reflective studio desk",
+    "label": "Seamless physical shrink-into-titanium-bezel match-cut on Bar 11 frames live dynamic Karaoke Stage inside horizontal Landscape Standby Android phone on reflective studio desk",
     "line": "Fullscreen Karaoke Stage.",
     "role": "proof",
     "feature": "Fullscreen / Standby Landscape Lyric Stage",
     "motion": "dolly",
     "carry": "live full-bleed OLED concert stage shrinking directly into horizontal titanium hardware",
-    "readable": 1280,
-    "read_until": 1360,
-    "sample": 1272
+    "readable": 1236,
+    "read_until": 1320,
+    "sample": 1230
   },
   {
-    "frame": 1362,
+    "frame": 1322,
     "kind": "brand",
-    "label": "High-speed converging fx.bands shutter slam dead-on Resonance crest-8.66 final hit punches out sculptural 168px icon with spring overshoot + 1.60s stationary hold",
+    "label": "High-speed converging fx.bands shutter slam dead-on Bar 12 resolving chord punches out sculptural 168px icon with spring overshoot + 1.60s stationary hold (100% music-only ending)",
     "line": "Any player. Any app. Never in your way.",
     "role": "lockup",
     "motion": "slam",
     "carry": "converging shutters collapsing onto optical-centered mark",
-    "readable": 1400,
-    "read_until": 1536,
-    "sample": 1488
+    "readable": 1360,
+    "read_until": 1488,
+    "sample": 1440
   }
 ]
