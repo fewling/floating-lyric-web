@@ -9,11 +9,11 @@
     "motion": "snap",
     "carry": "emerald accent leading into fx.split reveal",
     "readable": 14,
-    "read_until": 124,
-    "sample": 104
+    "read_until": 112,
+    "sample": 96
   },
   {
-    "frame": 126,
+    "frame": 114,
     "kind": "product",
     "label": "fx.split reveals sculptural obsidian Android phone with live Chat typing and ultra-slim Floating Lyrics strip",
     "line": "On your phone. Over any app.",
@@ -21,12 +21,12 @@
     "feature": "Mobile Floating Overlay",
     "motion": "split",
     "carry": "compact translucent lyric strip docked below status bar",
-    "readable": 168,
-    "read_until": 292,
-    "sample": 248
+    "readable": 152,
+    "read_until": 258,
+    "sample": 210
   },
   {
-    "frame": 293,
+    "frame": 259,
     "kind": "action",
     "label": "Android gesture swipe to Maps navigation; touch-ripple glides slim lyric strip clear of green turn banner",
     "line": "Never in your way.",
@@ -34,12 +34,12 @@
     "feature": "Minimal-Disruption Mobile Overlay",
     "motion": "glide",
     "carry": "slim lyric strip smoothly repositioned into open map space",
-    "readable": 334,
-    "read_until": 430,
-    "sample": 386
+    "readable": 292,
+    "read_until": 372,
+    "sample": 340
   },
   {
-    "frame": 433,
+    "frame": 375,
     "kind": "action",
     "label": "Android gesture swipe to scrolling bright Article while player badge switches Spotify to YouTube Music live",
     "line": "Keep scrolling. Stay in sync.",
@@ -47,12 +47,38 @@
     "feature": "Cross-App & Multi-Player Continuity",
     "motion": "swipe",
     "carry": "slim dark-glass lyric strip staying locked over scrolling text",
-    "readable": 462,
-    "read_until": 538,
-    "sample": 496
+    "readable": 394,
+    "read_until": 467,
+    "sample": 438
   },
   {
-    "frame": 540,
+    "frame": 468,
+    "kind": "action",
+    "label": "Glowing corner resize grip stretches the floating window live from slim strip to 4-line card to wide bar with adaptive reflow",
+    "line": "Resize freely.",
+    "role": "proof",
+    "feature": "Free-Form Window Resize",
+    "motion": "stretch",
+    "carry": "corner resize arc and adaptive lyric reflow inside sculptural phone",
+    "readable": 484,
+    "read_until": 576,
+    "sample": 512
+  },
+  {
+    "frame": 579,
+    "kind": "action",
+    "label": "Real Window Configs Tab live morph (Styling, Element Visibilities, Translation Settings) transforms the phone overlay in real time",
+    "line": "Style every detail.",
+    "role": "proof",
+    "feature": "Window Configs Tab (Styling, Visibilities & Translation)",
+    "motion": "morph",
+    "carry": "live border, colors, opacity, outline, alignment, milliseconds, progress bar and translation modes",
+    "readable": 594,
+    "read_until": 730,
+    "sample": 614
+  },
+  {
+    "frame": 732,
     "kind": "action",
     "label": "fx.bands slices into bright studio: 'Off-beat lyrics?' snaps via +0.4s waveform tap to 'Locked in one tap.' + Studio Version",
     "line": "Off-beat lyrics? Locked in one tap.",
@@ -60,44 +86,44 @@
     "feature": "One-Tap Timing Sync & Lyric Switcher",
     "motion": "bands",
     "carry": "live audio waveform beat-grid snapping lyric block dead onto vocal playhead",
-    "readable": 556,
-    "read_until": 696,
-    "sample": 656
+    "readable": 748,
+    "read_until": 892,
+    "sample": 852
   },
   {
-    "frame": 698,
+    "frame": 894,
     "kind": "result",
-    "label": "fx.coarse_cut enters 'Sing every language.': vertical emerald glass-prism sweeps Japanese, then fx.Transfer morphs to Korean + Free BYOK",
+    "label": "fx.coarse_cut enters 'Sing every language.': vertical emerald prism sweeps Japanese -> English, then fx.Transfer morphs Korean + Shared Instant Cache",
     "line": "Sing every language.",
     "role": "proof",
-    "feature": "Offline Pronunciation, AI Translation & Free BYOK",
+    "feature": "Built-in AI Translation & Shared Instant Cache",
     "motion": "transfer",
     "carry": "Japanese prism sweep morphing via glyph ink particles onto Korean optical baseline",
-    "readable": 716,
-    "read_until": 880,
-    "sample": 760
+    "readable": 912,
+    "read_until": 1102,
+    "sample": 958
   },
   {
-    "frame": 885,
+    "frame": 1107,
     "kind": "effect",
-    "label": "Micro-cellular fx.Front.from_mask + fx.spill erupts outward onto Beat 32 chorus drop",
+    "label": "Micro-cellular fx.Front.from_mask + fx.spill erupts outward onto Beat 40/b32 chorus drop",
     "motion": "erupt",
     "carry": "charged emerald divider bar expanding edge-to-edge",
-    "sample": 896
+    "sample": 1118
   },
   {
-    "frame": 911,
+    "frame": 1133,
     "kind": "action",
     "label": "Line-by-line -> Word-by-word Karaoke Aha! snap + energetic 2-line macro sweep with 1.05x word lift and emerald->indigo/violet/amber palette shift",
     "feature": "Word-by-Word Pro Karaoke Mode",
     "motion": "sweep",
     "carry": "Small Hours 90px lyric sweeping word-by-word with active syllable halation",
-    "readable": 920,
-    "read_until": 1115,
-    "sample": 1072
+    "readable": 1142,
+    "read_until": 1339,
+    "sample": 1296
   },
   {
-    "frame": 1116,
+    "frame": 1340,
     "kind": "result",
     "label": "Cinema pull-back frames live dynamic-palette Karaoke Stage inside horizontal Landscape Standby Android phone on reflective desk",
     "line": "Fullscreen Karaoke Stage.",
@@ -105,20 +131,20 @@
     "feature": "Fullscreen / Standby Landscape Lyric Stage",
     "motion": "dolly",
     "carry": "live OLED concert stage pulling smoothly back into horizontal titanium hardware",
-    "readable": 1138,
-    "read_until": 1218,
-    "sample": 1176
+    "readable": 1362,
+    "read_until": 1442,
+    "sample": 1398
   },
   {
-    "frame": 1220,
+    "frame": 1444,
     "kind": "brand",
     "label": "fx.bands vertical parting reveals sculptural 168px icon and 'Any player. Any app. Never in your way.' lockup",
     "line": "Any player. Any app. Never in your way.",
     "role": "lockup",
     "motion": "part",
     "carry": "vertical centerline parting into optical-centered mark",
-    "readable": 1260,
-    "read_until": 1410,
-    "sample": 1368
+    "readable": 1484,
+    "read_until": 1620,
+    "sample": 1572
   }
 ]

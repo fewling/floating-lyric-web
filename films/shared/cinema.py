@@ -1390,45 +1390,38 @@ def draw_sculptural_android_phone(
     return strip_rect
 
 
-# ── V4 Beat 4: Multi-Script Light-Prism Sing-Along (Japanese -> Korean fx.Transfer) ──
+# ── V5 Beat 4: Multi-Script Light-Prism AI Translation (Japanese -> Korean fx.Transfer, Accuracy-Fixed!) ──
 @lru_cache(maxsize=1)
 def build_multiscript_ink_transfers() -> dict:
-    """Precompute tight-crop masks & fx.Transfer glyph particle morphs for V4 Beat 4:
-    Japanese ('夜風が窓を叩く') -> Korean ('밤하늘 아래 불빛이 번져') on the exact optical baseline."""
-    cw, ch = 1480, 440
-    ox, oy = 220, 268
+    """Precompute tight-crop masks & fx.Transfer glyph particle morphs for V5 Beat 4:
+    Japanese ('夜風が窓を叩く') -> Korean ('밤하늘 아래 불빛이 번져') + Built-in AI English translation
+    on the exact optical baseline (NO dropped Offline Pronunciation / romaji / BYOK)."""
+    cw, ch = 1480, 400
+    ox, oy = 220, 294
 
     jp_lyric = "夜風が窓を叩く"
-    jp_pron = "yo-ka-ze  ga  ma-do  o  ta-ta-ku"
     jp_trans = "A night breeze taps the glass"
 
     kr_lyric = "밤하늘 아래 불빛이 번져"
-    kr_pron = "bam-ha-neul  a-rae  bul-bi-chi  beon-jyeo"
     kr_trans = "Beneath the night sky, city lights bloom"
 
-    m_jp = _rasterize_text_alpha(jp_lyric, 88.0, tokens.FONT_JP_BOLD, cw, ch, cw / 2.0, 114.0, tracking=0.02)
-    m_jp_pron = _rasterize_text_alpha(jp_pron, 35.0, tokens.FONT_SEMIBOLD, cw, ch, cw / 2.0, 232.0, tracking=-0.01)
-    m_jp_trans = _rasterize_text_alpha(jp_trans, 43.0, tokens.FONT_ITALIC, cw, ch, cw / 2.0, 326.0, tracking=-0.01)
+    m_jp = _rasterize_text_alpha(jp_lyric, 94.0, tokens.FONT_JP_BOLD, cw, ch, cw / 2.0, 114.0, tracking=0.02)
+    m_jp_trans = _rasterize_text_alpha(jp_trans, 48.0, tokens.FONT_ITALIC, cw, ch, cw / 2.0, 276.0, tracking=-0.01)
 
-    m_kr = _rasterize_text_alpha(kr_lyric, 82.0, tokens.FONT_KR_BOLD, cw, ch, cw / 2.0, 114.0, tracking=-0.02)
-    m_kr_pron = _rasterize_text_alpha(kr_pron, 35.0, tokens.FONT_SEMIBOLD, cw, ch, cw / 2.0, 232.0, tracking=-0.01)
-    m_kr_trans = _rasterize_text_alpha(kr_trans, 43.0, tokens.FONT_ITALIC, cw, ch, cw / 2.0, 326.0, tracking=-0.01)
+    m_kr = _rasterize_text_alpha(kr_lyric, 88.0, tokens.FONT_KR_BOLD, cw, ch, cw / 2.0, 114.0, tracking=-0.02)
+    m_kr_trans = _rasterize_text_alpha(kr_trans, 48.0, tokens.FONT_ITALIC, cw, ch, cw / 2.0, 276.0, tracking=-0.01)
 
-    t_jp_to_kr = fx.Transfer(m_jp, m_kr, count=4800, seed=23, stagger=0.25, bend=(0, -28), spread=9)
-    t_pron_morph = fx.Transfer(m_jp_pron, m_kr_pron, count=3000, seed=41, stagger=0.22, bend=(0, 18), spread=6)
-    t_trans_morph = fx.Transfer(m_jp_trans, m_kr_trans, count=3000, seed=53, stagger=0.22, bend=(0, 18), spread=6)
+    t_jp_to_kr = fx.Transfer(m_jp, m_kr, count=5000, seed=23, stagger=0.25, bend=(0, -28), spread=9)
+    t_trans_morph = fx.Transfer(m_jp_trans, m_kr_trans, count=3400, seed=53, stagger=0.22, bend=(0, 18), spread=6)
 
     return {
         "origin": (ox, oy),
         "size": (cw, ch),
         "m_jp": m_jp,
-        "m_jp_pron": m_jp_pron,
         "m_jp_trans": m_jp_trans,
         "m_kr": m_kr,
-        "m_kr_pron": m_kr_pron,
         "m_kr_trans": m_kr_trans,
         "t_jp_to_kr": t_jp_to_kr,
-        "t_pron_morph": t_pron_morph,
         "t_trans_morph": t_trans_morph,
     }
 
@@ -1961,3 +1954,621 @@ def draw_landscape_android_phone_stage(
             rgb[ct:cb, cl:cr] = lit
 
     return apply_cinema_grain(rgb, frame, strength=1)
+
+
+# ── V5 Act 2: Free-Form Window Resize + Real Window Configs Tab (Non-Special) ──
+def _draw_text_with_outline(
+    canvas: sk.Canvas,
+    text: str,
+    x: float,
+    y: float,
+    size: float,
+    fill_color: int,
+    *,
+    font_path: str = tokens.FONT_BOLD,
+    align: float = 0.0,
+    tracking: float = -0.02,
+    outline_width: float = 0.0,
+    outline_color: int = 0xFF000000,
+) -> None:
+    """Render shaped text with optional real Skia stroke outline (matching Text Outline Width/Color)."""
+    if not text:
+        return
+    _, placed = typography._placed_origin(
+        font_path, text, round(size * 10), round(tracking * 10000), False, round(align * 100), True
+    )
+    canvas.save()
+    canvas.translate(x, y)
+    if outline_width > 0.25:
+        stroke_p = sk.Paint(
+            AntiAlias=True,
+            Style=sk.Paint.kStroke_Style,
+            StrokeWidth=outline_width * 2.0,
+            StrokeJoin=sk.Paint.kRound_Join,
+            Color=outline_color,
+        )
+        canvas.drawPath(placed.path, stroke_p)
+    canvas.drawPath(placed.path, sk.Paint(AntiAlias=True, Color=fill_color))
+    canvas.restore()
+
+
+def _draw_switch(canvas: sk.Canvas, cx: float, cy: float, on: bool, alpha: float = 1.0) -> None:
+    """Draw a sleek Material/Apple compact toggle switch centered at (cx, cy)."""
+    w, h = 42.0, 24.0
+    x, y = cx - w / 2.0, cy - h / 2.0
+    rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x, y, w, h), h / 2.0, h / 2.0)
+    bg = "#10A37F" if on else "#2B3734"
+    canvas.drawRRect(rr, sk.Paint(AntiAlias=True, Color=tokens.argb(bg, 0.96 * alpha)))
+    knob_x = (x + w - 12.0) if on else (x + 12.0)
+    canvas.drawCircle(knob_x, cy, 8.5, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF", alpha)))
+
+
+def _draw_slider(canvas: sk.Canvas, x: float, cy: float, w: float, frac: float, accent_hex: str = "#34D399", alpha: float = 1.0) -> None:
+    """Draw a crisp studio slider track + thumb."""
+    frac = max(0.0, min(1.0, frac))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x, cy - 2.5, w, 5.0), 2.5, 2.5), sk.Paint(Color=tokens.argb("#FFFFFF", 0.14 * alpha)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x, cy - 2.5, w * frac, 5.0), 2.5, 2.5), sk.Paint(Color=tokens.argb(accent_hex, 0.94 * alpha)))
+    canvas.drawCircle(x + w * frac, cy, 7.5, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF", alpha)))
+    canvas.drawCircle(x + w * frac, cy, 4.0, sk.Paint(AntiAlias=True, Color=tokens.argb(accent_hex, alpha)))
+
+
+def draw_live_configurable_overlay(
+    canvas: sk.Canvas,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    *,
+    bg_hex: str = "#0E1A17",
+    bg_opacity: float = 0.90,
+    show_border: bool = True,
+    border_hex: str = "#6EE7B7",
+    text_hex: str = "#EAFFF5",
+    font_size: float = 18.5,
+    outline_width: float = 0.0,
+    outline_hex: str = "#040807",
+    alignment: str = "left",
+    show_millis: bool = False,
+    show_progress: bool = False,
+    show_translation: bool = False,
+    trans_mode: str = "stacked",
+    resize_grip_glow: float = 0.0,
+    drag_finger: bool = False,
+    t: float = 0.0,
+) -> tuple[float, float, float, float]:
+    """Render the live Floating Lyrics overlay window with real free-form sizing, adaptive reflow,
+    authentic _ResizeCornerPainter bottom-right arc, and every non-Special Window Configs option."""
+    rect = sk.Rect.MakeXYWH(x, y, w, h)
+    rrect = sk.RRect.MakeRectXY(rect, 20.0, 20.0)
+
+    draw_soft_shadow(canvas, x, y, w, h, 20.0, dy=12.0, sigma=14.0, color_hex="#040807", alpha=0.34 * max(0.35, bg_opacity))
+    canvas.drawRRect(rrect, sk.Paint(AntiAlias=True, Color=tokens.argb(bg_hex, bg_opacity)))
+
+    if show_border or resize_grip_glow > 0.05:
+        bd_alpha = (0.78 if show_border else 0.0) + 0.22 * resize_grip_glow
+        bd_w = 2.0 if (show_border or resize_grip_glow > 0.2) else 1.2
+        canvas.drawRRect(
+            rrect,
+            sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=bd_w, Color=tokens.argb(border_hex, min(1.0, bd_alpha))),
+        )
+    else:
+        canvas.drawRRect(
+            rrect,
+            sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=0.9, Color=tokens.argb("#FFFFFF", 0.10)),
+        )
+
+    canvas.save()
+    canvas.clipRRect(rrect, doAntiAlias=True)
+
+    surfaces.draw_app_icon(canvas, x + 12, y + 9, 17, shadow=False)
+    typography.draw_text(canvas, "Small Hours", x + 36, y + 17.5, 11.5, tokens.argb("#C2D8CE", 0.90), tokens.FONT_SEMIBOLD, center_y=True)
+    if show_millis:
+        ms_val = int((t * 100) % 100)
+        sec_val = 24 + int(t) % 30
+        ms_str = f"01:{sec_val:02d}.{ms_val:02d}"
+        typography.draw_text(canvas, ms_str, x + w - 14, y + 17.5, 11.0, tokens.argb("#6EE7B7", 0.96), tokens.FONT_BOLD, align=1.0, center_y=True, tnum=True)
+    else:
+        for i in range(3):
+            bh = 4 + 6 * abs(math.sin(t * (6.2 + i * 1.4) + i))
+            canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + w - 28 + i * 5.5, y + 22 - bh, 3.0, bh), 1.5, 1.5), sk.Paint(Color=tokens.argb("#34D399", 0.90)))
+
+    body_t = y + 32.0
+    body_b = y + h - (14.0 if show_progress else 10.0)
+    body_h = max(36.0, body_b - body_t)
+
+    def _align_pos(row_idx: int) -> tuple[float, float]:
+        if alignment == "center":
+            return (x + w * 0.5, 0.5)
+        if alignment == "right":
+            return (x + w - 16.0, 1.0)
+        if alignment == "alternating":
+            return (x + 16.0, 0.0) if (row_idx % 2 == 0) else (x + w - 16.0, 1.0)
+        return (x + 18.0, 0.0)
+
+    if show_translation:
+        if trans_mode == "side_by_side":
+            mid_y = body_t + body_h * 0.50
+            _draw_text_with_outline(canvas, "夜風が窓を叩く", x + 16, mid_y, 18.5, tokens.argb(text_hex, 1.0), font_path=tokens.FONT_JP_BOLD, align=0.0, outline_width=outline_width, outline_color=tokens.argb(outline_hex, 0.95))
+            canvas.drawLine(x + w * 0.46, body_t + 10, x + w * 0.46, body_b - 10, sk.Paint(Color=tokens.argb("#FFFFFF", 0.16), StrokeWidth=1.0))
+            typography.draw_text(canvas, "A night breeze taps", x + w * 0.49, mid_y - 9, 13.5, tokens.argb("#A7F3D0", 0.96), tokens.FONT_ITALIC, center_y=True)
+            typography.draw_text(canvas, "the glass", x + w * 0.49, mid_y + 9, 13.5, tokens.argb("#A7F3D0", 0.96), tokens.FONT_ITALIC, center_y=True)
+        else:
+            ax, al = _align_pos(0)
+            _draw_text_with_outline(canvas, "夜風が窓を叩く", ax, body_t + body_h * 0.34, 21.0, tokens.argb(text_hex, 1.0), font_path=tokens.FONT_JP_BOLD, align=al, outline_width=outline_width, outline_color=tokens.argb(outline_hex, 0.95))
+            typography.draw_text(canvas, "A night breeze taps the glass", ax, body_t + body_h * 0.72, 14.5, tokens.argb("#A7F3D0", 0.96), tokens.FONT_ITALIC, align=al, center_y=True)
+    elif h >= 210.0:
+        rows = [
+            ("The city settles into blue", 0.42, font_size * 0.78, tokens.FONT_REGULAR),
+            ("A little light comes drifting through", 1.00, font_size * 1.12, tokens.FONT_BOLD),
+            ("We take the long way home tonight", 0.64, font_size * 0.84, tokens.FONT_REGULAR),
+            ("And keep the quiet in our sight", 0.40, font_size * 0.78, tokens.FONT_REGULAR),
+        ]
+        step = body_h / len(rows)
+        for ri, (txt, la, sz, fp) in enumerate(rows):
+            ry = body_t + step * (ri + 0.5)
+            ax, al = _align_pos(ri)
+            if ri == 1:
+                canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 10, ry - step * 0.42, w - 20, step * 0.84), 12, 12), sk.Paint(AntiAlias=True, Color=tokens.argb("#34D399", 0.14)))
+                _draw_text_with_outline(canvas, txt, ax, ry, min(sz, 18.4), tokens.argb(text_hex, la), font_path=fp, align=al, outline_width=outline_width, outline_color=tokens.argb(outline_hex, 0.95))
+            else:
+                typography.draw_text(canvas, txt, ax, ry, min(sz, 16.5), tokens.argb(text_hex, la * 0.88), fp, align=al, center_y=True)
+    else:
+        ax0, al0 = _align_pos(0)
+        ax1, al1 = _align_pos(1)
+        if alignment == "left":
+            canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 11, body_t + body_h * 0.16, 3.5, 22), 1.75, 1.75), sk.Paint(AntiAlias=True, Color=tokens.argb("#6EE7B7", 0.96)))
+            ax0 += 4.0
+            ax1 += 4.0
+        fit_sz = min(font_size, 19.5 if w >= 355 else 17.5)
+        _draw_text_with_outline(
+            canvas, "A little light comes drifting through",
+            ax0, body_t + body_h * 0.34, fit_sz, tokens.argb(text_hex, 1.0),
+            font_path=tokens.FONT_BOLD, align=al0, outline_width=outline_width, outline_color=tokens.argb(outline_hex, 0.95),
+        )
+        typography.draw_text(
+            canvas, "We take the long way home tonight",
+            ax1, body_t + body_h * 0.74, max(12.0, fit_sz * 0.72), tokens.argb(text_hex, 0.56),
+            tokens.FONT_REGULAR, align=al1, center_y=True,
+        )
+
+    if show_progress:
+        prog = 0.25 + 0.55 * ((t * 0.35) % 1.0)
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 14, y + h - 8.0, w - 28, 3.5), 1.75, 1.75), sk.Paint(Color=tokens.argb("#FFFFFF", 0.16)))
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 14, y + h - 8.0, (w - 28) * prog, 3.5), 1.75, 1.75), sk.Paint(Color=tokens.argb("#34D399", 0.96)))
+
+    arc_col = "#6EE7B7" if resize_grip_glow > 0.1 else "#FFFFFF"
+    arc_a = 0.38 + 0.62 * resize_grip_glow
+    arc_p = sk.Path()
+    ar = 11.0
+    ex, ey = x + w - 5.0, y + h - 5.0
+    arc_p.moveTo(ex, ey - ar)
+    arc_p.quadTo(ex, ey, ex - ar, ey)
+    canvas.drawPath(
+        arc_p,
+        sk.Paint(
+            AntiAlias=True, Style=sk.Paint.kStroke_Style,
+            StrokeWidth=2.6 if resize_grip_glow > 0.1 else 1.8,
+            StrokeCap=sk.Paint.kRound_Cap,
+            Color=tokens.argb(arc_col, arc_a),
+        ),
+    )
+
+    canvas.restore()
+
+    if drag_finger and resize_grip_glow > 0.05:
+        gx, gy = x + w - 4.0, y + h - 4.0
+        canvas.drawCircle(gx, gy, 24.0, sk.Paint(AntiAlias=True, Color=tokens.argb("#34D399", 0.22 * resize_grip_glow)))
+        canvas.drawCircle(gx, gy, 12.0, sk.Paint(AntiAlias=True, Color=tokens.argb("#6EE7B7", 0.48 * resize_grip_glow)))
+        canvas.drawCircle(gx, gy, 24.0, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Color=tokens.argb("#A7F3D0", 0.85 * resize_grip_glow)))
+
+    return (x, y, x + w, y + h)
+
+
+def _draw_phone_shell_with_custom_overlay(
+    canvas: sk.Canvas,
+    cx: float,
+    cy: float,
+    *,
+    w: float = 424.0,
+    h: float = 906.0,
+    overlay_x_rel: float = 14.0,
+    overlay_y_rel: float = 112.0,
+    overlay_w: float = 372.0,
+    overlay_h: float = 104.0,
+    overlay_kwargs: dict | None = None,
+    t: float = 0.0,
+) -> tuple[float, float, float, float]:
+    """Render our sculptural obsidian-titanium Android phone hosting the live configurable overlay."""
+    x, y = cx - w / 2.0, cy - h / 2.0
+    outer_r = 56.0
+    outer_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x, y, w, h), outer_r, outer_r)
+
+    draw_soft_shadow(canvas, x, y, w, h, outer_r, dy=36.0, sigma=42.0, color_hex="#020605", alpha=0.58)
+    draw_soft_shadow(canvas, x, y, w, h, outer_r, dy=12.0, sigma=14.0, color_hex="#020605", alpha=0.40)
+
+    btn_p = sk.Paint(AntiAlias=True, Color=tokens.argb("#444C4A"))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + w - 1, y + 190, 4.5, 92), 2.2, 2.2), btn_p)
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + w - 1, y + 312, 4.5, 56), 2.2, 2.2), btn_p)
+
+    frame_grad = sk.GradientShader.MakeLinear(
+        points=[(x, y), (x + w, y + h)],
+        colors=[tokens.argb("#57615E"), tokens.argb("#232928"), tokens.argb("#3E4745"), tokens.argb("#181D1C"), tokens.argb("#5E6865")],
+        positions=[0.0, 0.24, 0.52, 0.78, 1.0],
+    )
+    canvas.drawRRect(outer_rr, sk.Paint(AntiAlias=True, Shader=frame_grad))
+    rim_grad = sk.GradientShader.MakeLinear(
+        points=[(x, y), (x + w * 0.8, y + h)],
+        colors=[tokens.argb("#FFFFFF", 0.34), tokens.argb("#FFFFFF", 0.08), tokens.argb("#6EE7B7", 0.18)],
+        positions=[0.0, 0.55, 1.0],
+    )
+    canvas.drawRRect(outer_rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Shader=rim_grad))
+
+    bz_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + 5, y + 5, w - 10, h - 10), 51.0, 51.0)
+    canvas.drawRRect(bz_rr, sk.Paint(AntiAlias=True, Color=tokens.argb("#080B0B")))
+
+    spad = 12.0
+    sx, sy, sw, sh = x + spad, y + spad, w - 2 * spad, h - 2 * spad
+    scr_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx, sy, sw, sh), 44.0, 44.0)
+
+    canvas.save()
+    canvas.clipRRect(scr_rr, doAntiAlias=True)
+
+    bg = sk.GradientShader.MakeLinear(
+        points=[(sx, sy), (sx + sw, sy + sh)],
+        colors=[tokens.argb("#142238"), tokens.argb("#0D151B"), tokens.argb("#101D1A")],
+        positions=[0.0, 0.52, 1.0],
+    )
+    canvas.drawRect(sk.Rect.MakeXYWH(sx, sy, sw, sh), sk.Paint(Shader=bg))
+    art_r = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + 34, sy + 148, sw - 68, sw - 68), 26, 26)
+    canvas.save()
+    canvas.clipRRect(art_r, doAntiAlias=True)
+    ag = sk.GradientShader.MakeLinear(
+        points=[(sx + 34, sy + 148), (sx + sw - 34, sy + 148 + sw - 68)],
+        colors=[tokens.argb("#1D4ED8"), tokens.argb("#0F766E"), tokens.argb("#581C87")],
+        positions=[0.0, 0.52, 1.0],
+    )
+    canvas.drawRect(sk.Rect.MakeXYWH(sx + 34, sy + 148, sw - 68, sw - 68), sk.Paint(Shader=ag))
+    canvas.drawCircle(sx + sw * 0.68, sy + 240, 108, sk.Paint(AntiAlias=True, Color=tokens.argb("#34D399", 0.36)))
+    canvas.drawCircle(sx + sw * 0.32, sy + 380, 118, sk.Paint(AntiAlias=True, Color=tokens.argb("#F59E0B", 0.28)))
+    canvas.restore()
+    typography.draw_text(canvas, "Small Hours", sx + 36, sy + 528, 26, tokens.argb("#FFFFFF", 0.94), tokens.FONT_BOLD, center_y=True)
+    typography.draw_text(canvas, "Floating Lyrics  ·  Studio Master", sx + 36, sy + 558, 15, tokens.argb("#9CB4B8", 0.82), tokens.FONT_REGULAR, center_y=True)
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + 36, sy + 602, sw - 72, 5), 2.5, 2.5), sk.Paint(Color=tokens.argb("#FFFFFF", 0.16)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + 36, sy + 602, (sw - 72) * 0.56, 5), 2.5, 2.5), sk.Paint(Color=tokens.argb("#FFFFFF", 0.90)))
+    canvas.drawCircle(sx + sw * 0.5, sy + 676, 30, sk.Paint(AntiAlias=True, Color=tokens.argb("#FFFFFF", 0.94)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw * 0.5 - 8, sy + 665, 5.5, 22), 2, 2), sk.Paint(Color=tokens.argb("#0E1719")))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw * 0.5 + 2.5, sy + 665, 5.5, 22), 2, 2), sk.Paint(Color=tokens.argb("#0E1719")))
+
+    typography.draw_text(canvas, "9:41", sx + 28, sy + 24, 14.0, tokens.argb("#F4F8F6", 0.94), tokens.FONT_SEMIBOLD, center_y=True, tnum=True)
+    canvas.drawCircle(sx + sw / 2.0, sy + 22, 7.5, sk.Paint(AntiAlias=True, Color=tokens.argb("#050707")))
+    canvas.drawCircle(sx + sw / 2.0 - 2.0, sy + 20, 2.0, sk.Paint(AntiAlias=True, Color=tokens.argb("#3B82F6", 0.35)))
+    typography.draw_text(canvas, "5G", sx + sw - 74, sy + 24, 12.0, tokens.argb("#F4F8F6", 0.88), tokens.FONT_SEMIBOLD, align=1.0, center_y=True)
+    for bi in range(4):
+        bh = 4.0 + bi * 2.4
+        canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw - 68 + bi * 4.2, sy + 29 - bh, 2.6, bh), 1, 1), sk.Paint(Color=tokens.argb("#F4F8F6", 0.90)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw - 46, sy + 18, 22, 11.5), 3.0, 3.0), sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.4, Color=tokens.argb("#F4F8F6", 0.82)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw - 43.5, sy + 20.5, 16, 6.5), 1.5, 1.5), sk.Paint(Color=tokens.argb("#F4F8F6", 0.90)))
+    canvas.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(sx + sw / 2.0 - 54, sy + sh - 13, 108, 4.5), 2.25, 2.25), sk.Paint(AntiAlias=True, Color=tokens.argb("#F4F8F6", 0.55)))
+
+    kw = dict(overlay_kwargs or {})
+    ov_rect = draw_live_configurable_overlay(
+        canvas, sx + overlay_x_rel, sy + overlay_y_rel, overlay_w, overlay_h, t=t, **kw
+    )
+
+    canvas.restore()
+    canvas.drawRRect(scr_rr, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.2, Color=tokens.argb("#FFFFFF", 0.10)))
+    return ov_rect
+
+
+def draw_act2a_freeform_resize(
+    target: surfaces.DirectSurface,
+    t: float,
+    frame: int,
+    *,
+    f_start: int = 468,
+    f_end: int = 579,
+) -> np.ndarray:
+    """V5 Act 2A: Free-form corner window resize right on the sculptural obsidian Android phone!
+    Morphs live: compact 1-line strip -> tall 4-line card -> sleek wide bar with live text reflow."""
+    lt_s = max(0.0, (frame - f_start) / tokens.FPS)
+    orbs = [
+        (650.0 + 40.0 * math.sin(lt_s * 1.0), 500.0, 780.0, "#105644", 0.56),
+        (1460.0, 320.0, 620.0, "#193058", 0.40),
+    ]
+    fill_ambient_mesh(target, t, base_top="#0B1312", base_bot="#060909", orbs=orbs)
+    c = target.canvas
+
+    if frame < 518:
+        p = st.travel(t, (f_start + 12) / tokens.FPS, 514 / tokens.FPS, power=2.0)
+        ov_w = st.mix(304.0, 356.0, p)
+        ov_h = st.mix(102.0, 288.0, p)
+        grip_glow = 0.45 + 0.55 * math.sin(math.pi * min(1.0, p))
+        finger = p > 0.02
+    else:
+        p = st.travel(t, 522 / tokens.FPS, 562 / tokens.FPS, power=2.0)
+        ov_w = st.mix(356.0, 376.0, p)
+        ov_h = st.mix(288.0, 134.0, p)
+        grip_glow = 0.45 + 0.55 * math.sin(math.pi * min(1.0, p)) if frame < 568 else 0.35
+        finger = frame < 566
+
+    ov_x = (400.0 - ov_w) * 0.5
+    ov_y = 128.0
+
+    ov_rect = _draw_phone_shell_with_custom_overlay(
+        c, 668.0, 540.0, w=424.0, h=906.0,
+        overlay_x_rel=ov_x, overlay_y_rel=ov_y, overlay_w=ov_w, overlay_h=ov_h,
+        overlay_kwargs=dict(
+            bg_hex="#0E1B18", bg_opacity=0.92, show_border=True, border_hex="#6EE7B7",
+            text_hex="#EAFFF5", font_size=18.5, resize_grip_glow=grip_glow, drag_finger=finger,
+        ),
+        t=t,
+    )
+
+    tx = 1044.0
+    p1 = st.arrive(t, f_start / tokens.FPS, (f_start + 18) / tokens.FPS)
+    p2 = st.arrive(t, (f_start + 10) / tokens.FPS, (f_start + 28) / tokens.FPS)
+    ex = 1.0 - st.travel(t, (f_end - 14) / tokens.FPS, f_end / tokens.FPS) if frame >= f_end - 14 else 1.0
+    a1, a2 = p1 * ex, p2 * ex
+
+    if a1 > 0.01:
+        typography.draw_text(c, "Resize", tx, 422.0 + 16.0 * (1.0 - p1), 78.0, tokens.argb("#FFFFFF", a1), tokens.FONT_BOLD, tracking=-0.036, center_y=True)
+        typography.draw_text(c, "freely.", tx, 508.0 + 16.0 * (1.0 - p1), 78.0, tokens.argb("#6EE7B7", a1), tokens.FONT_BOLD, tracking=-0.036, center_y=True)
+    if a2 > 0.01:
+        typography.draw_text(c, "Drag any corner — lyrics wrap & reflow live.", tx, 588.0 + 10.0 * (1.0 - p2), 23.5, tokens.argb("#A5BDB3", 0.94 * a2), tokens.FONT_REGULAR, center_y=True)
+        dim_lbl = f"Window  {round(ov_w)} x {round(ov_h)} dp  ·  Auto-fit"
+        surfaces.draw_pill(
+            c, tx, 640.0, dim_lbl,
+            bg_color=tokens.argb("#112E24", 0.95 * a2), text_color=tokens.argb("#A7F3D0", a2),
+            border_color=tokens.argb("#34D399", 0.65 * a2), size=17.5, height=44.0, pad_x=20.0,
+            dot_color=tokens.argb("#34D399", a2),
+        )
+        surfaces.draw_pill(
+            c, tx, 698.0, "Corner resize grip  ·  1-tap layout reset",
+            bg_color=tokens.argb("#152028", 0.90 * a2), text_color=tokens.argb("#CBD5E1", 0.92 * a2),
+            border_color=tokens.argb("#FFFFFF", 0.16 * a2), size=16.0, height=40.0, pad_x=18.0,
+        )
+
+    rgb = target.to_rgb()
+    if grip_glow > 0.45:
+        from . import transitions as _tr
+        gx, gy = round(ov_rect[2]), round(ov_rect[3])
+        rgb = _tr.emerald_contact_spill(rgb, (gx - 28, gy - 28, gx + 12, gy + 12), grip_glow * 0.85, radius=26.0, corner_radius=12.0)
+
+    return apply_cinema_grain(rgb, frame)
+
+
+def draw_act2b_window_configs(
+    target: surfaces.DirectSurface,
+    t: float,
+    frame: int,
+    *,
+    f_start: int = 579,
+    f_vis: int = 636,
+    f_trans: int = 684,
+    f_end: int = 732,
+) -> np.ndarray:
+    """V5 Act 2B: Real Window Configs Tab Showcase (ALL 3 non-Special categories from _window_config_tab.dart!):
+      1. Styling (Border, Custom Bg/Text Color, Opacity, Font Family, Max Font Size, Text Outline Width/Color, Alignment, Reset Layout)
+      2. Element Visibilities (Show Milliseconds, Progress Bar, Hide No Lyrics, Hide Blank Lines, Animated Transition, Tolerance)
+      3. Translation Settings (Show Translation, Preferred Language, Display Mode Stacked/Side-by-side, Built-in AI Translator)
+    Strictly EXCLUDES Special Settings (Ignore Touch / Touch Through) and dropped features!"""
+    active_sec = 0 if frame < f_vis else (1 if frame < f_trans else 2)
+
+    o_cols = ("#125243", "#104A62", "#2C2468")
+    orbs = [
+        (560.0, 520.0, 780.0, o_cols[active_sec], 0.56),
+        (1420.0, 420.0, 720.0, "#14353C", 0.44),
+    ]
+    fill_ambient_mesh(target, t, base_top="#0A1212", base_bot="#06090A", orbs=orbs)
+    c = target.canvas
+
+    sh_p = st.arrive(t, f_start / tokens.FPS, (f_start + 18) / tokens.FPS)
+    phone_cx = st.mix(668.0, 548.0, sh_p)
+
+    if active_sec == 0:
+        if frame < 600:
+            ov_kw = dict(
+                bg_hex="#281845", bg_opacity=0.76, show_border=True, border_hex="#C084FC",
+                text_hex="#FEF3C7", font_size=19.5, outline_width=1.4, outline_hex="#090512",
+                alignment="center", show_millis=False, show_progress=False, show_translation=False,
+            )
+            op_val, op_frac, fsz_lbl, fsz_frac, out_lbl, out_frac, align_lbl = "76%", 0.76, "24 sp", 0.58, "1.5 px", 0.35, "Center"
+            swatch_bg, swatch_txt = "#281845", "#FEF3C7"
+        elif frame < 618:
+            ov_kw = dict(
+                bg_hex="#0E1D24", bg_opacity=0.64, show_border=True, border_hex="#38BDF8",
+                text_hex="#FFFFFF", font_size=21.0, outline_width=2.6, outline_hex="#04080C",
+                alignment="alternating", show_millis=False, show_progress=False, show_translation=False,
+            )
+            op_val, op_frac, fsz_lbl, fsz_frac, out_lbl, out_frac, align_lbl = "64%", 0.64, "26 sp", 0.68, "2.5 px", 0.62, "Alternating"
+            swatch_bg, swatch_txt = "#0E1D24", "#FFFFFF"
+        else:
+            ov_kw = dict(
+                bg_hex="#10251F", bg_opacity=0.88, show_border=True, border_hex="#34D399",
+                text_hex="#D1FAE5", font_size=20.0, outline_width=1.8, outline_hex="#040A08",
+                alignment="center", show_millis=False, show_progress=False, show_translation=False,
+            )
+            op_val, op_frac, fsz_lbl, fsz_frac, out_lbl, out_frac, align_lbl = "88%", 0.88, "25 sp", 0.64, "1.8 px", 0.45, "Center"
+            swatch_bg, swatch_txt = "#10251F", "#D1FAE5"
+        ov_h = 144.0
+    elif active_sec == 1:
+        ov_kw = dict(
+            bg_hex="#0E1B18", bg_opacity=0.90, show_border=True, border_hex="#34D399",
+            text_hex="#EAFFF5", font_size=19.0, outline_width=1.2, outline_hex="#050A08",
+            alignment="left", show_millis=True, show_progress=True, show_translation=False,
+        )
+        ov_h = 148.0
+    else:
+        is_side = frame >= 708
+        ov_kw = dict(
+            bg_hex="#101D26", bg_opacity=0.92, show_border=True, border_hex="#60A5FA",
+            text_hex="#F5FFF9", font_size=19.5, outline_width=1.0, outline_hex="#050A0E",
+            alignment="center", show_millis=True, show_progress=True,
+            show_translation=True, trans_mode="side_by_side" if is_side else "stacked",
+        )
+        ov_h = 154.0
+
+    ov_rect = _draw_phone_shell_with_custom_overlay(
+        c, phone_cx, 540.0, w=424.0, h=906.0,
+        overlay_x_rel=12.0, overlay_y_rel=144.0, overlay_w=376.0, overlay_h=ov_h,
+        overlay_kwargs=ov_kw, t=t,
+    )
+
+    panel_x, panel_w = 880.0, 880.0
+    p_in = st.arrive(t, f_start / tokens.FPS, (f_start + 16) / tokens.FPS)
+
+    typography.draw_two_tone_headline(
+        c, "Style", "every detail.", panel_x + panel_w * 0.5, 118.0 + 12.0 * (1.0 - p_in),
+        64.0, tokens.argb("#FFFFFF", p_in), tokens.argb("#6EE7B7", p_in),
+        tokens.FONT_BOLD, tracking=-0.036,
+    )
+    typography.draw_text(
+        c, "Window Configs  ·  Real-time overlay preview",
+        panel_x + panel_w * 0.5, 174.0 + 8.0 * (1.0 - p_in), 20.0,
+        tokens.argb("#9CB5AA", 0.90 * p_in), tokens.FONT_SEMIBOLD, align=0.5, center_y=True,
+    )
+
+    cur_y = 214.0
+    sec_meta = [
+        (0, "Styling", "Border · Colors · Opacity · Font & Max Size · Outline · Alignment", "#34D399"),
+        (1, "Element Visibilities", "Milliseconds · Progress Bar · Blank Lines · Animation · Tolerance", "#38BDF8"),
+        (2, "Translation Settings", "Show Translation · Language · Display Mode · Built-in AI", "#818CF8"),
+    ]
+
+    for s_idx, title, summary, acc_hex in sec_meta:
+        is_open = (s_idx == active_sec)
+        card_h = 468.0 if is_open else 96.0
+        draw_glass_card(
+            c, panel_x, cur_y, panel_w, card_h, radius=26.0, dark=True,
+            alpha=p_in, shadow_strength=0.95 if is_open else 0.45,
+            emerald_rim=0.55 if is_open else 0.0,
+        )
+
+        c.drawCircle(panel_x + 34, cur_y + 42, 7.0, sk.Paint(AntiAlias=True, Color=tokens.argb(acc_hex, (1.0 if is_open else 0.45) * p_in)))
+        typography.draw_text(c, title, panel_x + 56, cur_y + 34 if not is_open else cur_y + 42, 24.0, tokens.argb("#FFFFFF", (1.0 if is_open else 0.78) * p_in), tokens.FONT_BOLD, center_y=True)
+        if not is_open:
+            typography.draw_text(c, summary, panel_x + 56, cur_y + 66, 15.0, tokens.argb("#8EA79E", 0.82 * p_in), tokens.FONT_REGULAR, center_y=True)
+        else:
+            surfaces.draw_pill(
+                c, panel_x + panel_w - 118, cur_y + 24, "Live",
+                bg_color=tokens.argb("#123C2E", 0.95 * p_in), text_color=tokens.argb("#6EE7B7", p_in),
+                border_color=tokens.argb(acc_hex, 0.70 * p_in), size=14.5, height=34.0, pad_x=18.0,
+                dot_color=tokens.argb(acc_hex, p_in),
+            )
+            c.drawLine(panel_x + 28, cur_y + 78, panel_x + panel_w - 28, cur_y + 78, sk.Paint(Color=tokens.argb("#FFFFFF", 0.09 * p_in), StrokeWidth=1.2))
+
+            bx = panel_x + 32
+            col2_x = panel_x + panel_w * 0.52
+            by = cur_y + 106
+
+            if s_idx == 0:
+                typography.draw_text(c, "Show window border", bx, by + 12, 18.0, tokens.argb("#E6F4EE", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                _draw_switch(c, panel_x + panel_w * 0.45, by + 12, True, p_in)
+
+                typography.draw_text(c, "Background & Text Color", col2_x, by + 12, 18.0, tokens.argb("#E6F4EE", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                c.drawCircle(panel_x + panel_w - 78, by + 12, 12.0, sk.Paint(AntiAlias=True, Color=tokens.argb(swatch_bg, p_in)))
+                c.drawCircle(panel_x + panel_w - 78, by + 12, 12.0, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Color=tokens.argb("#FFFFFF", 0.65 * p_in)))
+                c.drawCircle(panel_x + panel_w - 46, by + 12, 12.0, sk.Paint(AntiAlias=True, Color=tokens.argb(swatch_txt, p_in)))
+                c.drawCircle(panel_x + panel_w - 46, by + 12, 12.0, sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Color=tokens.argb("#FFFFFF", 0.65 * p_in)))
+
+                r2y = by + 78
+                typography.draw_text(c, "Window Opacity", bx, r2y, 17.5, tokens.argb("#CFE2DA", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                typography.draw_text(c, op_val, panel_x + panel_w * 0.47, r2y, 17.0, tokens.argb("#6EE7B7", p_in), tokens.FONT_BOLD, align=1.0, center_y=True, tnum=True)
+                _draw_slider(c, bx, r2y + 30, panel_w * 0.43, op_frac, "#34D399", p_in)
+
+                typography.draw_text(c, "Max Lyric Font Size", col2_x, r2y, 17.5, tokens.argb("#CFE2DA", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                typography.draw_text(c, fsz_lbl, panel_x + panel_w - 32, r2y, 17.0, tokens.argb("#6EE7B7", p_in), tokens.FONT_BOLD, align=1.0, center_y=True, tnum=True)
+                _draw_slider(c, col2_x, r2y + 30, panel_w * 0.44, fsz_frac, "#34D399", p_in)
+
+                r3y = by + 174
+                typography.draw_text(c, "Text Outline Width & Color", bx, r3y, 17.5, tokens.argb("#CFE2DA", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                typography.draw_text(c, out_lbl, panel_x + panel_w * 0.47, r3y, 17.0, tokens.argb("#6EE7B7", p_in), tokens.FONT_BOLD, align=1.0, center_y=True, tnum=True)
+                _draw_slider(c, bx, r3y + 30, panel_w * 0.43, out_frac, "#38BDF8", p_in)
+
+                typography.draw_text(c, "Font Family", col2_x, r3y, 17.5, tokens.argb("#CFE2DA", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                surfaces.draw_pill(c, col2_x, r3y + 16, "Custom Fonts  ·  Sans / Display", bg_color=tokens.argb("#1A2925", 0.95 * p_in), text_color=tokens.argb("#E2F2EC", p_in), border_color=tokens.argb("#FFFFFF", 0.16 * p_in), size=15.0, height=34.0, pad_x=16.0)
+
+                r4y = by + 272
+                typography.draw_text(c, "Text Alignment", bx, r4y, 17.5, tokens.argb("#CFE2DA", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                ax_p = bx
+                for al_opt in ("Left", "Center", "Right", "Alternating"):
+                    sel = (al_opt == align_lbl)
+                    r_al = surfaces.draw_pill(
+                        c, ax_p, r4y + 20, al_opt,
+                        bg_color=tokens.argb("#114534" if sel else "#1A2623", 0.96 * p_in),
+                        text_color=tokens.argb("#A7F3D0" if sel else "#9BB0A7", p_in),
+                        border_color=tokens.argb("#34D399" if sel else "#FFFFFF", (0.80 if sel else 0.12) * p_in),
+                        size=15.5, height=38.0, pad_x=18.0,
+                    )
+                    ax_p = r_al[2] + 10.0
+                surfaces.draw_pill(
+                    c, panel_x + panel_w - 230, r4y + 20, "Reset Overlay Layout",
+                    bg_color=tokens.argb("#1A242B", 0.94 * p_in), text_color=tokens.argb("#CBD5E1", p_in),
+                    border_color=tokens.argb("#FFFFFF", 0.16 * p_in), size=14.5, height=38.0, pad_x=16.0,
+                )
+
+            elif s_idx == 1:
+                toggles = [
+                    ("Show Milliseconds", "01:24.38 precision timestamp", True, bx, by + 16),
+                    ("Show Progress Bar", "Live bottom track indicator", True, col2_x, by + 16),
+                    ("Hide \"No Lyrics Found\"", "Stay transparent when missing", True, bx, by + 104),
+                    ("Hide Blank Lines", "Skip empty instrumental rows", True, col2_x, by + 104),
+                    ("Animated Line Transition", "Smooth scroll vs instant jump", True, bx, by + 192),
+                ]
+                for tl, sub, on_v, tx_i, ty_i in toggles:
+                    typography.draw_text(c, tl, tx_i, ty_i, 18.0, tokens.argb("#F0FAF6", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                    typography.draw_text(c, sub, tx_i, ty_i + 24, 13.5, tokens.argb("#8DA89E", 0.88 * p_in), tokens.FONT_REGULAR, center_y=True)
+                    sw_x = (panel_x + panel_w * 0.45) if tx_i == bx else (panel_x + panel_w - 54)
+                    _draw_switch(c, sw_x, ty_i + 8, on_v, p_in)
+
+                tol_y = by + 276
+                typography.draw_text(c, "Timing Tolerance  (-10s to +10s)", bx, tol_y, 18.0, tokens.argb("#F0FAF6", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                tol_p = 0.50 + 0.16 * math.sin((frame - f_vis) * 0.14)
+                tol_ms = round((tol_p - 0.5) * 1600 / 50) * 50
+                tol_txt = f"+{tol_ms} ms" if tol_ms >= 0 else f"{tol_ms} ms"
+                typography.draw_text(c, tol_txt, panel_x + panel_w - 32, tol_y, 18.0, tokens.argb("#38BDF8", p_in), tokens.FONT_BOLD, align=1.0, center_y=True, tnum=True)
+                _draw_slider(c, bx, tol_y + 34, panel_w - 64, tol_p, "#38BDF8", p_in)
+
+            else:
+                is_side = frame >= 708
+                typography.draw_text(c, "Show Translation", bx, by + 18, 19.0, tokens.argb("#F0FAF6", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                typography.draw_text(c, "Bilingual lyrics right inside the floating window", bx, by + 44, 14.0, tokens.argb("#8DA89E", 0.88 * p_in), tokens.FONT_REGULAR, center_y=True)
+                _draw_switch(c, panel_x + panel_w - 54, by + 26, True, p_in)
+
+                r2y = by + 108
+                typography.draw_text(c, "Preferred Language", bx, r2y, 18.0, tokens.argb("#CFE2DA", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                surfaces.draw_pill(c, bx, r2y + 20, "English  (Auto-detect source)", bg_color=tokens.argb("#1A2B3C", 0.96 * p_in), text_color=tokens.argb("#BFDBFE", p_in), border_color=tokens.argb("#60A5FA", 0.58 * p_in), size=16.0, height=40.0, pad_x=18.0, dot_color=tokens.argb("#60A5FA", p_in))
+
+                typography.draw_text(c, "Translation Display Mode", col2_x, r2y, 18.0, tokens.argb("#CFE2DA", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                r_st = surfaces.draw_pill(
+                    c, col2_x, r2y + 20, "Stacked",
+                    bg_color=tokens.argb("#114534" if not is_side else "#1B262C", 0.96 * p_in),
+                    text_color=tokens.argb("#A7F3D0" if not is_side else "#9BB0A7", p_in),
+                    border_color=tokens.argb("#34D399" if not is_side else "#FFFFFF", (0.80 if not is_side else 0.14) * p_in),
+                    size=16.0, height=40.0, pad_x=18.0,
+                )
+                surfaces.draw_pill(
+                    c, r_st[2] + 12.0, r2y + 20, "Side-by-side",
+                    bg_color=tokens.argb("#114534" if is_side else "#1B262C", 0.96 * p_in),
+                    text_color=tokens.argb("#A7F3D0" if is_side else "#9BB0A7", p_in),
+                    border_color=tokens.argb("#34D399" if is_side else "#FFFFFF", (0.80 if is_side else 0.14) * p_in),
+                    size=16.0, height=40.0, pad_x=18.0,
+                )
+
+                r3y = by + 226
+                typography.draw_text(c, "Built-in AI Translator", bx, r3y, 18.0, tokens.argb("#F0FAF6", p_in), tokens.FONT_SEMIBOLD, center_y=True)
+                typography.draw_text(c, "5/day Free  ·  Pro Unlimited  ·  Instant shared cache", bx, r3y + 26, 14.5, tokens.argb("#9CB5AA", 0.90 * p_in), tokens.FONT_REGULAR, center_y=True)
+                surfaces.draw_pill(c, bx, r3y + 52, "Built-in AI", bg_color=tokens.argb("#123C2E", 0.95 * p_in), text_color=tokens.argb("#6EE7B7", p_in), border_color=tokens.argb("#34D399", 0.65 * p_in), size=15.5, height=38.0, pad_x=18.0, dot_color=tokens.argb("#34D399", p_in))
+                surfaces.draw_pill(c, bx + 150, r3y + 52, "Shared Instant Cache", bg_color=tokens.argb("#172B44", 0.95 * p_in), text_color=tokens.argb("#93C5FD", p_in), border_color=tokens.argb("#60A5FA", 0.58 * p_in), size=15.5, height=38.0, pad_x=18.0, dot_color=tokens.argb("#60A5FA", p_in))
+
+        cur_y += card_h + 16.0
+
+    rgb = target.to_rgb()
+
+    for hit_f, h_col in ((f_start + 4, "#C084FC"), (f_vis, "#38BDF8"), (f_trans, "#60A5FA")):
+        if hit_f <= frame <= hit_f + 18:
+            u = (frame - hit_f) / 18.0
+            from . import transitions as _tr
+            rgb = _tr.emerald_contact_spill(rgb, tuple(round(v) for v in ov_rect), math.sin(math.pi * u) * 0.72, color_hex=h_col, radius=24.0, corner_radius=20.0)
+
+    return apply_cinema_grain(rgb, frame)

@@ -1,30 +1,30 @@
-"""Floating Lyrics — Master Launch Film V4 (01-launch)
+"""Floating Lyrics — Master Launch Film V5 (01-launch)
 Cinema-grade 1920x1080 @ 60fps progressive Rec.709 H.264 MP4 + 48kHz stereo AAC.
 
-V4 keeps V3's locked Act 1 ("Any music player." + sculptural obsidian-titanium Android phone
-proving minimal disruption over live Chat, Maps, and Article) and locked Sculptural End Mark,
-while decisively solving all three 09s-22s product storytelling critiques in a tight 23.50s cut:
-  - Beat 3 (09.00s-11.63s): ONE crystal-clear superpower — "Off-beat lyrics? -> Locked in one tap."
-    with live scrolling audio waveform / beat-grid misalignment (-0.4s early) snapping dead onto the
-    playhead (+0.4s emerald fx.spill -> On beat ✓) + quick version switcher (Live Mix -> Studio Version ✓).
-  - Beat 4 (11.63s-14.80s): Jaw-dropping "Sing every language." multi-script live transformation —
-    vertical emerald glass-prism scan beam (fx.spill) sweeping across bold Japanese (夜風が窓を叩く)
-    to reveal inline pronunciation & AI translation live, followed by fx.Transfer glyph particle morph
-    into Korean (밤하늘 아래 불빛이 번져) + 0ms Offline Pronunciation · AI Translation · Free BYOK.
-  - Beat 5 (14.80s-20.43s): Tight, multi-angle 3-beat Fullscreen Karaoke Stage climax:
-    (A) Line-by-line -> Word-by-word Aha! toggle with live beat/syllable pulse indicators,
-    (B) Energetic 2-line macro sweep with 1.05x active-word lift & dynamic emerald->indigo/violet/amber lighting,
-    (C) Dramatic pull-back to the sculptural Android phone rotated horizontally in Landscape Standby / Desk Mode
-        with colored screen-light reflection spilling onto the dark studio desk surface.
+V5 keeps V4's cinema polish while adding the authentic Free-Form Window Resize +
+real Window Configs Tab showcase (all 3 non-Special sections audited from
+flutter-floating-lyric/_window_config_tab.dart) and syncing Act 4 to 100% current
+product truth (Built-in AI Translation, 5/day Free + Pro Unlimited, Shared Instant Cache;
+ZERO dropped Offline Pronunciation or BYOK):
+  - Act 1 (0.00s-7.80s): "Any music player." + sculptural Android phone over live Chat, Maps, Article + YT Music flip.
+  - Act 2 (7.80s-12.20s): NEW Free-Form Corner Resize ("Resize freely.") + Real Window Configs Tab live morph
+    ("Style every detail." — Styling, Element Visibilities, Translation Settings; strictly excluding Special).
+  - Act 3 (12.20s-14.90s): "Off-beat lyrics?" -> "Locked in one tap." live 129 BPM beat-grid snap + Studio Version ✓.
+  - Act 4 (14.90s-18.45s): "Sing every language." vertical emerald glass-prism scan across Japanese (夜風が窓を叩く ->
+    English AI translation) + fx.Transfer glyph particle morph into Korean (밤하늘 아래 불빛이 번져 -> English) +
+    Built-in AI Translation · Shared Instant Cache · Free Daily · Pro Unlimited.
+  - Act 5 (18.45s-24.13s): 3-angle Karaoke Stage climax (cellular fx.Front eruption on Beat 40/b32 Chorus Drop ->
+    Standard line vs Word-by-word Aha! snap -> 2-line dynamic concert palette sweep -> Landscape Standby Phone pull-back).
+  - Act 6 (24.13s-27.00s): Vertical fx.bands parting on Beat 52/b288 closing hit -> Sculptural End Mark (1.60s static hold).
 
 Scored dead-on 129.0 BPM (KV — Pool, CC BY 4.0) + original procedural studio foley.
 
 Usage:
-    # Fast visual audit of all 7 hero keyframes (1080p PNGs):
-    python films/01-launch/build.py --stills-only
+    # Fast visual audit of all 8 hero keyframes (1080p PNGs):
+    python films/01-launch/build.py --stills-only --audit-extra
 
-    # Full 1080p60 Rec.709 master render + studio audio mix + contact sheet + 7 stills:
-    python films/01-launch/build.py --revision v4
+    # Full 1080p60 Rec.709 master render + studio audio mix + contact sheet + 8 stills:
+    python films/01-launch/build.py --revision v5
 """
 
 from __future__ import annotations
@@ -52,82 +52,83 @@ if str(tokens.CINETIC_SCRIPTS_DIR) not in sys.path:
 import fx  # noqa: E402
 import stage as st  # noqa: E402
 
-# ── Master Timeline Constants (KV - Pool @ 129.0 BPM, Beat 32 Drop @ 14.88s, Beat 44 Closing Hit @ 20.47s) ──
-SECONDS = 23.5
+# ── Master Timeline Constants (KV - Pool @ 129.0 BPM, Drop @ 18.60s f1116, Closing Hit @ 24.18s f1451) ──
+SECONDS = 27.0
 FPS = tokens.FPS
-TOTAL_FRAMES = round(SECONDS * FPS)  # 1410 frames
+TOTAL_FRAMES = round(SECONDS * FPS)  # 1620 frames
 
 AUDIO_DL = FILM_DIR / "audio" / "downloads"
 MUSIC_PATH = AUDIO_DL / "kv-pool.mp3"
 
-# 7 Hero Keyframe Stills for Visual Director Self-Audit (exact V4 filenames)
+# 8 Hero Keyframe Stills for Visual Director Self-Audit (exact V5 filenames)
 HERO_STILLS = [
-    ("01-any-player", 104),                  # 1.73s: "Any music player." + 6 player ecosystem pills
-    ("02-phone-minimal-disruption", 386),    # 6.43s: Sculptural obsidian Android phone on Maps ("Never in your way.")
-    ("03-one-tap-sync", 656),                # 10.93s: "Locked in one tap." live beat-grid snapped On beat + Studio Version ✓
-    ("04-jp-prism-translation", 760),        # 12.67s: "Sing every language." Japanese 夜風が窓を叩く mid prism-beam reveal
-    ("05-kr-morph-byok", 856),               # 14.27s: Morphed Korean 밤하늘 아래 불빛이 번져 + 0ms Offline / AI / Free BYOK
-    ("06-karaoke-landscape-stage", 1176),    # 19.60s: Vibrant dynamic-palette Karaoke Stage on horizontal Standby Android phone
-    ("07-end-mark", 1368),                   # 22.80s: Sculptural 168px icon + "Any player. Any app. Never in your way." hold
+    ("01-any-player", 96),                    # 1.60s: "Any music player." + 6 player ecosystem pills
+    ("02-phone-minimal-disruption", 340),     # 5.67s: Sculptural obsidian Android phone on Maps ("Never in your way.")
+    ("03-resize-and-window-configs", 614),    # 10.23s: Live Window Configs Tab (Styling + Visibilities + Translation) morphing phone overlay
+    ("04-one-tap-sync", 852),                 # 14.20s: "Locked in one tap." live beat-grid snapped On beat + Studio Version ✓
+    ("05-jp-prism-translation", 958),         # 15.97s: "Sing every language." Japanese 夜風が窓を叩く mid prism-beam reveal (JA -> EN)
+    ("06-kr-ai-translation", 1066),           # 17.77s: Morphed Korean 밤하늘 아래 불빛이 번져 + Built-in AI · Shared Cache · Free/Pro
+    ("07-karaoke-landscape-stage", 1398),     # 23.30s: Vibrant dynamic-palette Karaoke Stage on horizontal Standby Android phone
+    ("08-end-mark", 1572),                    # 26.20s: Sculptural 168px icon + "Any player. Any app. Never in your way." hold
 ]
 
-# Extra intermediate frames inspected during V4 visual audit (written only to work/audit/)
+# Extra intermediate frames inspected during V5 visual audit (written only to work/audit/)
 AUDIT_EXTRA_STILLS = [
-    ("audit-beat3-offbeat", 596),            # 9.93s: "Off-beat lyrics?" + -0.4s early misalignment on live waveform
-    ("audit-beat4-morph-mid", 820),          # 13.67s: Mid fx.Transfer particle burst Japanese -> Korean
-    ("audit-beat5a-word-aha", 968),          # 16.13s: "Word-by-word Karaoke" toggle snap + live syllable beat pulse
-    ("audit-beat5b-concert-macro", 1072),    # 17.87s: Energetic 2-line macro sweep with indigo/violet/amber palette shift
+    ("audit-act2a-resize", 512),              # 8.53s: Free-form corner resize stretch (tall 4-line card + glowing corner grip)
+    ("audit-act2b-visibilities", 660),        # 11.00s: Window Configs Tab — Element Visibilities (Milliseconds, Progress Bar, Tolerance)
+    ("audit-act2b-translation", 716),         # 11.93s: Window Configs Tab — Translation Settings (Side-by-side live preview)
+    ("audit-act5b-concert-macro", 1296),      # 21.60s: Energetic 2-line macro sweep with indigo/violet/amber concert shift
 ]
 
-# Beat 5: Tight, energetic 129 BPM Karaoke Stage lines (stage_t = t - 893/60)
+# Act 5: Tight, energetic 129 BPM Karaoke Stage lines (stage_t = t - 1116/60)
 KARAOKE_LINES = [
     {
-        # Beat 5A: flat whole-line 0.00..0.90s -> snaps into rapid Word-by-word Karaoke at 0.92s (Beat 34!)
+        # Beat 5A: flat whole-line 0.00..0.90s -> snaps into rapid Word-by-word Karaoke at 0.93s (f1172)
         "start": 0.00,
         "words": [
-            ("The", 0.92, 1.04),
-            ("city", 1.04, 1.22),
-            ("settles", 1.22, 1.44),
-            ("into", 1.44, 1.58),
-            ("blue", 1.58, 1.76),
+            ("The", 0.93, 1.05),
+            ("city", 1.05, 1.23),
+            ("settles", 1.23, 1.45),
+            ("into", 1.45, 1.59),
+            ("blue", 1.59, 1.77),
         ],
     },
     {
         # Beat 5B (Line 1 of 2): rapid, energetic dynamic-palette concert sweep
-        "start": 1.78,
+        "start": 1.79,
         "words": [
-            ("A", 1.80, 1.90),
-            ("little", 1.90, 2.08),
-            ("light", 2.08, 2.28),
-            ("comes", 2.28, 2.44),
-            ("drifting", 2.44, 2.64),
-            ("through", 2.64, 2.82),
+            ("A", 1.81, 1.91),
+            ("little", 1.91, 2.09),
+            ("light", 2.09, 2.29),
+            ("comes", 2.29, 2.45),
+            ("drifting", 2.45, 2.65),
+            ("through", 2.65, 2.83),
         ],
     },
     {
         # Beat 5B (Line 2 of 2): shifts full emerald -> midnight indigo + violet/amber concert rim!
-        "start": 2.84,
+        "start": 2.85,
         "words": [
-            ("We", 2.86, 2.96),
-            ("take", 2.96, 3.10),
-            ("the", 3.10, 3.20),
-            ("long", 3.20, 3.36),
-            ("way", 3.36, 3.50),
-            ("home", 3.50, 3.64),
-            ("tonight", 3.64, 3.82),
+            ("We", 2.87, 2.97),
+            ("take", 2.97, 3.11),
+            ("the", 3.11, 3.21),
+            ("long", 3.21, 3.37),
+            ("way", 3.37, 3.51),
+            ("home", 3.51, 3.65),
+            ("tonight", 3.65, 3.83),
         ],
     },
     {
         # Beat 5C: continues live inside the horizontal Landscape Standby Android Phone!
-        "start": 3.84,
+        "start": 3.85,
         "words": [
-            ("And", 3.86, 4.02),
-            ("keep", 4.02, 4.26),
-            ("the", 4.26, 4.40),
-            ("quiet", 4.40, 4.78),
-            ("in", 4.78, 4.94),
-            ("our", 4.94, 5.12),
-            ("sight", 5.12, 5.48),
+            ("And", 3.87, 4.03),
+            ("keep", 4.03, 4.27),
+            ("the", 4.27, 4.41),
+            ("quiet", 4.41, 4.79),
+            ("in", 4.79, 4.95),
+            ("our", 4.95, 5.13),
+            ("sight", 5.13, 5.49),
         ],
     },
 ]
@@ -137,8 +138,8 @@ _SURF_B = surfaces.make_surface()
 _SETTLED_FINALE_RGB: np.ndarray | None = None
 
 
-# ── Beat 1 (LOCKED V3): "Any Music Player." Hook (0.00s - 2.10s · Full-Bleed Obsidian #090D0C) ──
-def _render_beat1_any_player(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
+# ── Act 1A (LOCKED V4): "Any Music Player." Hook (0.00s - 1.90s · Full-Bleed Obsidian #090D0C) ──
+def _render_act1_any_player(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
     """Obsidian studio hook: bold 'Any music player.' + rhythmic 129 BPM snap of all 6 player pills."""
     orbs = [
         (960.0 + 120.0 * math.sin(t * 1.4), 460.0, 780.0, "#104E3E", 0.56),
@@ -147,7 +148,7 @@ def _render_beat1_any_player(surface: surfaces.DirectSurface, t: float, frame: i
     cinema.fill_ambient_mesh(surface, t, base_top="#0B1412", base_bot="#060A0A", orbs=orbs)
     c = surface.canvas
 
-    p_head = st.arrive(t, 0.0, 0.24)
+    p_head = st.arrive(t, 0.0, 0.22)
     sc = 1.07 - 0.07 * p_head
     c.save()
     c.translate(tokens.WIDTH / 2.0, 386.0)
@@ -160,10 +161,10 @@ def _render_beat1_any_player(surface: surfaces.DirectSurface, t: float, frame: i
     )
     c.restore()
 
-    cinema.draw_player_ecosystem_row(c, t, y_center=596.0, start_t=0.22, step_s=0.2325)
+    cinema.draw_player_ecosystem_row(c, t, y_center=596.0, start_t=0.18, step_s=0.20)
 
-    if t >= 1.50:
-        sub_p = st.arrive(t, 1.50, 1.78)
+    if t >= 1.32:
+        sub_p = st.arrive(t, 1.32, 1.58)
         typography.draw_text(
             c,
             "Reads live Android playback  ·  Zero setup per player",
@@ -179,15 +180,15 @@ def _render_beat1_any_player(surface: surfaces.DirectSurface, t: float, frame: i
     return cinema.apply_cinema_grain(surface.to_rgb(), frame)
 
 
-# ── Beat 2 (LOCKED V3): Sculptural Obsidian Android Phone · Live Chat -> Maps -> Article ──
-def _render_beat2_phone_showcase(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
+# ── Act 1B (LOCKED V4): Sculptural Obsidian Android Phone · Chat -> Maps -> Article (1.90s - 7.80s) ──
+def _render_act1_phone_showcase(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
     """Asymmetric hardware cinema: photoreal obsidian-titanium Android phone at x=35%
     showing real active Chat typing, Maps navigation (with touch-drag nudge of slim lyric bar),
-    and bright Article scroll — paired with crisp negative-space copy on the right."""
-    local_t = max(0.0, t - 126 / FPS)
-    if frame < 293:
+    and bright Article scroll + YouTube Music switch."""
+    local_t = max(0.0, t - 114 / FPS)
+    if frame < 259:
         o_col = "#105040"
-    elif frame < 433:
+    elif frame < 375:
         o_col = "#0F465E"
     else:
         o_col = "#155444"
@@ -199,45 +200,51 @@ def _render_beat2_phone_showcase(surface: surfaces.DirectSurface, t: float, fram
     cinema.fill_ambient_mesh(surface, t, base_top="#0B1312", base_bot="#060909", orbs=orbs)
     c = surface.canvas
 
-    phone_in = st.arrive(t, 126 / FPS, 174 / FPS)
+    phone_in = st.arrive(t, 114 / FPS, 154 / FPS)
     phone_cx = 668.0
     phone_cy = 540.0 + 26.0 * (1.0 - phone_in)
 
-    if frame < 293:
+    # Tight brisk pacing inside Act 1B (f114..f467):
+    #   App 0 (Chat):      f114 .. f258
+    #   Swipe 0->1:        f259 .. f281
+    #   App 1 (Maps):      f282 .. f374
+    #   Swipe 1->2:        f375 .. f397
+    #   App 2 (Article):   f398 .. f467
+    if frame < 259:
         app_from, app_to, swipe_p = 0, 0, 0.0
-        app_lt = max(0.0, t - 156 / FPS)
-    elif frame < 319:
+        app_lt = max(0.0, t - 138 / FPS)
+    elif frame < 282:
         app_from, app_to = 0, 1
-        swipe_p = st.travel(t, 293 / FPS, 319 / FPS, power=2.2)
+        swipe_p = st.travel(t, 259 / FPS, 282 / FPS, power=2.2)
         app_lt = 0.0
-    elif frame < 433:
+    elif frame < 375:
         app_from, app_to, swipe_p = 1, 1, 0.0
-        app_lt = max(0.0, t - 319 / FPS)
-    elif frame < 459:
+        app_lt = max(0.0, t - 282 / FPS)
+    elif frame < 398:
         app_from, app_to = 1, 2
-        swipe_p = st.travel(t, 433 / FPS, 459 / FPS, power=2.2)
+        swipe_p = st.travel(t, 375 / FPS, 398 / FPS, power=2.2)
         app_lt = 0.0
     else:
         app_from, app_to, swipe_p = 2, 2, 0.0
-        app_lt = max(0.0, t - 459 / FPS)
+        app_lt = max(0.0, t - 398 / FPS)
 
-    ov_in = st.arrive(t, 144 / FPS, 170 / FPS)
+    ov_in = st.arrive(t, 128 / FPS, 152 / FPS)
     top_slot_chat = 108.0
     maps_open_slot = 186.0
     top_slot_art = 54.0
 
-    if frame < 328:
+    if frame < 288:
         ov_y = top_slot_chat - 22.0 * (1.0 - ov_in)
         drag_touch_p = 0.0
-    elif frame < 372:
-        dp = st.travel(t, 332 / FPS, 368 / FPS, power=2.1)
+    elif frame < 328:
+        dp = st.travel(t, 292 / FPS, 324 / FPS, power=2.1)
         ov_y = st.mix(top_slot_chat, maps_open_slot, dp)
-        drag_touch_p = math.sin(math.pi * st.phase(t, 328 / FPS, 372 / FPS))
-    elif frame < 436:
+        drag_touch_p = math.sin(math.pi * st.phase(t, 288 / FPS, 328 / FPS))
+    elif frame < 378:
         ov_y = maps_open_slot
         drag_touch_p = 0.0
-    elif frame < 464:
-        dp = st.travel(t, 436 / FPS, 464 / FPS, power=2.0)
+    elif frame < 402:
+        dp = st.travel(t, 378 / FPS, 402 / FPS, power=2.0)
         ov_y = st.mix(maps_open_slot, top_slot_art, dp)
         drag_touch_p = 0.0
     else:
@@ -251,19 +258,19 @@ def _render_beat2_phone_showcase(surface: surfaces.DirectSurface, t: float, fram
         "And keep the quiet in our sight",
         "The pages turn, the music stays",
     ]
-    if frame < 214:
+    if frame < 194:
         l_idx, l_dy = 0, 0.0
-    elif frame < 342:
+    elif frame < 304:
         l_idx = 1
-        l_dy = 22.0 * (1.0 - st.arrive(t, 214 / FPS, 214 / FPS + 0.22))
-    elif frame < 474:
+        l_dy = 22.0 * (1.0 - st.arrive(t, 194 / FPS, 194 / FPS + 0.22))
+    elif frame < 414:
         l_idx = 2
-        l_dy = 22.0 * (1.0 - st.arrive(t, 342 / FPS, 342 / FPS + 0.22))
+        l_dy = 22.0 * (1.0 - st.arrive(t, 304 / FPS, 304 / FPS + 0.22))
     else:
         l_idx = 3
-        l_dy = 22.0 * (1.0 - st.arrive(t, 474 / FPS, 474 / FPS + 0.22))
+        l_dy = 22.0 * (1.0 - st.arrive(t, 414 / FPS, 414 / FPS + 0.22))
 
-    ov_source = ("YouTube Music", "#FF2D46") if frame >= 478 else ("Spotify", "#1DB954")
+    ov_source = ("YouTube Music", "#FF2D46") if frame >= 418 else ("Spotify", "#1DB954")
 
     strip_rect = cinema.draw_sculptural_android_phone(
         c, phone_cx, phone_cy, w=424.0, h=906.0,
@@ -274,10 +281,10 @@ def _render_beat2_phone_showcase(surface: surfaces.DirectSurface, t: float, fram
     )
 
     tx = 1044.0
-    if 158 <= frame < 316:
-        p1 = st.arrive(t, 158 / FPS, 182 / FPS)
-        p2 = st.arrive(t, 174 / FPS, 198 / FPS)
-        ex = 1.0 - st.travel(t, 296 / FPS, 316 / FPS)
+    if 140 <= frame < 276:
+        p1 = st.arrive(t, 140 / FPS, 162 / FPS)
+        p2 = st.arrive(t, 154 / FPS, 176 / FPS)
+        ex = 1.0 - st.travel(t, 258 / FPS, 276 / FPS)
         a1, a2 = p1 * ex, p2 * ex
         if a1 > 0.01:
             typography.draw_text(c, "On your phone.", tx, 454.0 + 18.0 * (1.0 - p1), 76.0, tokens.argb("#FFFFFF", a1), tokens.FONT_BOLD, tracking=-0.036, center_y=True, blur_sigma=3.5 * (1.0 - p1))
@@ -286,10 +293,10 @@ def _render_beat2_phone_showcase(surface: surfaces.DirectSurface, t: float, fram
             typography.draw_text(c, "Reply to messages without leaving the song.", tx, 620.0 + 12.0 * (1.0 - p2), 24.0, tokens.argb("#9CB5AA", 0.92 * a2), tokens.FONT_REGULAR, center_y=True)
             surfaces.draw_pill(c, tx, 668.0, "Playing from Spotify", bg_color=tokens.argb("#11261E", 0.92 * a2), text_color=tokens.argb("#A7F3D0", a2), border_color=tokens.argb("#1DB954", 0.55 * a2), size=17.0, height=42.0, pad_x=20.0, dot_color=tokens.argb("#1DB954", a2))
 
-    elif 316 <= frame < 448:
-        p1 = st.arrive(t, 316 / FPS, 340 / FPS)
-        p2 = st.arrive(t, 336 / FPS, 360 / FPS)
-        ex = 1.0 - st.travel(t, 428 / FPS, 448 / FPS)
+    elif 276 <= frame < 390:
+        p1 = st.arrive(t, 276 / FPS, 298 / FPS)
+        p2 = st.arrive(t, 294 / FPS, 316 / FPS)
+        ex = 1.0 - st.travel(t, 372 / FPS, 390 / FPS)
         a1, a2 = p1 * ex, p2 * ex
         if a1 > 0.01:
             typography.draw_text(c, "Never in", tx, 454.0 + 18.0 * (1.0 - p1), 76.0, tokens.argb("#FFFFFF", a1), tokens.FONT_BOLD, tracking=-0.036, center_y=True, blur_sigma=3.5 * (1.0 - p1))
@@ -298,51 +305,60 @@ def _render_beat2_phone_showcase(surface: surfaces.DirectSurface, t: float, fram
             typography.draw_text(c, "Compact, translucent, and glides anywhere.", tx, 620.0 + 12.0 * (1.0 - p2), 24.0, tokens.argb("#9CB5AA", 0.92 * a2), tokens.FONT_REGULAR, center_y=True)
             surfaces.draw_pill(c, tx, 668.0, "Zero obstruction on Maps", bg_color=tokens.argb("#0E2532", 0.92 * a2), text_color=tokens.argb("#BAE6FD", a2), border_color=tokens.argb("#38BDF8", 0.50 * a2), size=17.0, height=42.0, pad_x=20.0, dot_color=tokens.argb("#38BDF8", a2))
 
-    elif frame >= 448:
-        p1 = st.arrive(t, 448 / FPS, 470 / FPS)
-        p2 = st.arrive(t, 464 / FPS, 486 / FPS)
-        if p1 > 0.01:
-            typography.draw_text(c, "Keep scrolling.", tx, 454.0 + 18.0 * (1.0 - p1), 72.0, tokens.argb("#FFFFFF", p1), tokens.FONT_BOLD, tracking=-0.036, center_y=True, blur_sigma=3.5 * (1.0 - p1))
-        if p2 > 0.01:
-            typography.draw_text(c, "Stay in sync.", tx, 538.0 + 18.0 * (1.0 - p2), 72.0, tokens.argb("#6EE7B7", p2), tokens.FONT_BOLD, tracking=-0.036, center_y=True, blur_sigma=3.5 * (1.0 - p2))
-            typography.draw_text(c, "Switch players anytime — lyrics follow instantly.", tx, 616.0 + 12.0 * (1.0 - p2), 23.0, tokens.argb("#9CB5AA", 0.92 * p2), tokens.FONT_REGULAR, center_y=True)
-            is_yt = frame >= 478
+    elif frame >= 390:
+        p1 = st.arrive(t, 390 / FPS, 410 / FPS)
+        p2 = st.arrive(t, 404 / FPS, 424 / FPS)
+        ex = 1.0 - st.travel(t, 454 / FPS, 468 / FPS) if frame >= 454 else 1.0
+        a1, a2 = p1 * ex, p2 * ex
+        if a1 > 0.01:
+            typography.draw_text(c, "Keep scrolling.", tx, 454.0 + 18.0 * (1.0 - p1), 72.0, tokens.argb("#FFFFFF", a1), tokens.FONT_BOLD, tracking=-0.036, center_y=True, blur_sigma=3.5 * (1.0 - p1))
+        if a2 > 0.01:
+            typography.draw_text(c, "Stay in sync.", tx, 538.0 + 18.0 * (1.0 - p2), 72.0, tokens.argb("#6EE7B7", a2), tokens.FONT_BOLD, tracking=-0.036, center_y=True, blur_sigma=3.5 * (1.0 - p2))
+            typography.draw_text(c, "Switch players anytime — lyrics follow instantly.", tx, 616.0 + 12.0 * (1.0 - p2), 23.0, tokens.argb("#9CB5AA", 0.92 * a2), tokens.FONT_REGULAR, center_y=True)
+            is_yt = frame >= 418
             pl_lbl = "Switched to YouTube Music" if is_yt else "Playing from Spotify"
             pl_col = "#FF2D46" if is_yt else "#1DB954"
             pl_bg = "#2C1217" if is_yt else "#11261E"
             pl_fg = "#FECDD3" if is_yt else "#A7F3D0"
-            surfaces.draw_pill(c, tx, 666.0, pl_lbl, bg_color=tokens.argb(pl_bg, 0.94 * p2), text_color=tokens.argb(pl_fg, p2), border_color=tokens.argb(pl_col, 0.65 * p2), size=17.0, height=42.0, pad_x=20.0, dot_color=tokens.argb(pl_col, p2))
+            surfaces.draw_pill(c, tx, 666.0, pl_lbl, bg_color=tokens.argb(pl_bg, 0.94 * a2), text_color=tokens.argb(pl_fg, a2), border_color=tokens.argb(pl_col, 0.65 * a2), size=17.0, height=42.0, pad_x=20.0, dot_color=tokens.argb(pl_col, a2))
 
     rgb = surface.to_rgb()
-    if 366 <= frame <= 388:
-        u = (frame - 366) / 22.0
+    if 322 <= frame <= 344:
+        u = (frame - 322) / 22.0
         rgb = transitions.emerald_contact_spill(rgb, tuple(round(v) for v in strip_rect), math.sin(math.pi * u) * 0.65, radius=24.0, corner_radius=20.0)
-    if 478 <= frame <= 498:
-        u = (frame - 478) / 20.0
+    if 418 <= frame <= 438:
+        u = (frame - 418) / 20.0
         rgb = transitions.emerald_contact_spill(rgb, tuple(round(v) for v in strip_rect), math.sin(math.pi * u) * 0.72, color_hex="#FF4D6D", radius=24.0, corner_radius=20.0)
     return cinema.apply_cinema_grain(rgb, frame)
 
 
-# ── V4 Beat 3 (09.00s - 11.63s): "Off-beat lyrics?" -> "Locked in one tap." ──
-def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
-    """Bright architectural warm studio (#FAFAF8): ONE crystal-clear superpower understood in 0.4s
-    on mute — live waveform beat-grid misalignment (-0.4s early) snapping dead onto the vocal beat
-    playhead via +0.4s emerald fx.spill + Studio Version ✓ switcher."""
+# ── Act 2A (7.80s - 9.65s): NEW Free-Form Corner Window Resize ("Resize freely.") ──
+def _render_act2a_resize(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
+    return cinema.draw_act2a_freeform_resize(surface, t, frame, f_start=468, f_end=579)
+
+
+# ── Act 2B (9.65s - 12.20s): NEW Real Window Configs Tab Live Morph ("Style every detail.") ──
+def _render_act2b_configs(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
+    return cinema.draw_act2b_window_configs(surface, t, frame, f_start=579, f_vis=636, f_trans=684, f_end=732)
+
+
+# ── Act 3 (LOCKED V4, 12.20s - 14.90s): "Off-beat lyrics?" -> "Locked in one tap." ──
+def _render_act3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
+    """Bright architectural warm studio (#FAFAF8): live 129 BPM waveform snapping amber -0.4s early
+    dead onto LYRIC · ON BEAT via +0.4s emerald fx.spill + Studio Version ✓."""
     cinema.fill_studio_paper(surface)
     c = surface.canvas
 
-    snap_f = 626    # 10.433s (Beat 22.5): +0.4s tactile snap dead onto vocal beat!
-    studio_f = 648  # 10.800s: quick version switcher flips Live Mix -> Studio Version ✓
+    snap_f = 822    # 13.700s: +0.4s tactile snap dead onto vocal beat!
+    studio_f = 844  # 14.067s: quick version switcher flips Live Mix -> Studio Version ✓
     is_locked = frame >= snap_f
     is_studio = frame >= studio_f
 
-    # Smooth spring lock transition (0.0 = off-beat -0.4s early, 1.0 = locked dead on beat!)
     lock_p = st.arrive(t, snap_f / FPS, (snap_f + 13) / FPS) if is_locked else 0.0
-    dolly_p = st.arrive(t, 544 / FPS, 580 / FPS)
+    dolly_p = st.arrive(t, 736 / FPS, 772 / FPS)
     sc = 1.028 - 0.028 * dolly_p
 
-    # ── Integrated Bold Display Headline directly on luminous studio paper (exact shared baseline!) ──
-    h_in = st.arrive(t, 548 / FPS, 568 / FPS)
+    h_in = st.arrive(t, 740 / FPS, 760 / FPS)
     if not is_locked:
         hy = 136.0 + 14.0 * (1.0 - h_in)
         typography.draw_two_tone_headline(
@@ -359,7 +375,6 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
             tokens.FONT_BOLD, tracking=-0.036,
         )
 
-    # ── 2.1x Sculpted Dark-Glass Macro Overlay Card with Live Beat-Grid Waveform ──
     card_w, card_h = 1480.0, 660.0
     card_x = (tokens.WIDTH - card_w) / 2.0
     card_y = 228.0
@@ -378,7 +393,6 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
     c.save()
     c.clipRRect(rrect, doAntiAlias=True)
 
-    # Card Top Bar: Small Hours left + unmistakably legible sync status pill right!
     surfaces.draw_app_icon(c, card_x + 48, card_y + 34, 48, shadow=False)
     typography.draw_text(c, "Small Hours", card_x + 114, card_y + 49, 26.0, tokens.argb("#F2FAF6", 0.96), tokens.FONT_BOLD, center_y=True)
     typography.draw_text(c, "Live Lyric Timing  ·  129 BPM", card_x + 114, card_y + 76, 16.0, tokens.argb("#91ABA0", 0.85), tokens.FONT_SEMIBOLD, center_y=True)
@@ -406,7 +420,6 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
 
     c.drawLine(card_x + 44, card_y + 108, card_x + card_w - 44, card_y + 108, sk.Paint(Color=tokens.argb("#FFFFFF", 0.09), StrokeWidth=1.4))
 
-    # ── LIVE AUDIO WAVEFORM & BEAT-GRID PULSE STRIP (card_y + 130 .. card_y + 286) ──
     wf_x, wf_y, wf_w, wf_h = card_x + 48, card_y + 128, card_w - 96, 152.0
     wf_rr = sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(wf_x, wf_y, wf_w, wf_h), 24.0, 24.0)
     c.drawRRect(wf_rr, sk.Paint(AntiAlias=True, Color=tokens.argb("#0A1210", 0.95)))
@@ -415,7 +428,6 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
     c.save()
     c.clipRRect(wf_rr, doAntiAlias=True)
 
-    # Vertical 129 BPM beat grid ticks scrolling subtly behind waveform
     playhead_x = wf_x + wf_w * 0.50
     beat_px = 186.0
     scroll_px = ((t * 129.0 / 60.0) % 1.0) * beat_px
@@ -424,7 +436,6 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
         if wf_x < gx < wf_x + wf_w:
             c.drawLine(gx, wf_y + 12, gx, wf_y + wf_h - 12, sk.Paint(Color=tokens.argb("#FFFFFF", 0.07), StrokeWidth=1.2))
 
-    # 58 high-contrast live audio waveform bars cleanly in the lower lane (zero overlap with pill/delta arrow!)
     n_bars = 58
     bar_step = (wf_w - 48.0) / n_bars
     wf_mid = wf_y + 108.0
@@ -436,16 +447,12 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
         amp = (9.0 + 19.0 * abs(math.sin(phase) * math.cos(phase * 0.47))) * crest
         amp = min(31.0, amp)
         passed = bx <= playhead_x
-        if is_locked:
-            bcol = tokens.argb("#34D399" if passed else "#3B5950", 0.90 if passed else 0.48)
-        else:
-            bcol = tokens.argb("#F59E0B" if passed else "#4B4436", 0.72 if passed else 0.40)
+        bcol = tokens.argb("#34D399" if passed else "#3B5950", 0.90 if passed else 0.48) if is_locked else tokens.argb("#F59E0B" if passed else "#4B4436", 0.72 if passed else 0.40)
         c.drawRRect(
             sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(bx, wf_mid - amp, 6.5, amp * 2.0), 3.25, 3.25),
             sk.Paint(AntiAlias=True, Color=bcol),
         )
 
-    # Lyric timing marker block sitting cleanly LEFT of playhead before tap (zero playhead text intersection!)
     misalign_px = -212.0 * (1.0 - lock_p)
     blk_x = playhead_x + misalign_px
     blk_w = 196.0 if not is_locked else 218.0
@@ -454,50 +461,32 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
     blk_bg = "#124A37" if is_locked else "#523010"
     blk_bd = "#34D399" if is_locked else "#F59E0B"
     blk_fg = "#A7F3D0" if is_locked else "#FDE68A"
-    c.drawRRect(
-        sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(blk_x, blk_y, blk_w, blk_h), 9.0, 9.0),
-        sk.Paint(AntiAlias=True, Color=tokens.argb(blk_bg, 0.96)),
-    )
-    c.drawRRect(
-        sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(blk_x, blk_y, blk_w, blk_h), 9.0, 9.0),
-        sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Color=tokens.argb(blk_bd, 0.95)),
-    )
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(blk_x, blk_y, blk_w, blk_h), 9.0, 9.0), sk.Paint(AntiAlias=True, Color=tokens.argb(blk_bg, 0.96)))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(blk_x, blk_y, blk_w, blk_h), 9.0, 9.0), sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=1.8, Color=tokens.argb(blk_bd, 0.95)))
     typography.draw_text(
-        c,
-        "LYRIC  ·  ON BEAT" if is_locked else "LYRIC  ·  -0.4s EARLY",
-        blk_x + blk_w / 2.0,
-        blk_y + blk_h / 2.0,
-        13.5,
-        tokens.argb(blk_fg, 1.0),
-        tokens.FONT_BOLD,
-        align=0.5,
-        tracking=0.04,
-        center_y=True,
+        c, "LYRIC  ·  ON BEAT" if is_locked else "LYRIC  ·  -0.4s EARLY",
+        blk_x + blk_w / 2.0, blk_y + blk_h / 2.0, 13.5, tokens.argb(blk_fg, 1.0),
+        tokens.FONT_BOLD, align=0.5, tracking=0.04, center_y=True,
     )
 
-    # Dedicated clean open lane (y = wf_y + 60) for amber misalignment delta bracket BEFORE snap!
     if lock_p < 0.85:
         gap_a = 1.0 - lock_p
         arr_y = wf_y + 60.0
         c.drawLine(blk_x, arr_y, playhead_x - 6.0, arr_y, sk.Paint(AntiAlias=True, Color=tokens.argb("#FBBF24", 0.95 * gap_a), StrokeWidth=2.6))
         c.drawCircle(blk_x, arr_y, 4.5, sk.Paint(AntiAlias=True, Color=tokens.argb("#FBBF24", gap_a)))
-        # Crisp right-pointing arrowhead toward the vocal playhead
         ah = sk.Path()
         ah.moveTo(playhead_x - 4.0, arr_y)
         ah.lineTo(playhead_x - 13.0, arr_y - 5.0)
         ah.lineTo(playhead_x - 13.0, arr_y + 5.0)
         ah.close()
         c.drawPath(ah, sk.Paint(AntiAlias=True, Color=tokens.argb("#FBBF24", 0.95 * gap_a)))
-        # Clean pill backing for "-0.4s" delta label
         mid_x = (blk_x + playhead_x) * 0.5
         c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(mid_x - 28, arr_y - 10, 56, 20), 6, 6), sk.Paint(AntiAlias=True, Color=tokens.argb("#0A1210", 0.92 * gap_a)))
         typography.draw_text(c, "-0.4s", mid_x, arr_y, 13.0, tokens.argb("#FDE68A", gap_a), tokens.FONT_BOLD, align=0.5, center_y=True, tnum=True)
 
-    # Glowing Vertical Center Vocal Beat Playhead!
     ph_col = "#6EE7B7" if is_locked else "#FFFFFF"
     c.drawLine(playhead_x, wf_y + 4, playhead_x, wf_y + wf_h - 4, sk.Paint(AntiAlias=True, Color=tokens.argb(ph_col, 0.25), StrokeWidth=10.0))
     c.drawLine(playhead_x, wf_y + 4, playhead_x, wf_y + wf_h - 4, sk.Paint(AntiAlias=True, Color=tokens.argb(ph_col, 0.98), StrokeWidth=3.0))
-    # Playhead diamond cap
     cap = sk.Path()
     cap.moveTo(playhead_x, wf_y + 15)
     cap.lineTo(playhead_x - 8, wf_y + 4)
@@ -505,9 +494,8 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
     cap.close()
     c.drawPath(cap, sk.Paint(AntiAlias=True, Color=tokens.argb(ph_col, 1.0)))
 
-    c.restore()  # end waveform clip
+    c.restore()
 
-    # ── Active Lyric Band (snaps horizontally from drifted left -> crisp emerald alignment!) ──
     band_l, band_t, band_r, band_b = card_x + 48, card_y + 314, card_x + card_w - 48, card_y + 448
     c.drawRRect(
         sk.RRect.MakeRectXY(sk.Rect.MakeLTRB(band_l, band_t, band_r, band_b), 24.0, 24.0),
@@ -520,18 +508,9 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
     drift_dx = -16.0 * (1.0 - lock_p)
     lyric_main = "And keep the quiet in our sight" if is_studio else "We take the long way home tonight"
     lyric_sub = "Studio Master  ·  Exact timing match" if is_studio else ("Locked dead-on to vocal beat" if is_locked else "Arriving 0.4s ahead of the vocal...")
-    typography.draw_text(
-        c, lyric_main, card_x + 102 + drift_dx, band_t + 54, 54.0,
-        tokens.argb("#E6FFF3" if is_locked else "#FDE68A", 1.0),
-        tokens.FONT_BOLD, tracking=-0.028, center_y=True,
-    )
-    typography.draw_text(
-        c, lyric_sub, card_x + 102 + drift_dx, band_t + 104, 20.0,
-        tokens.argb("#86EFAC" if is_locked else "#FCD34D", 0.88),
-        tokens.FONT_SEMIBOLD, center_y=True,
-    )
+    typography.draw_text(c, lyric_main, card_x + 102 + drift_dx, band_t + 54, 54.0, tokens.argb("#E6FFF3" if is_locked else "#FDE68A", 1.0), tokens.FONT_BOLD, tracking=-0.028, center_y=True)
+    typography.draw_text(c, lyric_sub, card_x + 102 + drift_dx, band_t + 104, 20.0, tokens.argb("#86EFAC" if is_locked else "#FCD34D", 0.88), tokens.FONT_SEMIBOLD, center_y=True)
 
-    # ── Bottom Control Rail: Tactile +0.4s Tap Button + Quick Version Switcher ──
     rail_y = card_y + card_h - 118
     c.drawLine(card_x + 44, rail_y, card_x + card_w - 44, rail_y, sk.Paint(Color=tokens.argb("#FFFFFF", 0.10), StrokeWidth=1.5))
     py = rail_y + 28
@@ -549,20 +528,14 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
         border_color=tokens.argb("#6EE7B7", 0.35 + 0.65 * (1.0 if plus_lit else 0.0)),
         size=22.0, height=58.0, pad_x=28.0,
     )
-    # Deliberate tactile fingertip tap ripple right on "+0.4s" during the snap!
     if nudge_press > 0.05:
         tcx = (r_plus[0] + r_plus[2]) * 0.5
         tcy = (r_plus[1] + r_plus[3]) * 0.5
         c.drawCircle(tcx, tcy, 24.0 + 18.0 * (1.0 - nudge_press), sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=2.4, Color=tokens.argb("#A7F3D0", 0.82 * nudge_press)))
 
     px = r_plus[2] + 22
-    typography.draw_text(
-        c,
-        "Saved per track" if is_locked else "Tap to nudge timing",
-        px, py + 29.0, 19.0, tokens.argb("#9CB5AA", 0.90), tokens.FONT_SEMIBOLD, center_y=True,
-    )
+    typography.draw_text(c, "Saved per track" if is_locked else "Tap to nudge timing", px, py + 29.0, 19.0, tokens.argb("#9CB5AA", 0.90), tokens.FONT_SEMIBOLD, center_y=True)
 
-    # Right: Quick Lyric Version Switcher (Live Mix -> Studio Version ✓)
     sw_label = "Studio Version   " if is_studio else "Live Mix"
     sw_adv, _ = typography.measure_text(sw_label, 21.5, tokens.FONT_SEMIBOLD)
     sw_w = sw_adv + 56.0
@@ -581,7 +554,6 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
     c.restore()
 
     rgb = surface.to_rgb()
-    # Real fx.spill emerald contact light bursting on the +0.4s snap (f626) and Studio Version flip (f648)!
     if snap_f <= frame <= snap_f + 34:
         u = (frame - snap_f) / 34.0
         gain = math.sin(math.pi * u) * 0.92
@@ -594,16 +566,15 @@ def _render_beat3_one_tap_sync(surface: surfaces.DirectSurface, t: float, frame:
     return rgb
 
 
-# ── V4 Beat 4 (11.63s - 14.80s): "Sing every language." Live JP Prism Sweep -> KR fx.Transfer Morph + BYOK ──
-def _render_beat4_multiscript_prism(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
-    """Jaw-dropping multi-script live transformation (ZERO static pauses!):
-    - Beat 4A (f704..f804): Bold Japanese 夜風が窓を叩く swept L->R by luminous vertical emerald glass-prism
-      scan beam (fx.spill), revealing inline romaji & English AI translation simultaneously in real time!
-    - Beat 4B (f804..f886): Seamless fx.Transfer glyph ink-particle morph into Korean 밤하늘 아래 불빛이 번져
-      + inline romaja + English AI translation + full differentiator strip (0ms Offline · AI · Free BYOK)."""
-    local_t = max(0.0, t - 700 / FPS)
-    # Rich shifting nocturnal studio light (emerald + sapphire prism ambiance)
-    is_kr_phase = frame >= 804
+# ── Act 4 (ACCURACY-FIXED, 14.90s - 18.45s): "Sing every language." Built-in AI Translation ──
+def _render_act4_ai_translation(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
+    """V5 Accuracy-Fixed Multi-Script Glass-Prism AI Translation (ZERO Offline Pronunciation / BYOK!):
+    - Beat 4A (f902..f1005): Bold Japanese 夜風が窓を叩く swept L->R by vertical emerald glass-prism scan beam
+      (fx.spill), revealing fluent English AI translation (A night breeze taps the glass) live in real time!
+    - Beat 4B (f1006..f1106): Seamless fx.Transfer glyph particle morph into Korean 밤하늘 아래 불빛이 번져 ->
+      Beneath the night sky, city lights bloom + Built-in AI Translation · Shared Instant Cache · Free Daily · Pro Unlimited."""
+    local_t = max(0.0, t - 896 / FPS)
+    is_kr_phase = frame >= 1006
     orbs = [
         (960.0 + 130.0 * math.sin(local_t * 1.1), 410.0, 820.0, "#105844" if not is_kr_phase else "#144A68", 0.58),
         (1460.0 - 90.0 * math.cos(local_t * 0.9), 760.0, 680.0, "#1A3260" if not is_kr_phase else "#105844", 0.48),
@@ -611,35 +582,34 @@ def _render_beat4_multiscript_prism(surface: surfaces.DirectSurface, t: float, f
     cinema.fill_ambient_mesh(surface, t, base_top="#0C1715", base_bot="#070C0C", orbs=orbs)
     c = surface.canvas
 
-    pre_fade = 1.0 - st.travel(t, 868 / FPS, 888 / FPS) if frame >= 868 else 1.0
-    head_in = st.arrive(t, 704 / FPS, 722 / FPS) * pre_fade
+    pre_fade = 1.0 - st.travel(t, 1088 / FPS, 1108 / FPS) if frame >= 1088 else 1.0
+    head_in = st.arrive(t, 900 / FPS, 918 / FPS) * pre_fade
 
-    # ── Top Kinetic Editorial Anchor: "Sing every language." + Dynamic Script Badge ──
     if head_in > 0.01:
-        hy = 122.0 + 14.0 * (1.0 - head_in)
+        hy = 128.0 + 14.0 * (1.0 - head_in)
         typography.draw_two_tone_headline(
-            c, "Sing", "every language.", tokens.WIDTH / 2.0, hy, 62.0,
+            c, "Sing", "every language.", tokens.WIDTH / 2.0, hy, 64.0,
             tokens.argb("#FFFFFF", head_in), tokens.argb("#6EE7B7", head_in),
             tokens.FONT_BOLD, tracking=-0.036,
         )
 
-        # Clean dynamic script indicator pill below headline (Japanese -> Korean)
-        lang_lbl = "Korean  ·  Live Morph" if frame >= 812 else "Japanese  ·  Live Scan"
+        # Accurate language direction badge (JA -> EN / KO -> EN)
+        lang_lbl = "KO  ->  EN   ·   Shared Instant Cache" if frame >= 1014 else "JA  ->  EN   ·   Built-in AI Translation"
         l_adv, _ = typography.measure_text(lang_lbl, 16.5, tokens.FONT_SEMIBOLD)
         lw = l_adv + 54.0
-        l_col = "#60A5FA" if frame >= 812 else "#34D399"
-        l_bg = "#132942" if frame >= 812 else "#10352A"
-        l_fg = "#BFDBFE" if frame >= 812 else "#A7F3D0"
+        l_col = "#60A5FA" if frame >= 1014 else "#34D399"
+        l_bg = "#132942" if frame >= 1014 else "#10352A"
+        l_fg = "#BFDBFE" if frame >= 1014 else "#A7F3D0"
         surfaces.draw_pill(
-            c, (tokens.WIDTH - lw) / 2.0, 178.0, lang_lbl,
+            c, (tokens.WIDTH - lw) / 2.0, 188.0, lang_lbl,
             bg_color=tokens.argb(l_bg, 0.92 * head_in), text_color=tokens.argb(l_fg, head_in),
             border_color=tokens.argb(l_col, 0.58 * head_in), size=16.5, height=38.0, pad_x=20.0,
             dot_color=tokens.argb(l_col, head_in),
         )
 
-    # Emerald accent divider bar (charges intensely with fx.spill at f866..f888 right into the Drop!)
-    charge_p = st.travel(t, 864 / FPS, 888 / FPS, power=2.0) if frame >= 864 else 0.0
-    bar_rect = (320, 444, 1600, 452)
+    # Emerald accent divider bar (charges intensely with fx.spill into the Beat 40/b32 Chorus Drop!)
+    charge_p = st.travel(t, 1084 / FPS, 1108 / FPS, power=2.0) if frame >= 1084 else 0.0
+    bar_rect = (320, 488, 1600, 496)
     c.drawRRect(
         sk.RRect.MakeRectXY(sk.Rect.MakeLTRB(*bar_rect), 4.0, 4.0),
         sk.Paint(AntiAlias=True, Color=tokens.argb("#6EE7B7", 0.34 + 0.66 * charge_p)),
@@ -651,62 +621,44 @@ def _render_beat4_multiscript_prism(surface: surfaces.DirectSurface, t: float, f
     ox, oy = ms["origin"]
     cw, ch = ms["size"]
 
-    # ── BEAT 4A (f704..f803): Live Japanese Light-Prism Scan Sweep across 夜風が窓を叩く ──
     beam_x = None
     beam_intensity = 0.0
-    if frame < 804:
-        jp_in = st.arrive(t, 704 / FPS, 718 / FPS)
-        # Prism beam travels smoothly left -> right across f718..f786 (11.97s -> 13.10s)
-        scan_p = st.travel(t, 716 / FPS, 786 / FPS, power=1.15)
+    if frame < 1006:
+        jp_in = st.arrive(t, 902 / FPS, 916 / FPS)
+        scan_p = st.travel(t, 914 / FPS, 988 / FPS, power=1.15)
         beam_x = 340.0 + (1580.0 - 340.0) * scan_p
-        # Smooth feathered vertical reveal mask behind the moving prism beam!
         xx = np.arange(cw, dtype=np.float32)[None, :] + ox
         reveal = np.clip((beam_x - xx) / 38.0, 0.0, 1.0)
         ahead = 1.0 - reveal
 
-        # Japanese glyph line: crisp white ahead of prism, electric mint-white luminance once scanned!
         rgb = cinema.composite_ink_mask(rgb, ms["m_jp"] * ahead, (ox, oy), "#E2EAE6", alpha=0.82 * jp_in)
         rgb = cinema.composite_ink_mask(rgb, ms["m_jp"] * reveal, (ox, oy), "#F5FFF9", alpha=1.0 * jp_in)
-
-        # Inline offline pronunciation & English AI translation unfurl LIVE behind the exact prism beam!
         if scan_p > 0.01:
-            rgb = cinema.composite_ink_mask(rgb, ms["m_jp_pron"] * reveal, (ox, oy), "#6EE7B7", alpha=0.98)
-            rgb = cinema.composite_ink_mask(rgb, ms["m_jp_trans"] * reveal, (ox, oy), "#E4F3ED", alpha=0.96)
-            # Soft ramp-in and ramp-out of prism beam intensity
+            rgb = cinema.composite_ink_mask(rgb, ms["m_jp_trans"] * reveal, (ox, oy), "#A7F3D0", alpha=0.98)
             beam_intensity = math.sin(math.pi * min(1.0, max(0.0, scan_p))) ** 0.55
-
-    # ── BEAT 4B (f804..f886): Seamless fx.Transfer Multi-Script Morph Japanese -> Korean! ──
     else:
-        morph_p = st.travel(t, 804 / FPS, 838 / FPS, power=1.7)
+        morph_p = st.travel(t, 1006 / FPS, 1042 / FPS, power=1.7)
         if morph_p < 1.0:
             cov_main = ms["t_jp_to_kr"].at(morph_p, sigma=1.12, gain=1.35)
             rgb = cinema.composite_ink_mask(rgb, cov_main, (ox, oy), "#F5FFF9", alpha=0.98)
         else:
             rgb = cinema.composite_ink_mask(rgb, ms["m_kr"], (ox, oy), "#F5FFF9", alpha=1.0)
 
-        pron_p = st.travel(t, 810 / FPS, 844 / FPS, power=1.7)
-        if pron_p < 1.0:
-            cov_p = ms["t_pron_morph"].at(pron_p, sigma=1.10, gain=1.32)
-            rgb = cinema.composite_ink_mask(rgb, cov_p, (ox, oy), "#6EE7B7", alpha=0.98)
-        else:
-            rgb = cinema.composite_ink_mask(rgb, ms["m_kr_pron"], (ox, oy), "#6EE7B7", alpha=0.98)
-
-        trans_p = st.travel(t, 814 / FPS, 848 / FPS, power=1.7)
+        trans_p = st.travel(t, 1012 / FPS, 1048 / FPS, power=1.7)
         if trans_p < 1.0:
             cov_t = ms["t_trans_morph"].at(trans_p, sigma=1.10, gain=1.30)
-            rgb = cinema.composite_ink_mask(rgb, cov_t, (ox, oy), "#E4F3ED", alpha=0.96)
+            rgb = cinema.composite_ink_mask(rgb, cov_t, (ox, oy), "#A7F3D0", alpha=0.98)
         else:
-            rgb = cinema.composite_ink_mask(rgb, ms["m_kr_trans"], (ox, oy), "#E4F3ED", alpha=0.96)
+            rgb = cinema.composite_ink_mask(rgb, ms["m_kr_trans"], (ox, oy), "#A7F3D0", alpha=0.98)
 
-    # Apply the luminous vertical emerald glass-prism scan beam during Beat 4A!
     if beam_x is not None and beam_intensity > 0.02:
-        rgb = cinema.apply_glass_prism_beam(rgb, beam_x, y_top=295, y_bot=665, intensity=beam_intensity)
+        rgb = cinema.apply_glass_prism_beam(rgb, beam_x, y_top=322, y_bot=646, intensity=beam_intensity)
 
-    # ── Differentiator Strip (fx.rack focus arrivals cleanly anchored & balanced across Beat 4!) ──
+    # 100% Accurate Bottom Differentiator Strip (ZERO Offline Pronunciation / ZERO BYOK!)
     pills_spec = [
-        (722, "0ms Offline Pronunciation", "#103A2D", "#7AE5BA", "#34D399", "#34D399"),
-        (734, "AI Translation", "#143734", "#C8F5E3", "#6EE7B7", "#6EE7B7"),
-        (746, "Free BYOK  ·  OpenAI / Gemini / Claude", "#172A42", "#93C5FD", "#60A5FA", "#60A5FA"),
+        (920, "Built-in AI Translation", "#103A2D", "#7AE5BA", "#34D399", "#34D399"),
+        (932, "Shared Instant Cache", "#143734", "#C8F5E3", "#6EE7B7", "#6EE7B7"),
+        (944, "Free Daily  ·  Pro Unlimited", "#172A42", "#93C5FD", "#60A5FA", "#60A5FA"),
     ]
     patches = [cinema.build_glass_pill_patch(lbl, bg, fg, bd, dot) for _, lbl, bg, fg, bd, dot in pills_spec]
     pad = 44
@@ -714,7 +666,7 @@ def _render_beat4_multiscript_prism(surface: surfaces.DirectSurface, t: float, f
     gap = 20
     total_w = sum(real_ws) + gap * (len(real_ws) - 1)
     cur_x = (tokens.WIDTH - total_w) // 2
-    pill_cy = 786
+    pill_cy = 774
 
     for (onset_f, _, _, _, _, _), patch, rw in zip(pills_spec, patches, real_ws):
         if frame >= onset_f and pre_fade > 0.02:
@@ -732,28 +684,23 @@ def _render_beat4_multiscript_prism(surface: surfaces.DirectSurface, t: float, f
     return cinema.apply_cinema_grain(rgb, frame)
 
 
-# ── V4 Beat 5A + 5B (14.88s - 18.60s): Line->Word Aha! + Energetic 2-Line Dynamic Concert Stage ──
-def _render_beat5_ab_karaoke(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
-    """Beat 5A (f893..f996): Flat whole-line -> Word-by-word Karaoke Aha! snap at Beat 34 (f948).
-    Beat 5B (f996..f1116): Energetic 2-line macro sweep with 1.05x word lift & vibrant emerald ->
-    midnight indigo/violet/amber concert lighting shift! (ZERO persistent Word-synced/AI synced pills!)"""
-    stage_t = max(0.0, t - 893 / FPS)
+# ── Act 5A + 5B (LOCKED V4, 18.60s - 22.33s): Line->Word Aha! + Dynamic 2-Line Concert Stage ──
+def _render_act5_ab_karaoke(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
+    """Beat 5A (f1116..1224): Standard line -> Word-by-word Karaoke Aha! snap at f1172.
+    Beat 5B (f1225..1339): Energetic 2-line macro sweep with 1.05x word lift & vibrant emerald ->
+    midnight indigo/violet/amber concert shift (ZERO persistent Word-synced/AI synced pills!)."""
+    stage_t = max(0.0, t - 1116 / FPS)
 
-    # Beat 5A contrast toggle pill timing (visible f906..f1006, flips Standard -> Word-by-word at f948!)
-    cmp_in = st.arrive(t, 906 / FPS, 920 / FPS)
-    cmp_out = 1.0 - st.travel(t, 990 / FPS, 1006 / FPS) if frame >= 990 else 1.0
-    cmp_alpha = cmp_in * cmp_out if frame < 1006 else 0.0
-    is_word_mode = frame >= 948
-    flip_glow = math.sin(math.pi * (frame - 948) / 20.0) if 948 <= frame <= 968 else 0.0
+    cmp_in = st.arrive(t, 1128 / FPS, 1142 / FPS)
+    cmp_out = 1.0 - st.travel(t, 1212 / FPS, 1228 / FPS) if frame >= 1212 else 1.0
+    cmp_alpha = cmp_in * cmp_out if frame < 1228 else 0.0
+    is_word_mode = frame >= 1172
+    flip_glow = math.sin(math.pi * (frame - 1172) / 20.0) if 1172 <= frame <= 1192 else 0.0
 
-    # Dynamic concert palette smoothly shifts emerald -> vibrant midnight indigo/violet/amber across Beat 5B!
-    pal_shift = st.travel(t, 996 / FPS, 1112 / FPS, power=1.4) if frame >= 996 else 0.0
+    pal_shift = st.travel(t, 1220 / FPS, 1336 / FPS, power=1.4) if frame >= 1220 else 0.0
 
     return cinema.draw_v4_karaoke_stage(
-        surface,
-        t,
-        stage_t,
-        frame,
+        surface, t, stage_t, frame,
         lines=KARAOKE_LINES,
         track_title="Small Hours",
         artist="Floating Lyrics  ·  Studio",
@@ -763,100 +710,104 @@ def _render_beat5_ab_karaoke(surface: surfaces.DirectSurface, t: float, frame: i
         compare_pill_alpha=cmp_alpha,
         compare_is_karaoke=is_word_mode,
         compare_flip_glow=flip_glow,
-        show_beat_dots=(948 <= frame < 1000),
+        show_beat_dots=(1172 <= frame < 1224),
     )
 
 
-# ── V4 Beat 5C (18.60s - 20.43s): Dramatic Pull-Back to Horizontal Landscape Standby Phone ──
-def _render_beat5_c_landscape_phone(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
-    """Pulls smoothly back on Beat 40 (f1116) to frame the live vibrant Karaoke Stage inside the
-    sculptural obsidian-titanium Android phone rotated horizontally in Landscape Standby / Desk Mode,
-    casting soft colored screen light onto the reflective dark studio desk below!"""
-    stage_t = max(0.0, t - 893 / FPS)
-    pull_p = st.arrive(t, 1116 / FPS, 1142 / FPS)
-    text_p = st.arrive(t, 1126 / FPS, 1148 / FPS)
+# ── Act 5C (LOCKED V4, 22.33s - 24.13s): Dramatic Pull-Back to Horizontal Landscape Standby Phone ──
+def _render_act5_c_landscape_phone(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
+    stage_t = max(0.0, t - 1116 / FPS)
+    pull_p = st.arrive(t, 1340 / FPS, 1366 / FPS)
+    text_p = st.arrive(t, 1350 / FPS, 1372 / FPS)
     return cinema.draw_landscape_android_phone_stage(
         surface, t, stage_t, frame, lines=KARAOKE_LINES, pull_p=pull_p, text_p=text_p,
     )
 
 
-# ── Beat 6 (LOCKED V3): Sculptural Brand Finale (20.43s - 23.50s) ────────────
-def _render_beat6_finale(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
-    """Sculptural 168px official icon + 'Any player. Any app. Never in your way.' + 1.60s static hold."""
+# ── Act 6 (LOCKED V4, 24.13s - 27.00s): Sculptural Brand Finale (1.60s stationary hold) ──
+def _render_act6_finale(surface: surfaces.DirectSurface, t: float, frame: int) -> np.ndarray:
     global _SETTLED_FINALE_RGB
-    t_land = 1228 / FPS     # 20.467s (Beat 44 / b288 — exact final resolving hit of KV - Pool!)
-    t_settled = 1314 / FPS  # 21.900s -> 1.60s completely static hold through frame 1410 (23.50s)
-    if frame >= 1314 and _SETTLED_FINALE_RGB is not None:
+    t_land = 1451 / FPS     # 24.183s (Beat 52 / b288 — exact final resolving hit of KV - Pool!)
+    t_settled = 1524 / FPS  # 25.400s -> 1.60s completely static hold through frame 1620 (27.00s)
+    if frame >= 1524 and _SETTLED_FINALE_RGB is not None:
         return _SETTLED_FINALE_RGB
     rgb = cinema.draw_sculptural_finale(surface, t, t_land=t_land, t_settled=t_settled)
-    if frame >= 1314:
+    if frame >= 1524:
         _SETTLED_FINALE_RGB = rgb.copy()
     return rgb
 
 
-# ── Master Scene Router (V4 Beats 1-6 + Real Cinetic v3 fx.py Compositing) ──
+# ── Master Scene Router (V5 Acts 1-6 + Real Cinetic v3 fx.py Compositing) ──
 def scene(t: float, frame: int) -> np.ndarray:
     """Render exact 1920x1080 uint8 sRGB frame."""
-    # Beat 1A: "Any music player." + rhythmic 6-player ecosystem hook (f0..f125)
-    if frame < 126:
-        return _render_beat1_any_player(_SURF_A, t, frame)
+    # Act 1A: "Any music player." + rhythmic 6-player ecosystem hook (f0..f113)
+    if frame < 114:
+        return _render_act1_any_player(_SURF_A, t, frame)
 
-    # Beat 1B -> Beat 2: fx.split parts the player ecosystem hook cleanly into obsidian Android phone (f126..f156)
-    if frame < 157:
-        p = st.travel(t, 126 / FPS, 157 / FPS, power=2.1)
-        pa = _render_beat1_any_player(_SURF_A, t, frame)
-        pb = _render_beat2_phone_showcase(_SURF_B, t, frame)
+    # Act 1A -> 1B: fx.split reveals sculptural obsidian Android phone (f114..f141)
+    if frame < 142:
+        p = st.travel(t, 114 / FPS, 142 / FPS, power=2.1)
+        pa = _render_act1_any_player(_SURF_A, t, frame)
+        pb = _render_act1_phone_showcase(_SURF_B, t, frame)
         return fx.split(pa, pb, p, axis="x", pivot=0.5, bend=0.28, roll=0.34)
 
-    # Beat 2: Sculptural Obsidian Android Phone — Chat typing -> Maps touch-drag -> Article scroll (f157..f539)
-    if frame < 540:
-        return _render_beat2_phone_showcase(_SURF_A, t, frame)
+    # Act 1B: Sculptural Obsidian Android Phone — Chat typing -> Maps touch-drag -> Article scroll (f142..f467)
+    if frame < 468:
+        return _render_act1_phone_showcase(_SURF_A, t, frame)
 
-    # Transition 2->3: fx.bands horizontal slice from obsidian hardware into bright warm studio paper! (f540..f558)
-    if frame < 559:
-        p = st.travel(t, 540 / FPS, 559 / FPS, power=2.0)
-        pa = _render_beat2_phone_showcase(_SURF_A, t, frame)
-        pb = _render_beat3_one_tap_sync(_SURF_B, t, frame)
+    # Act 2A: NEW Free-Form Corner Window Resize right on the sculptural Android phone (f468..f578)
+    if frame < 579:
+        return _render_act2a_resize(_SURF_A, t, frame)
+
+    # Act 2B: NEW Real Window Configs Tab Live Morph — Styling / Element Visibilities / Translation (f579..f731)
+    if frame < 732:
+        return _render_act2b_configs(_SURF_A, t, frame)
+
+    # Transition 2->3: fx.bands horizontal slice from dark Window Configs into bright warm studio! (f732..f750)
+    if frame < 751:
+        p = st.travel(t, 732 / FPS, 751 / FPS, power=2.0)
+        pa = _render_act2b_configs(_SURF_A, t, frame)
+        pb = _render_act3_one_tap_sync(_SURF_B, t, frame)
         return fx.bands(pa, pb, p, cuts=[250, 540, 820], order=[0.42, 0.0, 0.18, 0.60], lag=0.38, blur=26, direction=-1, axis="x")
 
-    # Beat 3: "Off-beat lyrics?" -> "Locked in one tap." (live beat-grid + +0.4s snap + Studio Version ✓) (f559..f697)
-    if frame < 698:
-        return _render_beat3_one_tap_sync(_SURF_A, t, frame)
+    # Act 3: "Off-beat lyrics?" -> "Locked in one tap." (live beat-grid + +0.4s snap + Studio Version ✓) (f751..f893)
+    if frame < 894:
+        return _render_act3_one_tap_sync(_SURF_A, t, frame)
 
-    # Transition 3->4: fx.coarse_cut anchored on lyric baseline into deep nocturnal studio (f698..f711)
-    if frame < 712:
-        p = (frame - 698) / 14.0
-        pa = _render_beat3_one_tap_sync(_SURF_A, t, frame)
-        pb = _render_beat4_multiscript_prism(_SURF_B, t, frame)
-        return fx.coarse_cut(pa, pb, p, cell=44, origin=(960, 448), peak=6 / 14.0)
+    # Transition 3->4: fx.coarse_cut anchored on lyric baseline into deep nocturnal studio (f894..f907)
+    if frame < 908:
+        p = (frame - 894) / 14.0
+        pa = _render_act3_one_tap_sync(_SURF_A, t, frame)
+        pb = _render_act4_ai_translation(_SURF_B, t, frame)
+        return fx.coarse_cut(pa, pb, p, cell=44, origin=(960, 492), peak=6 / 14.0)
 
-    # Beat 4: "Sing every language." Live Japanese Prism Sweep -> Korean fx.Transfer Morph + BYOK (f712..f884)
-    if frame < 885:
-        return _render_beat4_multiscript_prism(_SURF_A, t, frame)
+    # Act 4: "Sing every language." Live JP Prism Scan -> KR fx.Transfer Morph (Accuracy-Fixed!) (f908..f1106)
+    if frame < 1107:
+        return _render_act4_ai_translation(_SURF_A, t, frame)
 
-    # Beat 5 Eruption: Micro-cellular fx.Front.from_mask + fx.spill erupting onto Beat 32 Drop (f885..f910)
-    if frame < 911:
-        p = st.travel(t, 885 / FPS, 911 / FPS, power=2.1)
-        pa = _render_beat4_multiscript_prism(_SURF_A, t, frame)
-        pb = _render_beat5_ab_karaoke(_SURF_B, t, frame)
+    # Act 5 Eruption: Micro-cellular fx.Front.from_mask + fx.spill erupting onto Beat 40/b32 Chorus Drop! (f1107..f1132)
+    if frame < 1133:
+        p = st.travel(t, 1107 / FPS, 1133 / FPS, power=2.1)
+        pa = _render_act4_ai_translation(_SURF_A, t, frame)
+        pb = _render_act5_ab_karaoke(_SURF_B, t, frame)
         front = cinema.build_stage_eruption_front()
         cover, rim = front.at(p, softness=0.032, width=0.036)
         out = fx.matte(pa, pb, cover)
         return fx.spill(out, rim, tokens.rgb("#4ADE80"), radius=34.0, gain=0.68)
 
-    # Beat 5A & 5B: Line->Word Aha! toggle + Energetic 2-line dynamic concert palette sweep (f911..f1115)
-    if frame < 1116:
-        return _render_beat5_ab_karaoke(_SURF_A, t, frame)
+    # Act 5A & 5B: Line->Word Aha! toggle + Energetic 2-line dynamic concert palette sweep (f1133..f1339)
+    if frame < 1340:
+        return _render_act5_ab_karaoke(_SURF_A, t, frame)
 
-    # Beat 5C: Dramatic pull-back to Horizontal Landscape Standby Android Phone on reflective desk (f1116..f1219)
-    if frame < 1220:
-        return _render_beat5_c_landscape_phone(_SURF_A, t, frame)
+    # Act 5C: Dramatic pull-back to Horizontal Landscape Standby Android Phone on reflective desk (f1340..f1443)
+    if frame < 1444:
+        return _render_act5_c_landscape_phone(_SURF_A, t, frame)
 
-    # Transition 5->6: fx.bands vertical parting right on Beat 44 closing hit into studio paper finale (f1220..f1244)
-    if frame < 1245:
-        p = st.travel(t, 1220 / FPS, 1245 / FPS, power=2.0)
-        pa = _render_beat5_c_landscape_phone(_SURF_A, t, frame)
-        pb = _render_beat6_finale(_SURF_B, t, frame)
+    # Transition 5->6: fx.bands vertical parting right on Beat 52/b288 closing hit into studio paper finale (f1444..f1468)
+    if frame < 1469:
+        p = st.travel(t, 1444 / FPS, 1469 / FPS, power=2.0)
+        pa = _render_act5_c_landscape_phone(_SURF_A, t, frame)
+        pb = _render_act6_finale(_SURF_B, t, frame)
         return fx.bands(
             pa, pb, p,
             cuts=[480, 960, 1440],
@@ -867,20 +818,24 @@ def scene(t: float, frame: int) -> np.ndarray:
             axis="y",
         )
 
-    # Beat 6: Sculptural Brand Finale + 1.60s completely stationary clean hold (f1245..f1410)
-    return _render_beat6_finale(_SURF_A, t, frame)
+    # Act 6: Sculptural Brand Finale + 1.60s completely stationary clean hold (f1469..f1620)
+    return _render_act6_finale(_SURF_A, t, frame)
 
 
 def build_audio_plan(work_dir: Path):
-    """Build 129.0 BPM KV - Pool (CC BY 4.0) unbroken build -> Beat 32 Drop @ 14.88s ->
-    downbeat bar-10 to bar-71 splice @ 18.60s -> Beat 44 closing hit @ 20.47s + V4 studio foley."""
+    """Build 129.0 BPM KV - Pool (CC BY 4.0) with 2 seamless harmonic downbeat splices:
+    - f558 (9.30s, Beat 20) -> b12 (5.635s, 0.882 harmonic match!) extending build cleanly so
+      b32 (+8 dB Chorus Drop) slams dead-on f1116 (18.60s) Karaoke Stage eruption!
+    - f1340 (22.33s, Beat 48) -> b284 (132.147s, 0.894 harmonic match!) right on Landscape Phone
+      pull-back so b288 closing hit lands dead-on f1451 (24.18s) Sculptural End Mark!"""
     active_bed = st.music_cut(
         str(MUSIC_PATH),
         [
             (0, 0.0536),
-            (1116, 132.147),  # Exact bar 10 (18.60s) -> bar 71 (132.147s), landing b288 dead-on f1228 (20.47s)!
+            (558, 5.635),     # Exact 8-beat phrase match (sim=0.882) -> shifts b32 Chorus Drop dead-on f1116 (18.60s)!
+            (1340, 132.147),  # Exact bar-10 -> bar-71 match (sim=0.894) -> lands b288 closing hit dead-on f1451 (24.18s)!
         ],
-        seconds=22.30,
+        seconds=26.02,
         fps=FPS,
         overlap=0.030,
     )
@@ -892,45 +847,50 @@ def build_audio_plan(work_dir: Path):
     f = lambda k: str(fx_files[k])
 
     cues = [
-        # Beat 1 (Locked V3): Rhythmic player pill snaps + fx.split reveal into obsidian Android phone
-        st.Cue(f("taptic_click"), 14, 4.0, 0.0, 0.075, -15.5, "Spotify pill snaps in", pan=-0.28, speed=0.95),
-        st.Cue(f("taptic_click"), 42, 4.0, 0.0, 0.075, -15.5, "Apple Music pill snaps in", pan=0.28, speed=1.08),
-        st.Cue(f("taptic_click"), 70, 4.0, 0.0, 0.075, -15.0, "Tidal & Local pills lock", pan=0.0, speed=1.18),
-        st.Cue(f("air_whoosh"), 140, 220.0, 0.0, 0.48, -11.5, "fx.split reveals obsidian Android phone", pan=-0.12),
-        # Beat 2 (Locked V3): Android gesture swipes + Maps touch-drag dock + YT Music live switch
-        st.Cue(f("taptic_click"), 214, 4.0, 0.0, 0.075, -17.5, "Compact lyric strip advances over Chat", pan=-0.22),
-        st.Cue(f("air_whoosh"), 302, 220.0, 0.0, 0.40, -14.5, "Android gesture swipe to Maps", pan=-0.28, speed=1.30),
-        st.Cue(f("taptic_click"), 366, 4.0, 0.0, 0.075, -14.0, "Slim lyric bar docks below Maps banner", pan=-0.25, speed=0.92),
-        st.Cue(f("air_whoosh"), 442, 220.0, 0.0, 0.40, -14.5, "Android gesture swipe to Article", pan=-0.28, speed=1.35),
-        st.Cue(f("taptic_click"), 478, 4.0, 0.0, 0.075, -14.0, "Live player switch to YouTube Music", pan=-0.22, speed=1.22),
-        # V4 Beat 3: fx.bands into bright studio (f549), +0.4s one-tap sync snap (f626), Studio Version ✓ (f648)
-        st.Cue(f("band_slice"), 549, 110.0, 0.0, 0.30, -10.5, "fx.bands slice into Off-beat lyrics? macro", pan=0.0),
-        st.Cue(f("sync_lock"), 626, 5.0, 0.0, 0.36, -9.8, "+0.4s one-tap snap locks dead onto vocal beat", pan=-0.12),
-        st.Cue(f("taptic_click"), 648, 4.0, 0.0, 0.075, -11.5, "Version switcher snaps to Studio Version", pan=0.28, speed=1.15),
-        # V4 Beat 4: fx.coarse_cut (f704), Japanese L->R glass-prism scan sweep (f746), Korean fx.Transfer morph (f818)
-        st.Cue(f("band_slice"), 704, 110.0, 0.0, 0.28, -12.0, "fx.coarse_cut into Sing every language studio", pan=0.0, speed=0.92),
-        st.Cue(f("prism_sweep"), 746, 340.0, 0.0, 0.90, -10.5, "Emerald glass-prism beam sweeps Japanese lyric", pan=0.0),
-        st.Cue(f("ink_shimmer"), 820, 180.0, 0.0, 0.62, -11.0, "fx.Transfer morphs Japanese into Korean + BYOK", pan=0.08, speed=1.08),
-        # V4 Beat 5: Cellular fx.Front drop (f893), Word-by-word Aha! toggle snap (f948), Landscape phone pull-back (f1118)
-        st.Cue(f("stage_bloom"), 893, 420.0, 0.0, 0.88, -8.5, "Cellular fx.Front stage eruption onto chorus drop", pan=0.0),
-        st.Cue(f("sync_lock"), 948, 5.0, 0.0, 0.32, -11.5, "Standard line -> Word-by-word Karaoke toggle snap", pan=0.0, speed=1.16),
-        st.Cue(f("air_whoosh"), 1120, 220.0, 0.0, 0.44, -12.0, "Cinema pull-back to horizontal Landscape Standby phone", pan=0.0, speed=1.08),
-        # Beat 6 (Locked V3): Vertical fx.bands parting on Beat 44 closing hit (f1228) + sculptural resolve chord
-        st.Cue(f("band_slice"), 1228, 110.0, 0.0, 0.30, -11.0, "fx.bands vertical parting into studio finale", pan=0.0, speed=0.95),
-        st.Cue(f("finale_resolve"), 1232, 12.0, 0.0, 0.92, -12.5, "Sculptural brand lockup resolve chord", pan=0.0),
+        # Act 1: Player ecosystem snaps + fx.split reveal + Chat/Maps/Article swipes & YT Music flip
+        st.Cue(f("taptic_click"), 11, 4.0, 0.0, 0.075, -15.5, "Spotify pill snaps in", pan=-0.28, speed=0.95),
+        st.Cue(f("taptic_click"), 36, 4.0, 0.0, 0.075, -15.5, "Apple Music pill snaps in", pan=0.28, speed=1.08),
+        st.Cue(f("taptic_click"), 60, 4.0, 0.0, 0.075, -15.0, "Tidal & Local pills lock", pan=0.0, speed=1.18),
+        st.Cue(f("air_whoosh"), 126, 220.0, 0.0, 0.48, -11.5, "fx.split reveals obsidian Android phone", pan=-0.12),
+        st.Cue(f("air_whoosh"), 268, 220.0, 0.0, 0.40, -14.5, "Android gesture swipe to Maps", pan=-0.28, speed=1.30),
+        st.Cue(f("taptic_click"), 324, 4.0, 0.0, 0.075, -14.0, "Slim lyric bar docks below Maps banner", pan=-0.25, speed=0.92),
+        st.Cue(f("air_whoosh"), 384, 220.0, 0.0, 0.40, -14.5, "Android gesture swipe to Article", pan=-0.28, speed=1.35),
+        st.Cue(f("taptic_click"), 418, 4.0, 0.0, 0.075, -14.0, "Live player switch to YouTube Music", pan=-0.22, speed=1.22),
+        # NEW Act 2: Free-form corner resize stretch (f482, f526) + Window Configs Tab snaps (f582, f636, f684)
+        st.Cue(f("air_whoosh"), 490, 220.0, 0.0, 0.36, -15.0, "Free-form corner resize expands tall 4-line card", pan=-0.22, speed=1.25),
+        st.Cue(f("taptic_click"), 558, 4.0, 0.0, 0.075, -14.5, "Resized wide bar locks cleanly", pan=-0.22, speed=1.05),
+        st.Cue(f("band_slice"), 580, 110.0, 0.0, 0.24, -13.5, "Window Configs — Styling tab opens", pan=0.18, speed=1.15),
+        st.Cue(f("taptic_click"), 600, 4.0, 0.0, 0.075, -15.5, "Text outline & alignment morph live", pan=0.14, speed=1.12),
+        st.Cue(f("taptic_click"), 636, 4.0, 0.0, 0.075, -13.0, "Window Configs — Element Visibilities opens", pan=0.18, speed=1.20),
+        st.Cue(f("taptic_click"), 684, 4.0, 0.0, 0.075, -13.0, "Window Configs — Translation Settings opens", pan=0.18, speed=1.28),
+        # Act 3: fx.bands bright studio slice (f741), +0.4s one-tap sync snap (f822), Studio Version ✓ (f844)
+        st.Cue(f("band_slice"), 741, 110.0, 0.0, 0.30, -10.5, "fx.bands slice into Off-beat lyrics? macro", pan=0.0),
+        st.Cue(f("sync_lock"), 822, 5.0, 0.0, 0.36, -9.8, "+0.4s one-tap snap locks dead onto vocal beat", pan=-0.12),
+        st.Cue(f("taptic_click"), 844, 4.0, 0.0, 0.075, -11.5, "Version switcher snaps to Studio Version", pan=0.28, speed=1.15),
+        # Act 4: fx.coarse_cut (f900), Japanese glass-prism scan (f946), Korean fx.Transfer morph (f1022)
+        st.Cue(f("band_slice"), 900, 110.0, 0.0, 0.28, -12.0, "fx.coarse_cut into Sing every language studio", pan=0.0, speed=0.92),
+        st.Cue(f("prism_sweep"), 946, 340.0, 0.0, 0.90, -10.5, "Emerald glass-prism beam sweeps Japanese lyric", pan=0.0),
+        st.Cue(f("ink_shimmer"), 1022, 180.0, 0.0, 0.62, -11.0, "fx.Transfer morphs Japanese into Korean AI translation", pan=0.08, speed=1.08),
+        # Act 5: Cellular fx.Front drop on Beat 40/b32 (f1116), Word-by-word Aha! (f1172), Landscape pull-back (f1342)
+        st.Cue(f("stage_bloom"), 1116, 420.0, 0.0, 0.88, -8.5, "Cellular fx.Front stage eruption onto chorus drop", pan=0.0),
+        st.Cue(f("sync_lock"), 1172, 5.0, 0.0, 0.32, -11.5, "Standard line -> Word-by-word Karaoke toggle snap", pan=0.0, speed=1.16),
+        st.Cue(f("air_whoosh"), 1342, 220.0, 0.0, 0.44, -12.0, "Cinema pull-back to horizontal Landscape Standby phone", pan=0.0, speed=1.08),
+        # Act 6: Vertical fx.bands parting on Beat 52/b288 closing hit (f1451) + sculptural resolve chord
+        st.Cue(f("band_slice"), 1451, 110.0, 0.0, 0.30, -11.0, "fx.bands vertical parting into studio finale", pan=0.0, speed=0.95),
+        st.Cue(f("finale_resolve"), 1455, 12.0, 0.0, 0.92, -12.5, "Sculptural brand lockup resolve chord", pan=0.0),
     ]
 
     ducks = [
-        (549, 0.06, 0.16, 2.4),
-        (626, 0.06, 0.18, 2.8),
-        (746, 0.08, 0.22, 2.2),
-        (893, 0.12, 0.14, 2.2),
+        (741, 0.06, 0.16, 2.4),
+        (822, 0.06, 0.18, 2.8),
+        (946, 0.08, 0.22, 2.2),
+        (1116, 0.12, 0.14, 2.2),
     ]
     return bed, cues, ducks
 
 
 def save_hero_stills(out_dir: Path, *, audit_extra: bool = False) -> list[Path]:
-    """Render and save all 7 crisp 1080p V4 hero keyframe PNGs (plus optional extra audit stills)."""
+    """Render and save all 8 crisp 1080p V5 hero keyframe PNGs (plus optional extra audit stills)."""
     stills_dir = out_dir / "stills"
     if stills_dir.exists():
         for old in stills_dir.glob("*.png"):
@@ -974,7 +934,7 @@ def save_contact_sheet(movie_path: Path, out_path: Path, cols: int = 4, rows: in
 
     cv2.putText(
         sheet,
-        "Floating Lyrics - Master Launch Film V4 (01-launch) | 1920x1080 @ 60fps | 23.5s",
+        "Floating Lyrics - Master Launch Film V5 (01-launch) | 1920x1080 @ 60fps | 27.0s",
         (pad + 4, 36),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.82,
@@ -992,14 +952,8 @@ def save_contact_sheet(movie_path: Path, out_path: Path, cols: int = 4, rows: in
         label = f"f{fno:04d} | {fno/FPS:05.2f}s"
         cv2.rectangle(thumb, (tw - 146, th - 28), (tw - 6, th - 6), (14, 22, 20), -1)
         cv2.putText(
-            thumb,
-            label,
-            (tw - 138, th - 11),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.46,
-            (185, 237, 206),
-            1,
-            cv2.LINE_AA,
+            thumb, label, (tw - 138, th - 11),
+            cv2.FONT_HERSHEY_SIMPLEX, 0.46, (185, 237, 206), 1, cv2.LINE_AA,
         )
         r, c = divmod(idx, cols)
         y0 = header_h + pad + r * (th + pad)
@@ -1012,11 +966,11 @@ def save_contact_sheet(movie_path: Path, out_path: Path, cols: int = 4, rows: in
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build Floating Lyrics 01-launch Master Film V4")
-    parser.add_argument("--stills-only", action="store_true", help="Only render the 7 hero keyframe PNGs")
+    parser = argparse.ArgumentParser(description="Build Floating Lyrics 01-launch Master Film V5")
+    parser.add_argument("--stills-only", action="store_true", help="Only render the 8 hero keyframe PNGs")
     parser.add_argument("--audit-extra", action="store_true", help="Also render intermediate audit PNGs to work/audit/")
     parser.add_argument("--audio-only", action="store_true", help="Reuse existing picture-<revision>.mp4 and mix audio + stills + contact sheet")
-    parser.add_argument("--revision", default="v4", help="Build revision tag")
+    parser.add_argument("--revision", default="v5", help="Build revision tag")
     args = parser.parse_args()
 
     out_dir = FILM_DIR / "out"
@@ -1028,13 +982,13 @@ def main() -> None:
         save_hero_stills(out_dir, audit_extra=args.audit_extra)
         return
 
-    cuts = [126, 157, 293, 433, 540, 559, 698, 704, 712, 885, 911, 1116, 1220, 1245]
+    cuts = [114, 142, 259, 375, 468, 579, 636, 684, 732, 751, 894, 900, 908, 1107, 1133, 1340, 1444, 1469]
 
     pic_mp4 = work_dir / f"picture-{args.revision}.mp4"
     if not args.audio_only:
         if pic_mp4.exists():
             pic_mp4.unlink()
-        print(f"Rendering V4 cinema master picture ({TOTAL_FRAMES} frames @ 1920x1080 60fps Rec.709)...")
+        print(f"Rendering V5 cinema master picture ({TOTAL_FRAMES} frames @ 1920x1080 60fps Rec.709)...")
         st.render(
             scene,
             str(pic_mp4),
@@ -1056,7 +1010,7 @@ def main() -> None:
         cues_log.unlink()
 
     bed, cues, ducks = build_audio_plan(work_dir)
-    print("Mixing 129 BPM score (KV - Pool) + V4 studio procedural foley (-14.5 LUFS)...")
+    print("Mixing 129 BPM score (KV - Pool) + V5 studio procedural foley (-14.5 LUFS)...")
     st.finish(
         str(pic_mp4),
         str(final_mp4),
@@ -1077,7 +1031,7 @@ def main() -> None:
 
     save_hero_stills(out_dir, audit_extra=args.audit_extra)
     save_contact_sheet(final_mp4, out_dir / "contact-sheet.png")
-    print(f"V4 Master Launch Film complete: {final_mp4}")
+    print(f"V5 Master Launch Film complete: {final_mp4}")
 
 
 if __name__ == "__main__":

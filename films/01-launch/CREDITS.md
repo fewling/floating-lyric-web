@@ -1,4 +1,4 @@
-# Credits & Licensing — Floating Lyrics Launch Film V4 (`01-launch`)
+# Credits & Licensing — Floating Lyrics Launch Film V5 (`01-launch`)
 
 All third-party audio sources below were selected from the Cinetic Studio catalog, verified for Creative Commons terms, and kept out of git (`films/.gitignore` excludes `**/audio/downloads/`).
 
@@ -12,7 +12,7 @@ All third-party audio sources below were selected from the Cinetic Studio catalo
   > Pool by KV | https://www.youtube.com/c/KVmusicprod
   > Royalty Free Music by https://www.free-stock-music.com
   > Creative Commons / Attribution 4.0 International (CC BY 4.0)
-- **Edits Made**: Two-segment beat-aligned excerpt (129.0 BPM: source beats 0–40 from `0.0536s` through the Beat 32 +8 dB Chorus Drop at `14.88s`, spliced cleanly downbeat-to-downbeat at frame 1116 (`18.60s`) to source beat 284 at `132.147s` so the natural closing hit `b288` lands dead-on frame 1228 (`20.47s`) and decays cleanly to digital silence before the stationary end hold), gently ducked for studio foley hits, and two-pass loudness-normalized to −14.5 LUFS integrated / < −1.5 dBTP.
+- **Edits Made**: Three-segment beat-aligned excerpt (129.0 BPM: `b0` at `0.0536s` → downbeat 8-beat phrase match at frame 558 (`9.30s`) to `b12` at `5.635s` (`0.882` spectral match) so the Beat 32 `+8 dB` Chorus Drop slams dead-on frame 1116 (`18.60s`), then downbeat bar-10 → bar-71 splice at frame 1340 (`22.33s`) to `b284` at `132.147s` (`0.894` spectral match) so the natural closing hit `b288` lands dead-on frame 1451 (`24.18s`) and decays cleanly to digital silence before the stationary `1.60s` end hold), gently ducked for studio foley hits, and two-pass loudness-normalized to −14.5 LUFS integrated / < −1.5 dBTP.
 
 ## Sound Effects (Studio Foley)
 
@@ -28,7 +28,7 @@ All third-party audio sources below were selected from the Cinetic Studio catalo
 ## Brand Assets & Original Example Content
 
 - **App Icon**: Official Floating Lyrics app mark from `public/app-icon.png` (© Felix Wong / Floating Lyrics).
-- **UI & Visual System**: Measured full-bleed vector reconstruction grounded in `floating-lyric-web` and `flutter-floating-lyric` (`master` + PRs `#387`, `#391`, `#394`), composited with Cinetic Studio v3 (`fx.py`, `kinetic.py`, `lettering.py`, `stage.py`).
+- **UI & Visual System**: Measured full-bleed vector reconstruction grounded in `floating-lyric-web` and `flutter-floating-lyric` (`master` — including `_window_config_tab.dart`, `overlay_layout_settings.dart`, `overlay_geometry_handle.dart`, plus PRs `#387`, `#391`, `#394`), composited with Cinetic Studio v3 (`fx.py`, `kinetic.py`, `lettering.py`, `stage.py`).
 - **Original Non-Copyrighted Example Songs & Lyrics**:
   - *"Small Hours"* — original demo lyrics from `floating-lyric-web/public/demo/small-hours.lrc`.
   - *"夜風が窓を叩く"* (*"A night breeze taps the glass"*) — original fictional Japanese lyric line authored specifically for this film.
