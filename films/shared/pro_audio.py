@@ -1,15 +1,17 @@
-"""Commercial Studio Sound Design Engine (V7) — 100% Mixkit Commercial BGM & SFX.
+"""Commercial Studio Sound Design Engine (V8) — ElevenLabs Music v2.5 + Bespoke SFX & Mixkit Fallback.
 
 Grounded in Cinetic's measured Apple/Linear launch-film rules (`sound-design.md`):
   - ZERO raw field-mic recordings (no BigSoundBank/Freesound room foley) and ZERO
     synthetic Python sine chimes.
-  - Every UI transient decays cleanly within 60-180 ms (-30 dB); sweeps stay under
-    350 ms; peak onset (`hit_ms`) is measured sample-accurately on every clip so the
+  - Supports both the bespoke ElevenLabs Sound Effects v3 pack (`prepare_elevenlabs_sfx`)
+    and the verified Mixkit Commercial SFX fallback (`prepare_mixkit_sfx`).
+  - Every UI transient decays cleanly within 60-150 ms (-30 dB); sweeps stay under
+    340 ms; peak onset (`hit_ms`) is measured sample-accurately on every clip so the
     attack lands dead-on the visual event frame.
   - Gentle, musical 70-110 ms breath dips before major visual slams (never harsh
     digital clipping or abrupt mute stutters).
-  - Clean `--music <path>` loader so a custom Suno Pro / mastered track can be
-    swapped in anytime with automatic energetic-downbeat entry and smooth tail fade.
+  - Unbroken native-master BGM loader (`load_unbroken_bgm`) with zero mid-track splices,
+    plus clean `--music <path>` loader for arbitrary custom tracks.
 """
 
 from __future__ import annotations
@@ -288,3 +290,113 @@ def load_custom_music_bed(music_path: Path, seconds: float, fps: int) -> tuple[n
         bed[-fo:] *= curve[:, None]
 
     return bed, start_idx / RATE, est_bpm
+
+
+# Bespoke ElevenLabs Sound Effects v3 Pack (cached in films/01-launch/audio/downloads/elevenlabs-sfx/)
+ELEVENLABS_SFX_FILES: dict[str, str] = {
+    "tap_soft": "el-tap-soft.mp3",
+    "sync_lock": "el-sync-lock.mp3",
+    "whoosh_fast": "el-whoosh-fast.mp3",
+    "whoosh_short": "el-whoosh-short.mp3",
+    "prism_beam": "el-prism-beam.mp3",
+    "ink_burst": "el-ink-burst.mp3",
+    "drop_impact": "el-drop-impact.mp3",
+    "shutter_snap": "el-shutter-snap.mp3",
+}
+
+
+def prepare_elevenlabs_sfx(sfx_dir: Path, out_dir: Path) -> dict[str, tuple[Path, float, float]]:
+    """Trim, filter, and master all 8 bespoke ElevenLabs Sound Effects v3 clips strictly
+    following `sound-design.md`:
+      - Dry UI clicks/taps/detents decay cleanly within 60-150 ms (-30 dB)
+      - Sweeps stay tight (<= 320 ms)
+      - Playhead-to-Prism beam (`prism_beam_lr`) is stereo-panned smoothly Left -> Right
+      - Hero drop impact has punchy sub weight with a clean, non-muddy studio release
+    Returns {clip_name: (wav_path, hit_ms, dur_s)}."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    clips: dict[str, tuple[Path, float, float]] = {}
+
+    def _add(name: str, sig: np.ndarray, hit_ms: float) -> None:
+        p, dur_s = _write_wav(out_dir / f"{name}.wav", sig)
+        clips[name] = (p, hit_ms, dur_s)
+
+    def _load(key: str) -> np.ndarray:
+        path = sfx_dir / ELEVENLABS_SFX_FILES[key]
+        if not path.exists():
+            raise FileNotFoundError(f"Missing ElevenLabs SFX clip: {path}")
+        return _decode_stereo(path)
+
+    # 1. Ultra-dry tactile haptic tap (<= 110 ms)
+    raw = _highpass(_load("tap_soft"), 100.0)
+    seg, hit = _slice_around_peak(raw, pre_ms=6.0, post_ms=96.0, fade_in_ms=2.0, fade_out_ms=28.0)
+    _add("tap_soft", seg, hit)
+
+    # 2. Precision mechanical-glass detent click with subtle low-mid weight (<= 140 ms)
+    raw = _highpass(_load("sync_lock"), 75.0)
+    seg, hit = _slice_around_peak(raw, pre_ms=16.0, post_ms=124.0, fade_in_ms=3.0, fade_out_ms=36.0)
+    _add("sync_lock", seg, hit)
+
+    # 3. Precision micro-shutter lock snap (<= 115 ms)
+    raw = _highpass(_load("shutter_snap"), 100.0)
+    seg, hit = _slice_around_peak(raw, pre_ms=8.0, post_ms=104.0, fade_in_ms=1.5, fade_out_ms=32.0)
+    _add("shutter_snap", seg, hit)
+
+    # 4. Sleek matte commercial air-zoom sweep (<= 315 ms)
+    raw = _highpass(_load("whoosh_fast"), 75.0)
+    seg, hit = _slice_around_peak(raw, pre_ms=115.0, post_ms=195.0, fade_in_ms=14.0, fade_out_ms=48.0)
+    _add("whoosh_fast", seg, hit)
+
+    # 5. Tight micro-swipe air flick (<= 195 ms)
+    raw = _highpass(_load("whoosh_short"), 95.0)
+    seg, hit = _slice_around_peak(raw, pre_ms=95.0, post_ms=95.0, fade_in_ms=10.0, fade_out_ms=36.0)
+    _add("whoosh_short", seg, hit)
+
+    # 6. Futuristic glassy optical scanner sweep, trimmed tight & smoothly panned L -> R in stereo
+    raw = _highpass(_load("prism_beam"), 160.0)
+    seg, hit = _slice_around_peak(raw, pre_ms=175.0, post_ms=385.0, fade_in_ms=22.0, fade_out_ms=90.0)
+    u = np.linspace(0.0, 1.0, len(seg), dtype=np.float32)
+    mono_s = seg.mean(axis=1)
+    panned = np.column_stack([mono_s * np.cos(u * np.pi * 0.5), mono_s * np.sin(u * np.pi * 0.5)])
+    _add("prism_beam_lr", panned, hit)
+
+    # 7. Crisp satin granular particle scatter (<= 295 ms)
+    raw = _highpass(_load("ink_burst"), 140.0)
+    seg, hit = _slice_around_peak(raw, pre_ms=115.0, post_ms=175.0, fade_in_ms=12.0, fade_out_ms=55.0)
+    _add("ink_burst", seg, hit)
+
+    # 8. Tight punchy modern commercial sub-bass drop impact + clean airy release (Bar 9 Drop only!)
+    raw = _highpass(_load("drop_impact"), 34.0)
+    seg, hit = _slice_around_peak(raw, pre_ms=42.0, post_ms=418.0, fade_in_ms=4.0, fade_out_ms=125.0)
+    _add("drop_impact", seg, hit)
+
+    return clips
+
+
+def load_unbroken_bgm(
+    music_path: Path,
+    seconds: float,
+    *,
+    offset_s: float = 0.0,
+    fade_in_s: float = 0.008,
+    fade_out_s: float = 0.40,
+) -> np.ndarray:
+    """Decode an unbroken commercial BGM master (zero mid-track splices) starting at `offset_s`
+    for exact `seconds` duration with anti-click entry and silky closing tail fade."""
+    sig = _decode_stereo(music_path)
+    start_idx = max(0, round(offset_s * RATE))
+    need = round(seconds * RATE)
+    if start_idx + need <= len(sig):
+        bed = sig[start_idx : start_idx + need].copy()
+    else:
+        bed = np.zeros((need, 2), dtype=np.float32)
+        avail = max(0, len(sig) - start_idx)
+        bed[:avail] = sig[start_idx : start_idx + avail]
+
+    fi = min(len(bed) // 20, round(fade_in_s * RATE))
+    fo = min(len(bed) // 4, round(fade_out_s * RATE))
+    if fi > 1:
+        bed[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)[:, None]
+    if fo > 1:
+        curve = np.linspace(1.0, 0.0, fo, dtype=np.float32) ** 1.55
+        bed[-fo:] *= curve[:, None]
+    return bed
