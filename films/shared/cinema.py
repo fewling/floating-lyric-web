@@ -803,9 +803,16 @@ def draw_sculptural_finale(
     top_y = (tokens.HEIGHT - 434.0) / 2.0 - 4.0
     cx = tokens.WIDTH / 2.0
 
-    # Sculptural 168px official icon with multi-layer soft ambient/contact shadow
-    ic_scale = 0.90 + 0.10 * p_icon
-    ic_dy = 18.0 * (1.0 - p_icon)
+    # Sculptural 168px official icon with crisp elastic spring overshoot (0.72 -> 1.07 -> 1.00) on shutter punch!
+    if is_static:
+        ic_scale = 1.0
+        ic_dy = 0.0
+    else:
+        u_ic = max(0.0, min(1.0, (t - t_land) / 0.42))
+        # Damped underdamped spring curve hitting ~1.07x peak around u=0.45 then settling dead-on 1.00x
+        overshoot = 1.0 - math.exp(-7.5 * u_ic) * math.cos(u_ic * math.pi * 2.1)
+        ic_scale = 0.72 + 0.28 * overshoot
+        ic_dy = 22.0 * (1.0 - p_icon)
     ic_cy = top_y + icon_sz / 2.0 + ic_dy
 
     canvas.save()
@@ -1448,8 +1455,11 @@ def apply_glass_prism_beam(
     ch, cw = crop.shape[:2]
     yy, xx = np.indices((ch, cw), dtype=np.float32)
 
-    # Vertical soft fade at top & bottom ends of the glass prism blade
-    vy = np.clip(np.minimum((yy - (y_top - ct)) / 48.0, ((y_bot - ct) - yy) / 48.0), 0.0, 1.0)
+    # Vertical soft fade at top & bottom ends of the glass prism blade (full-bleed if y_top <= 4)
+    if y_top <= 4 and y_bot >= h - 4:
+        vy = np.ones((ch, cw), dtype=np.float32)
+    else:
+        vy = np.clip(np.minimum((yy - (y_top - ct)) / 48.0, ((y_bot - ct) - yy) / 48.0), 0.0, 1.0)
     dx = xx - (beam_x - cl)
     # Razor core + subtle asymmetric refractive trailing tail behind beam
     core = np.exp(-0.5 * (dx / 3.2) ** 2) * vy
@@ -1495,6 +1505,7 @@ def draw_v4_karaoke_stage(
     compare_is_karaoke: bool = False,
     compare_flip_glow: float = 0.0,
     show_beat_dots: bool = False,
+    punch_zoom: float = 1.0,
 ) -> np.ndarray:
     """Render V4 full-bleed Karaoke Stage:
     - Zero persistent 'Word-synced' / 'AI synced' status pills in stage top bar (PR #394).
@@ -1576,7 +1587,7 @@ def draw_v4_karaoke_stage(
             e = 1.0 - (1.0 - max(0.0, dt / 0.34)) ** 3
             scroll_pos = (active_idx - 1) + e
 
-    cam_scale = 1.0 + 0.038 * max(0.0, min(1.0, stage_t / max(0.1, stage_duration)))
+    cam_scale = (1.0 + 0.038 * max(0.0, min(1.0, stage_t / max(0.1, stage_duration)))) * punch_zoom
     focal_y = 542.0
     row_gap = 160.0
 
@@ -1609,7 +1620,7 @@ def draw_v4_karaoke_stage(
                 font_path=tokens.FONT_BOLD,
                 unswept_alpha=0.28,
                 line_alpha=1.0,
-                word_scale_lift=0.055,
+                word_scale_lift=0.065,
                 flat_line_mode=use_flat,
             )
             if not use_flat:
@@ -2278,18 +2289,18 @@ def draw_act2a_freeform_resize(
     fill_ambient_mesh(target, t, base_top="#0B1312", base_bot="#060909", orbs=orbs)
     c = target.canvas
 
-    if frame < 518:
-        p = st.travel(t, (f_start + 12) / tokens.FPS, 514 / tokens.FPS, power=2.0)
+    if frame < f_start + 46:
+        p = st.travel(t, (f_start + 8) / tokens.FPS, (f_start + 44) / tokens.FPS, power=2.0)
         ov_w = st.mix(304.0, 356.0, p)
         ov_h = st.mix(102.0, 288.0, p)
         grip_glow = 0.45 + 0.55 * math.sin(math.pi * min(1.0, p))
         finger = p > 0.02
     else:
-        p = st.travel(t, 522 / tokens.FPS, 562 / tokens.FPS, power=2.0)
+        p = st.travel(t, (f_start + 50) / tokens.FPS, (f_end - 12) / tokens.FPS, power=2.0)
         ov_w = st.mix(356.0, 376.0, p)
         ov_h = st.mix(288.0, 134.0, p)
-        grip_glow = 0.45 + 0.55 * math.sin(math.pi * min(1.0, p)) if frame < 568 else 0.35
-        finger = frame < 566
+        grip_glow = 0.45 + 0.55 * math.sin(math.pi * min(1.0, p)) if frame < f_end - 8 else 0.35
+        finger = frame < f_end - 10
 
     ov_x = (400.0 - ov_w) * 0.5
     ov_y = 128.0
@@ -2366,7 +2377,7 @@ def draw_act2b_window_configs(
     phone_cx = st.mix(668.0, 548.0, sh_p)
 
     if active_sec == 0:
-        if frame < 600:
+        if frame < f_start + 22:
             ov_kw = dict(
                 bg_hex="#281845", bg_opacity=0.76, show_border=True, border_hex="#C084FC",
                 text_hex="#FEF3C7", font_size=19.5, outline_width=1.4, outline_hex="#090512",
@@ -2374,7 +2385,7 @@ def draw_act2b_window_configs(
             )
             op_val, op_frac, fsz_lbl, fsz_frac, out_lbl, out_frac, align_lbl = "76%", 0.76, "24 sp", 0.58, "1.5 px", 0.35, "Center"
             swatch_bg, swatch_txt = "#281845", "#FEF3C7"
-        elif frame < 618:
+        elif frame < f_start + 42:
             ov_kw = dict(
                 bg_hex="#0E1D24", bg_opacity=0.64, show_border=True, border_hex="#38BDF8",
                 text_hex="#FFFFFF", font_size=21.0, outline_width=2.6, outline_hex="#04080C",
@@ -2399,7 +2410,7 @@ def draw_act2b_window_configs(
         )
         ov_h = 148.0
     else:
-        is_side = frame >= 708
+        is_side = frame >= f_trans + 26
         ov_kw = dict(
             bg_hex="#101D26", bg_opacity=0.92, show_border=True, border_hex="#60A5FA",
             text_hex="#F5FFF9", font_size=19.5, outline_width=1.0, outline_hex="#050A0E",
@@ -2438,9 +2449,25 @@ def draw_act2b_window_configs(
     for s_idx, title, summary, acc_hex in sec_meta:
         is_open = (s_idx == active_sec)
         card_h = 468.0 if is_open else 96.0
+        # V6 Explosive staggered horizontal card ejection shooting out from behind the phone's right edge!
+        eject_t0 = (f_start + s_idx * 3) / tokens.FPS
+        eject_u = max(0.0, min(1.0, (t - eject_t0) / 0.24))
+        if eject_u < 1.0:
+            # Snappy spring overshoot shooting rightward from behind phone right edge
+            sp = 1.0 - math.exp(-8.5 * eject_u) * math.cos(eject_u * math.pi * 1.6)
+            slide_dx = -440.0 * (1.0 - sp)
+            card_a = min(1.0, eject_u * 2.4)
+        else:
+            slide_dx = 0.0
+            card_a = 1.0
+
+        c.save()
+        # Clip to right of phone bezel so cards physically emerge OUT from behind the obsidian phone!
+        c.clipRect(sk.Rect.MakeLTRB(phone_cx + 196.0, 0.0, tokens.WIDTH, tokens.HEIGHT))
+        c.translate(slide_dx, 0.0)
         draw_glass_card(
             c, panel_x, cur_y, panel_w, card_h, radius=26.0, dark=True,
-            alpha=p_in, shadow_strength=0.95 if is_open else 0.45,
+            alpha=card_a, shadow_strength=0.95 if is_open else 0.45,
             emerald_rim=0.55 if is_open else 0.0,
         )
 
@@ -2530,7 +2557,7 @@ def draw_act2b_window_configs(
                 _draw_slider(c, bx, tol_y + 34, panel_w - 64, tol_p, "#38BDF8", p_in)
 
             else:
-                is_side = frame >= 708
+                is_side = frame >= f_trans + 26
                 typography.draw_text(c, "Show Translation", bx, by + 18, 19.0, tokens.argb("#F0FAF6", p_in), tokens.FONT_SEMIBOLD, center_y=True)
                 typography.draw_text(c, "Bilingual lyrics right inside the floating window", bx, by + 44, 14.0, tokens.argb("#8DA89E", 0.88 * p_in), tokens.FONT_REGULAR, center_y=True)
                 _draw_switch(c, panel_x + panel_w - 54, by + 26, True, p_in)
@@ -2561,6 +2588,7 @@ def draw_act2b_window_configs(
                 surfaces.draw_pill(c, bx, r3y + 52, "Built-in AI", bg_color=tokens.argb("#123C2E", 0.95 * p_in), text_color=tokens.argb("#6EE7B7", p_in), border_color=tokens.argb("#34D399", 0.65 * p_in), size=15.5, height=38.0, pad_x=18.0, dot_color=tokens.argb("#34D399", p_in))
                 surfaces.draw_pill(c, bx + 150, r3y + 52, "Shared Instant Cache", bg_color=tokens.argb("#172B44", 0.95 * p_in), text_color=tokens.argb("#93C5FD", p_in), border_color=tokens.argb("#60A5FA", 0.58 * p_in), size=15.5, height=38.0, pad_x=18.0, dot_color=tokens.argb("#60A5FA", p_in))
 
+        c.restore()
         cur_y += card_h + 16.0
 
     rgb = target.to_rgb()

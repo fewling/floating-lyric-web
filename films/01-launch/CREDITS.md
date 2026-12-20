@@ -1,23 +1,32 @@
-# Credits & Licensing — Floating Lyrics Launch Film V5 (`01-launch`)
+# Credits & Licensing — Floating Lyrics Launch Film V6 (`01-launch`)
 
-All third-party audio sources below were selected from the Cinetic Studio catalog, verified for Creative Commons terms, and kept out of git (`films/.gitignore` excludes `**/audio/downloads/`).
+All third-party music and studio-recorded CC0 sound effects below are sourced directly from Cinetic Studio's verified `catalog.json`, cleared for Creative Commons / CC0 use, and kept out of git (`films/.gitignore` excludes `**/audio/downloads/`).
 
 ## Music
 
-- **Title**: *Pool*
-- **Artist**: KV
-- **Source**: https://www.free-stock-music.com/kv-pool.html
+- **Title**: *Resonance*
+- **Artist**: Scott Buckley
+- **Source**: https://www.scottbuckley.com.au/library/resonance/
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
 - **Required Attribution**:
-  > Pool by KV | https://www.youtube.com/c/KVmusicprod
-  > Royalty Free Music by https://www.free-stock-music.com
-  > Creative Commons / Attribution 4.0 International (CC BY 4.0)
-- **Edits Made**: Three-segment beat-aligned excerpt (129.0 BPM: `b0` at `0.0536s` → downbeat 8-beat phrase match at frame 558 (`9.30s`) to `b12` at `5.635s` (`0.882` spectral match) so the Beat 32 `+8 dB` Chorus Drop slams dead-on frame 1116 (`18.60s`), then downbeat bar-10 → bar-71 splice at frame 1340 (`22.33s`) to `b284` at `132.147s` (`0.894` spectral match) so the natural closing hit `b288` lands dead-on frame 1451 (`24.18s`) and decays cleanly to digital silence before the stationary `1.60s` end hold), gently ducked for studio foley hits, and two-pass loudness-normalized to −14.5 LUFS integrated / < −1.5 dBTP.
+  > 'Resonance' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+- **Edits Made**: Three-segment beat-locked cut on exact 100.0 BPM (`1 beat = 0.600s`, `1 bar = 2.400s`): starts dead-on the punchy dark-electronic groove downbeat (`12.095s`) at frame 0, slams into the +7.0 dB climax drop (`220.470s`) at frame 1080 (`18.00s`), and lands on the crest-8.66 final resolving impact (`258.890s`) at frame 1368 (`22.80s`) decaying cleanly to digital silence before the stationary end hold; carved with 3 short commercial breath/mute-drops before major slams (`f714–720`, `f860–866`, `f1072–1080`), sidechain-ducked under hero foley hits, and two-pass loudness-normalized to −14.2 LUFS integrated / < −1.2 dBTP.
 
-## Sound Effects (Studio Foley)
+## Real Studio-Recorded Sound Effects (CC0 — BigSoundBank & Freesound)
 
-- **Source**: 100% original procedural studio foley synthesized deterministically by `films/shared/foley.py` (48 kHz stereo PCM: `air_whoosh.wav`, `band_slice.wav`, `taptic_click.wav`, `sync_lock.wav`, `prism_sweep.wav`, `ink_shimmer.wav`, `stage_bloom.wav`, `finale_resolve.wav`).
-- **License**: Original project work — zero third-party sound recordings or external clearance required.
+Processed and transient-aligned by `films/shared/pro_audio.py` (48 kHz stereo PCM, stereo motion panning, physical 62→31 Hz cinema sub-punch layered under slate impacts):
+
+- **Short air pass (`whoosh-7-s1800`)** — Joseph Sardin / BigSoundBank — CC0 — https://bigsoundbank.com/whoosh-7-s1800.html
+- **Air pass (`whoosh-8-s1801`, reversed for pre-cut suction risers)** — Joseph Sardin / BigSoundBank — CC0 — https://bigsoundbank.com/whoosh-8-s1801.html
+- **Train brakes and motor (`metro-stopping-and-leaving-s3043`, reversed & band-passed for 1.2s hydraulic sub-riser)** — Joseph Sardin / BigSoundBank — CC0 — https://bigsoundbank.com/metro-stopping-and-leaving-s3043.html
+- **Apple Magic Mouse single click (`apple-magic-mouse-single-click-s1742`)** — Joseph Sardin / BigSoundBank — CC0 — https://bigsoundbank.com/apple-magic-mouse-single-click-s1742.html
+- **Pen click (`pen-click-s0613`)** — Joseph Sardin / BigSoundBank — CC0 — https://bigsoundbank.com/pen-click-s0613.html
+- **Mechanical winder (`winder-7-s2668`, corner resize ratchet texture)** — Joseph Sardin / BigSoundBank — CC0 — https://bigsoundbank.com/winder-7-s2668.html
+- **Torn paper (`torn-paper-8-s3245`, `fx.split` seam crack)** — Joseph Sardin & Axeline T. / BigSoundBank — CC0 — https://bigsoundbank.com/torn-paper-8-s3245.html
+- **Analog camera shutter (`515652`)** — Kinoton / Freesound — CC0 — https://freesound.org/people/Kinoton/sounds/515652/
+- **Stopwatch ticking II (`674234`, `"Off-beat lyrics?"` tension ticks)** — Kevin.Gamble.Audio / Freesound — CC0 — https://freesound.org/people/Kevin.Gamble.Audio/sounds/674234/
+- **Metal and glass foley (`185596`, high-passed & panned Left→Right following emerald glass-prism laser)** — qubodup / Freesound — CC0 — https://freesound.org/people/qubodup/sounds/185596/
+- **Movie clapper (`91292`, layered with 62→31 Hz sub-punch for cinema slams)** — aaronholmquist / Freesound — CC0 — https://freesound.org/people/aaronholmquist/sounds/91292/
 
 ## Fonts
 
