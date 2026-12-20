@@ -1,0 +1,66 @@
+[
+  {
+    "frame": 0,
+    "kind": "product",
+    "label": "Opens directly on sculptural Android phone with glowing corner resize arc morphing 1-line strip -> tall 4-line card -> wide bar + Reset Overlay Layout",
+    "line": "Resize freely. Fit any screen.",
+    "role": "promise",
+    "feature": "Free-Form Window Resize",
+    "motion": "stretch",
+    "carry": "glowing bottom-right corner grip arc reflowing lyrics live",
+    "readable": 14,
+    "read_until": 214,
+    "sample": 104
+  },
+  {
+    "frame": 216,
+    "kind": "action",
+    "label": "Window Configs Section 1 (Styling) morphs live border, bg/text colors, opacity, font family, max font size, outline width & alignment",
+    "line": "Style every pixel.",
+    "role": "proof",
+    "feature": "Window Configs \u2014 Styling",
+    "motion": "eject",
+    "carry": "live Styling controls morphing the Android floating window on beat",
+    "readable": 232,
+    "read_until": 568,
+    "sample": 412
+  },
+  {
+    "frame": 570,
+    "kind": "action",
+    "label": "fx.bands polarity shift moves Android phone Left -> Right for Section 2 (Element Visibilities): Milliseconds, Progress Bar, Blank Lines, Animation & Tolerance",
+    "line": "Show only what matters.",
+    "role": "proof",
+    "feature": "Window Configs \u2014 Element Visibilities",
+    "motion": "bands",
+    "carry": "live phone overlay reacting to milliseconds, progress bar, and tolerance toggles",
+    "readable": 588,
+    "read_until": 856,
+    "sample": 714
+  },
+  {
+    "frame": 858,
+    "kind": "result",
+    "label": "fx.bands reveals Section 3 (Translation Settings): Show Translation, Preferred Language, Stacked <-> Side-by-Side display mode & Built-in AI Translator",
+    "line": "Bilingual, styled to match.",
+    "role": "proof",
+    "feature": "Window Configs \u2014 Translation Settings",
+    "motion": "bands",
+    "carry": "live bilingual overlay switching Stacked -> Side-by-Side inside floating window",
+    "readable": 876,
+    "read_until": 1094,
+    "sample": 1024
+  },
+  {
+    "frame": 1096,
+    "kind": "brand",
+    "label": "Converging shutter slam reveals sculptural Floating Lyrics End Mark with 1.92s 100% music-only stationary hold",
+    "line": "Your lyrics. Styled your way.",
+    "role": "lockup",
+    "motion": "slam",
+    "carry": "converging shutters collapsing onto optically centered mark",
+    "readable": 1129,
+    "read_until": 1278,
+    "sample": 1236
+  }
+]

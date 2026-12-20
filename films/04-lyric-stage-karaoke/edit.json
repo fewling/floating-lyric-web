@@ -1,0 +1,85 @@
+[
+  {
+    "frame": 0,
+    "kind": "product",
+    "label": "Opens directly inside dark nocturnal /stage canvas as ambient concert light and KaraokeInterludeDots wake into 60fps word sweep",
+    "line": "Fullscreen Lyric Stage.",
+    "role": "promise",
+    "feature": "Fullscreen Nocturnal Lyric Stage",
+    "motion": "snap",
+    "carry": "animated interlude dots counting into 60fps word-by-word sweep",
+    "readable": 16,
+    "read_until": 190,
+    "sample": 76
+  },
+  {
+    "frame": 192,
+    "kind": "action",
+    "label": "fx.split + macro 1.14x punch contrasts flat Standard line sync against 60fps Word-by-word Karaoke with optical DOF bokeh",
+    "line": "Standard line sync -> Word-by-word Karaoke.",
+    "role": "proof",
+    "feature": "60fps Word-by-Word Karaoke Highlight",
+    "motion": "split",
+    "carry": "1.06x active-word optical lift and linear-light syllable bloom",
+    "readable": 218,
+    "read_until": 448,
+    "sample": 342
+  },
+  {
+    "frame": 450,
+    "kind": "result",
+    "label": "Bright warm-paper split proof of the two real timing paths: .elrc Local Files (Instant \u00b7 Free) and Karaoke Studio Audio Sync (2 Free Starter Credits \u00b7 Pay-Per-Use \u00b7 No Subscription)",
+    "line": "Two honest ways to power word timing.",
+    "role": "proof",
+    "feature": "Enhanced .elrc & Karaoke Studio Audio Sync Credits",
+    "motion": "bands",
+    "carry": "local .elrc syntax paired with local-audio waveform alignment lock",
+    "readable": 470,
+    "read_until": 683,
+    "sample": 614
+  },
+  {
+    "frame": 685,
+    "kind": "effect",
+    "label": "100ms musical breath dip erupts via cellular fx.Front dead-on Bar 7 melodic house drop into full concert lighting",
+    "motion": "erupt",
+    "carry": "emerald cellular wave blooming into indigo/violet/amber stage",
+    "sample": 697
+  },
+  {
+    "frame": 706,
+    "kind": "action",
+    "label": "Dynamic full-bleed concert Karaoke stage shifting emerald -> midnight indigo/violet/amber on Bar 7-8 chorus",
+    "feature": "Dynamic Concert Lighting Stage",
+    "motion": "punch",
+    "carry": "88px monumental sweeping karaoke lyrics with depth-of-field rows",
+    "readable": 714,
+    "read_until": 883,
+    "sample": 796
+  },
+  {
+    "frame": 884,
+    "kind": "result",
+    "label": "Seamless physical shrink-into-titanium-bezel match-cut frames live Karaoke Stage inside horizontal Android Standby phone on desk",
+    "line": "Fullscreen Karaoke Stage.",
+    "role": "proof",
+    "feature": "Landscape Standby / Desk Mode",
+    "motion": "dolly",
+    "carry": "live full-bleed OLED concert stage shrinking directly into horizontal hardware",
+    "readable": 900,
+    "read_until": 1085,
+    "sample": 968
+  },
+  {
+    "frame": 1087,
+    "kind": "brand",
+    "label": "Converging shutter slam reveals sculptural Floating Lyrics End Mark with 2.07s 100% music-only stationary hold",
+    "line": "Every word. Right on the beat.",
+    "role": "lockup",
+    "motion": "slam",
+    "carry": "converging shutters collapsing onto optically centered mark",
+    "readable": 1120,
+    "read_until": 1278,
+    "sample": 1236
+  }
+]
