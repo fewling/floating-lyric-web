@@ -23,6 +23,12 @@ describe("Product experience", () => {
         .getAttribute("href")
         ?.replace(/\/$/, ""),
     ).toBe("/setup");
+    expect(
+      screen.getByText(
+        /built-in AI translation uses a verified account \(including Floating Lyric Pro\)/i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/BYOK|API key|offline pronunciation/i)).not.toBeInTheDocument();
   });
   it("shows the lyric window by default without autoplay", () => {
     render(

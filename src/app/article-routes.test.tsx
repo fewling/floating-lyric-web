@@ -35,12 +35,12 @@ test("privacy readers can reach the policy linked from the actual Play listing",
     "href",
     "https://www.freeprivacypolicy.com/live/07b620af-c36c-429e-85ab-f2e666a94135",
   );
-  const updatedTime = screen.getByText("December 19, 2026");
+  const updatedTime = screen.getByText("December 20, 2026");
   expect(updatedTime.tagName).toBe("TIME");
-  expect(updatedTime).toHaveAttribute("datetime", "2026-12-19");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-20");
 });
 
-test("privacy page discloses translation cache, BYOK, offline pronunciation, and Pro billing", async () => {
+test("privacy page discloses translation cache and Pro billing without BYOK or offline pronunciation", async () => {
   const { default: PrivacyPage } = await import("./privacy/page");
   render(<PrivacyPage />);
 
@@ -52,23 +52,17 @@ test("privacy page discloses translation cache, BYOK, offline pronunciation, and
   expect(screen.getByText(/user-edited lyrics/i)).toBeInTheDocument();
   expect(screen.getByText(/never written to our application logs/i)).toBeInTheDocument();
 
-  expect(screen.getByText(/Android Keystore/i)).toBeInTheDocument();
-  expect(
-    screen.getByText(/directly from your device to your chosen AI provider/i),
-  ).toBeInTheDocument();
-
-  expect(
-    screen.getByText(
-      /Korean Romanization, Mandarin Pinyin and Japanese Kana Romaji.*100% locally on your device with no network transmission/i,
-    ),
-  ).toBeInTheDocument();
-
   expect(screen.getByText(/Google Play Billing and managed via RevenueCat/i)).toBeInTheDocument();
   expect(screen.getByText("entitlements/{uid}")).toBeInTheDocument();
   expect(screen.getByText(/Public Release Mirror builds/i)).toBeInTheDocument();
   expect(
     screen.getByText(/never collects or stores your payment card or billing credentials/i),
   ).toBeInTheDocument();
+
+  expect(screen.queryByText(/BYOK|API key|Android Keystore/i)).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(/offline pronunciation|Romanization|Pinyin|Romaji/i),
+  ).not.toBeInTheDocument();
 });
 
 test("account holders can email deletion requests to the current public support address", async () => {

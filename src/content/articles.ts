@@ -204,20 +204,19 @@ export const lrcArticle: Article = {
 export const privacyArticle: Article = {
   eyebrow: "Privacy",
   title: "Know what you’re sharing.",
-  intro:
-    "Permissions, AI translation and offline pronunciation, Floating Lyric Pro subscriptions, and how to get in touch.",
+  intro: "Permissions, AI translation, Floating Lyric Pro subscriptions, and how to get in touch.",
   description:
-    "Read how Floating Lyrics handles Android permissions, shared AI translation caching, BYOK API keys, offline pronunciation, Floating Lyric Pro subscriptions, and account deletion.",
+    "Read how Floating Lyrics handles Android permissions, shared AI translation caching, Floating Lyric Pro subscriptions, and account deletion.",
   lastUpdated: {
-    iso: "2026-12-19",
-    label: "December 19, 2026",
+    iso: "2026-12-20",
+    label: "December 20, 2026",
   },
   sections: [
     {
       id: "app-policy",
       title: "The app’s published policy.",
       paragraphs: [
-        "Floating Lyrics is an Android app by Felix Wong. Its Google Play listing links to the privacy policy below, and this page provides up-to-date disclosures covering Android permissions, AI translation caching, custom API keys, offline pronunciation and Floating Lyric Pro subscriptions.",
+        "Floating Lyrics is an Android app by Felix Wong. Its Google Play listing links to the privacy policy below, and this page provides up-to-date disclosures covering Android permissions, AI translation caching and Floating Lyric Pro subscriptions.",
         "Permissions alone do not describe every data practice. Features that use online services, subscriptions or an account involve information beyond what is stored on your phone. Contact support if you need clarification about a particular feature.",
       ],
       links: [
@@ -259,25 +258,6 @@ export const privacyArticle: Article = {
           { emphasis: "No lyric logging:" },
           " lyric content is never written to our application logs.",
         ],
-      ],
-    },
-    {
-      id: "byok",
-      title: "Bring your own API key.",
-      paragraphs: [
-        [
-          "When you use a custom or Bring Your Own API Key (BYOK) AI provider, your API keys are stored strictly on-device in ",
-          { emphasis: "Android Keystore" },
-          " and are never sent to Floating Lyrics servers.",
-        ],
-        "Translation requests made with a custom or BYOK provider go directly from your device to your chosen AI provider without passing through Floating Lyrics servers. That provider’s own privacy policy and terms apply to those requests.",
-      ],
-    },
-    {
-      id: "offline-pronunciation",
-      title: "Offline pronunciation.",
-      paragraphs: [
-        "Built-in offline pronunciation — including Korean Romanization, Mandarin Pinyin and Japanese Kana Romaji — runs 100% locally on your device with no network transmission.",
       ],
     },
     {
