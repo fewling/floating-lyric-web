@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(
   "/lrc",
-  "Import LRC files into Floating Lyrics",
+  "Import .lrc and .elrc files into Floating Lyrics",
   lrcArticle.description,
 );
 export default function Page() {
