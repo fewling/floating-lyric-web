@@ -19,8 +19,8 @@ export const home = {
   library: {
     eyebrow: "Timed lyrics",
     title: "Bring your own words.",
-    text: "Import an LRC timed for your recording.",
-    link: "LRC import guide",
+    text: "Import .lrc or word-level .elrc lyrics timed for your recording.",
+    link: "LRC & .elrc guide",
     filename: "Small Hours.lrc",
     footer: "Small Hours · matching demo timestamps",
     lines: [
@@ -50,11 +50,15 @@ export const home = {
     },
     {
       q: "Missing lyrics or wrong timing?",
-      a: "Use lyrics for the same recording. Live versions and remixes can have different timings. The setup and LRC guides cover matching and troubleshooting.",
+      a: "Use lyrics for the same recording. Live versions and remixes can have different timings; you can also adjust timing offset in the app. The setup and LRC guides cover matching, .elrc word-level sweep, and troubleshooting.",
     },
     {
       q: "Is lyric translation available?",
-      a: "Where supported, built-in AI translation uses a verified account (including Floating Lyric Pro). It translates lyrics, not the app interface. Check the installed app and privacy page for details.",
+      a: "Where supported, built-in AI translation uses a verified account. Unmodified public catalog translations may use an anonymized shared cache for up to 90 days; local and edited lyrics are never cached. It translates lyrics, not the app interface. Check the privacy page for details.",
+    },
+    {
+      q: "How do word-level karaoke sweep and Karaoke Credits work?",
+      a: "Enhanced LRC (.elrc) files enable smooth word-level karaoke sweep highlighting by default. Karaoke Studio Audio Sync generates word-level timestamps strictly from local audio files you supply from your own device—uploaded audio is deleted after processing—using optional pay-per-use consumable Karaoke Credits via Google Play Billing (no recurring subscription). Check the LRC guide and privacy page for details.",
     },
   ],
   helpLink: "Support & account deletion",

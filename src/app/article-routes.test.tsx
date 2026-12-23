@@ -2,22 +2,36 @@ import { expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
 import SetupPage from "./setup/page";
 
-test("setup explains both Android permissions and offers the import guide", () => {
-  render(<SetupPage />);
+const RETIRED_PRO_AND_FEATURE_PATTERN =
+  /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|active Google Play subscription|rather than a word-by-word karaoke effect|BYOK|API key|Android Keystore|offline pronunciation|Romanization|Pinyin|Romaji|yt-dlp|camera.*auto-hide|game.*auto-hide/i;
+
+function expectNoRetiredDisclosures(container: HTMLElement) {
+  expect(container.textContent).not.toMatch(RETIRED_PRO_AND_FEATURE_PATTERN);
+}
+
+test("setup explains both Android permissions, .elrc sweep, and offers the import guide", () => {
+  const { container } = render(<SetupPage />);
   expect(
     screen.getByRole("heading", { level: 1, name: "Your first lyrics window." }),
   ).toBeInTheDocument();
   expect(screen.getByText(/notification access.*music app/i)).toBeInTheDocument();
   expect(screen.getByText(/display over other apps.*lyrics window/i)).toBeInTheDocument();
+  expect(
+    screen.getByText(/Enhanced LRC \(\.elrc\) files.*word-level karaoke sweep highlighting/i),
+  ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Import your LRC files" })).toHaveAttribute(
     "href",
     "/lrc",
   );
+  const updatedTime = screen.getByText("December 23, 2026");
+  expect(updatedTime.tagName).toBe("TIME");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-23");
+  expectNoRetiredDisclosures(container);
 });
 
-test("LRC readers can download an original timed example and find matching guidance", async () => {
+test("LRC guide covers standard .lrc, Enhanced LRC (.elrc) sweep, import/export, and timing offset", async () => {
   const { default: LrcPage } = await import("./lrc/page");
-  render(<LrcPage />);
+  const { container } = render(<LrcPage />);
   expect(screen.getByRole("link", { name: "Download the original LRC example" })).toHaveAttribute(
     "download",
   );
@@ -25,49 +39,79 @@ test("LRC readers can download an original timed example and find matching guida
     "href",
     "/samples/Small Hours - Floating Lyrics.lrc",
   );
-  expect(screen.getByText(/exact recording/)).toBeInTheDocument();
+  expect(screen.getByText(/exact recording/i)).toBeInTheDocument();
+  expect(screen.getByText(/word-level karaoke sweep highlighting/i)).toBeInTheDocument();
+  expect(
+    screen.getByText(/Android share sheet, or pasted directly from your clipboard/i),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/lossless export/i)).toBeInTheDocument();
+  expect(screen.getByText(/timing offset adjustment/i)).toBeInTheDocument();
+  expect(screen.getByText(/<00:00\.000>The/i)).toBeInTheDocument();
+  const updatedTime = screen.getByText("December 23, 2026");
+  expect(updatedTime.tagName).toBe("TIME");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-23");
+  expectNoRetiredDisclosures(container);
 });
 
 test("privacy readers can reach the policy linked from the actual Play listing", async () => {
   const { default: PrivacyPage } = await import("./privacy/page");
-  render(<PrivacyPage />);
+  const { container } = render(<PrivacyPage />);
   expect(screen.getByRole("link", { name: "Read the app privacy policy" })).toHaveAttribute(
     "href",
     "https://www.freeprivacypolicy.com/live/07b620af-c36c-429e-85ab-f2e666a94135",
   );
-  const updatedTime = screen.getByText("December 20, 2026");
+  const updatedTime = screen.getByText("December 23, 2026");
   expect(updatedTime.tagName).toBe("TIME");
-  expect(updatedTime).toHaveAttribute("datetime", "2026-12-20");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-23");
+  expectNoRetiredDisclosures(container);
 });
 
-test("privacy page discloses translation cache and Pro billing without BYOK or offline pronunciation", async () => {
+test("privacy page discloses translation cache, Karaoke Credits, ephemeral audio alignment, and deletion without retired claims", async () => {
   const { default: PrivacyPage } = await import("./privacy/page");
-  render(<PrivacyPage />);
+  const { container } = render(<PrivacyPage />);
 
   expect(screen.getByText(/LRCLIB.*cached on our servers for up to 90 days/i)).toBeInTheDocument();
   expect(
     screen.getByText(/cryptographic hash of the lyric text.*no user ID attached/i),
   ).toBeInTheDocument();
-  expect(screen.getByText(/locally imported/i)).toBeInTheDocument();
-  expect(screen.getByText(/user-edited lyrics/i)).toBeInTheDocument();
+  expect(screen.getByText(/stored in the shared translation cache/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/locally imported/i)).toHaveLength(2);
+  expect(screen.getAllByText(/user-edited lyrics/i)).toHaveLength(2);
   expect(screen.getByText(/never written to our application logs/i)).toBeInTheDocument();
 
+  expect(
+    screen.getByRole("heading", { level: 2, name: "Pay-per-use Karaoke Credits." }),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/complimentary starter credits/i)).toBeInTheDocument();
   expect(screen.getByText(/Google Play Billing and managed via RevenueCat/i)).toBeInTheDocument();
-  expect(screen.getByText("entitlements/{uid}")).toBeInTheDocument();
+  expect(screen.getAllByText("karaokeCredits/{uid}")).toHaveLength(2);
   expect(screen.getByText(/Public Release Mirror builds/i)).toBeInTheDocument();
   expect(
     screen.getByText(/never collects or stores your payment card or billing credentials/i),
   ).toBeInTheDocument();
 
-  expect(screen.queryByText(/BYOK|API key|Android Keystore/i)).not.toBeInTheDocument();
   expect(
-    screen.queryByText(/offline pronunciation|Romanization|Pinyin|Romaji/i),
-  ).not.toBeInTheDocument();
+    screen.getByText(
+      /operates strictly on audio files supplied directly by you from your own device/i,
+    ),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/does not download or scrape audio/i)).toBeInTheDocument();
+  expect(screen.getByText(/deleted after processing or expiration/i)).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      /only anonymized timing metadata may be cached.*never lyric text and never user audio/i,
+    ),
+  ).toBeInTheDocument();
+
+  expect(
+    screen.getByText(/one-time purchases rather than recurring subscriptions/i),
+  ).toBeInTheDocument();
+  expectNoRetiredDisclosures(container);
 });
 
-test("account holders can email deletion requests to the current public support address", async () => {
+test("support page covers Karaoke Credits billing and account deletion without retired Pro subscription wording", async () => {
   const { default: SupportPage } = await import("./support/page");
-  render(<SupportPage />);
+  const { container } = render(<SupportPage />);
   expect(screen.getByRole("link", { name: "Email an account deletion request" })).toHaveAttribute(
     "href",
     "mailto:floatinglyricsapp@gmail.com?subject=Floating%20Lyrics%20account%20deletion",
@@ -76,6 +120,16 @@ test("account holders can email deletion requests to the current public support 
     screen.getByText(/from the email address associated with that account/),
   ).toBeInTheDocument();
   expect(
-    screen.getByText(/Manage or cancel Floating Lyric Pro in Google Play Subscriptions/i),
+    screen.getByRole("heading", { level: 2, name: "Karaoke Credits & billing." }),
   ).toBeInTheDocument();
+  expect(screen.getAllByText("karaokeCredits/{uid}")).toHaveLength(2);
+  expect(
+    screen.getByText(
+      /one-time purchases rather than recurring subscriptions, with Google Play handling billing and refunds/i,
+    ),
+  ).toBeInTheDocument();
+  const updatedTime = screen.getByText("December 23, 2026");
+  expect(updatedTime.tagName).toBe("TIME");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-23");
+  expectNoRetiredDisclosures(container);
 });

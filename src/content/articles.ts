@@ -34,6 +34,10 @@ export const setupArticle: Article = {
   intro: "Keep listening in your music app. Floating Lyrics brings the lyrics alongside it.",
   description:
     "Set up Floating Lyrics on Android, understand notification and overlay permissions, and troubleshoot missing or out-of-sync lyrics.",
+  lastUpdated: {
+    iso: "2026-12-23",
+    label: "December 23, 2026",
+  },
   sections: [
     {
       id: "permissions",
@@ -76,8 +80,8 @@ export const setupArticle: Article = {
           { emphasis: "Show" },
           ", then switch to another app to keep the lyrics window alongside it. Labels can differ in your installed version.",
         ],
-        "Synchronized lyrics use timestamps to follow playback position. The highlighted line represents the current lyric line, rather than a word-by-word karaoke effect. A matching timed lyric file is needed for the song and recording.",
-        "The Play listing describes online lyric lookup as experimental. A song may have no available lyrics, or a result may belong to a different recording. Import an LRC file when you have your own timed lyrics.",
+        "Synchronized lyrics use timestamps to follow playback position. Standard .lrc files highlight the current lyric line, while Enhanced LRC (.elrc) files and Karaoke Studio Audio Sync enable word-level karaoke sweep highlighting by default. A matching timed lyric file is needed for the song and recording.",
+        "The Play listing describes online lyric lookup as experimental. A song may have no available lyrics, or a result may belong to a different recording. Import an LRC or Enhanced LRC (.elrc) file when you have your own timed lyrics.",
       ],
       links: [{ label: "Import your LRC files", href: "/lrc" }],
     },
@@ -105,7 +109,7 @@ export const setupArticle: Article = {
         ],
         [
           { emphasis: "Lyrics ahead or behind:" },
-          " check that the file matches the exact recording, including live versions, remasters and introductory silence. Timestamps for a different recording will not align reliably.",
+          " check that the file matches the exact recording, including live versions, remasters and introductory silence. If every line is consistently early or late, adjust the timing offset in the app; timestamps for a different recording will not align reliably.",
         ],
         [
           { emphasis: "Stops in the background:" },
@@ -136,24 +140,64 @@ const lrcExample = `[ti:Small Hours]
 [00:08.000]We take the long way home tonight
 [00:12.000]And keep the quiet in our sight`;
 
+const elrcExample = `[ti:Small Hours]
+[ar:Floating Lyrics]
+[00:00.000]<00:00.000>The <00:00.350>city <00:00.900>settles <00:01.650>into <00:02.250>blue
+[00:04.000]<00:04.000>A <00:04.300>little <00:04.850>light <00:05.450>comes <00:06.100>drifting <00:06.950>through`;
+
 export const lrcArticle: Article = {
   eyebrow: "LRC guide",
   title: "Your lyrics. Right on time.",
-  intro: "Bring your own synchronized lyric files to Floating Lyrics.",
+  intro: "Bring standard .lrc or word-level Enhanced LRC (.elrc) files to Floating Lyrics.",
   description:
-    "Learn how to prepare and import timed LRC files into Floating Lyrics, match song metadata, and troubleshoot lyric timing.",
+    "Learn how to prepare, import, and export standard .lrc and word-level Enhanced LRC (.elrc) files in Floating Lyrics, use word-level karaoke sweep, adjust timing offset, and troubleshoot lyric sync.",
+  lastUpdated: {
+    iso: "2026-12-23",
+    label: "December 23, 2026",
+  },
   sections: [
     {
       id: "format",
-      title: "LRC format",
+      title: "Standard .lrc and Enhanced LRC (.elrc) formats",
       paragraphs: [
-        "An LRC file is a text file that pairs lyric lines with timestamps. A timestamp such as [00:04.000] means four seconds into the recording. Floating Lyrics uses these times alongside your music app’s playback position to choose the current line.",
-        "Keep the .lrc extension and use title and artist tags to describe the song. You can also name the file Title - Artist.lrc or Artist - Title.lrc. Match the spelling and artist information reported by your music app.",
+        [
+          "A standard ",
+          { code: ".lrc" },
+          " file pairs each lyric line with a timestamp such as ",
+          { code: "[00:04.000]" },
+          " (four seconds into the recording). Floating Lyrics follows your music app’s playback position to highlight the current line.",
+        ],
+        [
+          "An Enhanced LRC (",
+          { code: ".elrc" },
+          ") file adds inline word-level timestamps such as ",
+          { code: "<00:04.300>" },
+          " inside each line. Floating Lyrics automatically renders smooth ",
+          { emphasis: "word-level karaoke sweep highlighting" },
+          " (enabled by default) for ",
+          { code: ".elrc" },
+          " files and tracks aligned with Karaoke Studio Audio Sync.",
+        ],
+        [
+          "Keep the ",
+          { code: ".lrc" },
+          " or ",
+          { code: ".elrc" },
+          " extension and include title (",
+          { code: "[ti:...]" },
+          ") and artist (",
+          { code: "[ar:...]" },
+          ") tags. You can also name the file ",
+          { code: "Title - Artist.lrc" },
+          " or ",
+          { code: "Artist - Title.elrc" },
+          " to match the metadata reported by your music app.",
+        ],
       ],
     },
     {
       id: "example",
-      title: "LRC example",
+      title: "Standard LRC example",
       paragraphs: [
         "This short example contains original lyrics written for this website. You may copy, edit and reuse them. It is a format example; no audio recording is included, so it will not automatically match a song in your music library.",
       ],
@@ -167,31 +211,70 @@ export const lrcArticle: Article = {
       ],
     },
     {
+      id: "word-level",
+      title: "Word-level karaoke sweep (.elrc)",
+      paragraphs: [
+        "When inline word timestamps are present, Floating Lyrics sweeps cleanly across each word in time with the music instead of jumping only line by line. You can import existing Enhanced LRC files or generate word-level timing for your own local audio files using Karaoke Studio Audio Sync.",
+      ],
+      code: elrcExample,
+      links: [
+        {
+          label: "How Karaoke Studio Audio Sync handles local audio",
+          href: "/privacy#audio-alignment",
+        },
+      ],
+    },
+    {
       id: "import",
-      title: "Import LRC files",
+      title: "Import and export lyrics",
+      paragraphs: [
+        [
+          "Floating Lyrics supports direct import from ",
+          { code: ".lrc" },
+          ", ",
+          { code: ".elrc" },
+          ", and plain-text ",
+          { code: ".txt" },
+          " files—whether picked from device storage, sent from another app via the Android share sheet, or pasted directly from your clipboard.",
+        ],
+        [
+          "When you save edits or back up your collection, ",
+          { emphasis: "lossless export" },
+          " writes out your ",
+          { code: ".lrc" },
+          " or ",
+          { code: ".elrc" },
+          " file while preserving metadata tags, line timing, and word-level timestamps.",
+        ],
+      ],
       steps: [
-        "Save your .lrc file somewhere you can find on your Android phone, such as Downloads.",
+        "Save your .lrc, .elrc, or .txt lyric file on your Android phone (such as Downloads), or copy the timed lyrics to your clipboard.",
         [
           "Open Floating Lyrics and choose ",
           { emphasis: "Import Lyrics" },
-          ". Review the title and artist shown in the import guidance while your song is playing.",
+          ", or share the file directly to Floating Lyrics from another app. Review the title and artist while your song is playing.",
         ],
         [
           "Choose ",
           { emphasis: "Import" },
-          ", then select your .lrc file in the Android file picker. Wait for importing to finish.",
+          " to pick your file—or paste your lyrics directly—and wait for importing to finish.",
         ],
-        "Play the matching song in your music app. Check the detected title and artist, then check that the lyrics window follows playback.",
+        "Play the matching song in your music app. Confirm the detected title and artist, and verify that line or word-level karaoke sweep follows playback.",
       ],
       links: [{ label: "Check Android permissions", href: "/setup" }],
     },
     {
       id: "matching",
-      title: "Match lyrics to a recording",
+      title: "Match lyrics and adjust timing offset",
       paragraphs: [
         "Use timestamps made for the exact recording you are playing. A live performance, radio edit or remaster can have a different opening or arrangement, even when the title and artist are the same.",
-        "If the file does not import, check that it is a plain-text .lrc file with valid timestamps and actual lyric lines. Renaming a PDF or a web page to .lrc does not convert it.",
-        "If the file imports but does not appear for a song, compare its title and artist tags or filename with the detected playback information. If every line is early or late, review the timestamps against that recording. Importing cannot create timing information for untimed text.",
+        [
+          "If every line or word arrives consistently early or late—for example, because of a slightly longer intro—use the in-app ",
+          { emphasis: "timing offset adjustment" },
+          " to shift lyrics forward or backward without rewriting the file.",
+        ],
+        "If a file does not import, check that it is plain text (.lrc, .elrc, or .txt) with valid timestamps and actual lyric lines. Renaming a PDF or web page to .lrc does not convert it.",
+        "If the file imports but does not appear for a song, compare its title and artist tags or filename with the detected playback information. For untimed text, you can add timestamps manually or align it against your own local audio file with Karaoke Studio Audio Sync.",
       ],
       links: [
         { label: "Ask for import help", href: "/support" },
@@ -204,20 +287,21 @@ export const lrcArticle: Article = {
 export const privacyArticle: Article = {
   eyebrow: "Privacy",
   title: "Know what you’re sharing.",
-  intro: "Permissions, AI translation, Floating Lyric Pro subscriptions, and how to get in touch.",
+  intro:
+    "Permissions, AI translation, pay-per-use Karaoke Credits, ephemeral audio alignment, and how to get in touch.",
   description:
-    "Read how Floating Lyrics handles Android permissions, shared AI translation caching, Floating Lyric Pro subscriptions, and account deletion.",
+    "Read how Floating Lyrics handles Android permissions, shared AI translation caching, pay-per-use Karaoke Credits, ephemeral audio alignment, and account deletion.",
   lastUpdated: {
-    iso: "2026-12-20",
-    label: "December 20, 2026",
+    iso: "2026-12-23",
+    label: "December 23, 2026",
   },
   sections: [
     {
       id: "app-policy",
       title: "The app’s published policy.",
       paragraphs: [
-        "Floating Lyrics is an Android app by Felix Wong. Its Google Play listing links to the privacy policy below, and this page provides up-to-date disclosures covering Android permissions, AI translation caching and Floating Lyric Pro subscriptions.",
-        "Permissions alone do not describe every data practice. Features that use online services, subscriptions or an account involve information beyond what is stored on your phone. Contact support if you need clarification about a particular feature.",
+        "Floating Lyrics is an Android app by Felix Wong. Its Google Play listing links to the privacy policy below, and this page provides up-to-date disclosures covering Android permissions, AI translation caching, pay-per-use Karaoke Credits, and ephemeral audio alignment.",
+        "Permissions alone do not describe every data practice. Features that use online services, consumable credit purchases, or an account involve information beyond what is stored on your phone. Contact support if you need clarification about a particular feature.",
       ],
       links: [
         {
@@ -239,7 +323,7 @@ export const privacyArticle: Article = {
       id: "translation-cache",
       title: "AI translation and shared cache.",
       paragraphs: [
-        "When you translate unmodified lyrics from public online lyric catalogs (such as LRCLIB) using our AI translation service, the anonymized translation may be cached on our servers for up to 90 days to improve speed and reliability.",
+        "When you translate unmodified lyrics from public online lyric catalogs (such as LRCLIB) using our built-in AI translation service with a verified account, the anonymized translation may be cached on our servers for up to 90 days to improve speed and reliability.",
       ],
       items: [
         [
@@ -250,6 +334,8 @@ export const privacyArticle: Article = {
           { emphasis: "Public catalog lyrics only:" },
           " locally imported ",
           { code: ".lrc" },
+          " or ",
+          { code: ".elrc" },
           " files and user-edited lyrics are ",
           { emphasis: "never" },
           " stored in the shared translation cache.",
@@ -261,27 +347,54 @@ export const privacyArticle: Article = {
       ],
     },
     {
-      id: "subscriptions",
-      title: "Floating Lyric Pro subscriptions.",
+      id: "karaoke-credits",
+      title: "Pay-per-use Karaoke Credits.",
       paragraphs: [
         [
-          { emphasis: "Floating Lyric Pro" },
-          " subscriptions (monthly or yearly, with an optional free trial where offered) are processed via Google Play Billing and managed via RevenueCat.",
+          { emphasis: "Karaoke Studio Audio Sync" },
+          " uses optional pay-per-use consumable ",
+          { emphasis: "Karaoke Credits" },
+          " rather than a recurring subscription. Verified email sign-in may include complimentary starter credits, and additional one-time consumable credit packs are processed via Google Play Billing and managed via RevenueCat.",
         ],
       ],
       items: [
         [
-          { emphasis: "Synced entitlements:" },
-          " your subscription status is linked to your verified Firebase account ID (",
-          { code: "entitlements/{uid}" },
-          ") so Pro status stays synced across your devices and Public Release Mirror builds.",
+          { emphasis: "Synced credit wallet:" },
+          " your credit balance and usage ledger are linked to your verified Firebase account ID (",
+          { code: "karaokeCredits/{uid}" },
+          ") so unused credits stay synced across your devices and Public Release Mirror builds.",
+        ],
+        [
+          { emphasis: "One-time consumable packs:" },
+          " Karaoke Credit packs are one-time purchases with no automatic renewals. Google Play handles payment processing, purchase receipts, and refunds.",
         ],
         [
           { emphasis: "No payment details collected:" },
-          " Floating Lyrics never collects or stores your payment card or billing credentials. Google Play handles payment processing, renewals and cancellations.",
+          " Floating Lyrics never collects or stores your payment card or billing credentials.",
         ],
       ],
       links: [{ label: "Public Release Mirror & downloads", href: "/support#downloads" }],
+    },
+    {
+      id: "audio-alignment",
+      title: "Ephemeral local audio alignment.",
+      paragraphs: [
+        "Karaoke Studio Audio Sync operates strictly on audio files supplied directly by you from your own device. Floating Lyrics does not download or scrape audio from external services.",
+      ],
+      items: [
+        [
+          { emphasis: "Transient audio processing:" },
+          " uploaded audio is transmitted securely to Floating Lyrics’ alignment service solely to compute word-level timestamps. Transient audio files and alignment job data are deleted after processing or expiration.",
+        ],
+        [
+          { emphasis: "Anonymized timing cache for public lyrics:" },
+          " for unmodified public catalog lyrics where caching applies, only anonymized timing metadata may be cached to speed up repeat requests—never lyric text and never user audio.",
+        ],
+        [
+          { emphasis: "Private files stay private:" },
+          " user-supplied audio, locally imported lyric files, and user-edited lyrics are never published or shared with other users.",
+        ],
+      ],
     },
     {
       id: "website",
@@ -296,7 +409,11 @@ export const privacyArticle: Article = {
       title: "Questions and deletion requests.",
       paragraphs: [
         "For privacy questions, email floatinglyricsapp@gmail.com. If you use a Floating Lyrics account, the support page explains how to request account deletion. Do not include your password in an email.",
-        "Deleting your account removes your account and linked entitlement record. Active Floating Lyric Pro subscriptions must be managed or canceled separately in Google Play.",
+        [
+          "Deleting your account removes your Firebase account and linked ",
+          { code: "karaokeCredits/{uid}" },
+          " credit wallet record, including any remaining balance and usage ledger. Because consumable Karaoke Credit packs are one-time purchases rather than recurring subscriptions, there is nothing to cancel; Google Play handles billing and refund requests.",
+        ],
       ],
       links: [
         { label: "Account deletion and support", href: "/support#account-deletion" },
@@ -314,17 +431,21 @@ export const supportArticle: Article = {
   title: "Let’s get you listening.",
   intro: "Find a guide, tell us what happened, or request account deletion.",
   description:
-    "Get Floating Lyrics setup and LRC import help, contact support, find alternative downloads, or request account deletion.",
+    "Get Floating Lyrics setup, LRC/.elrc import, and Karaoke Credits help, contact support, find alternative downloads, or request account deletion.",
+  lastUpdated: {
+    iso: "2026-12-23",
+    label: "December 23, 2026",
+  },
   sections: [
     {
       id: "guides",
       title: "A good place to start.",
       paragraphs: [
-        "For a missing lyrics window or music detection problem, begin with Android permissions and playback setup. For your own lyric collection, the LRC guide covers file format, importing and matching.",
+        "For a missing lyrics window or music detection problem, begin with Android permissions and playback setup. For your own lyric collection, the LRC guide covers standard .lrc and word-level .elrc formats, importing, lossless export, timing offset adjustment, and matching.",
       ],
       links: [
         { label: "Set up your lyrics window", href: "/setup" },
-        { label: "Import LRC files", href: "/lrc" },
+        { label: "Import LRC & .elrc files", href: "/lrc" },
       ],
     },
     {
@@ -332,7 +453,7 @@ export const supportArticle: Article = {
       title: "Tell us what you’re seeing.",
       paragraphs: [
         "Email floatinglyricsapp@gmail.com for help. Include your phone model, Android version, Floating Lyrics version, music app, and a short description of what you expected and what happened.",
-        "For a lyric problem, include the song title, artist, recording version and whether you imported an LRC file. A screenshot can help; hide personal information before sending it. Never send passwords or sign-in codes.",
+        "For a lyric problem, include the song title, artist, recording version and whether you imported an LRC or .elrc file. A screenshot can help; hide personal information before sending it. Never send passwords or sign-in codes.",
       ],
       links: [
         {
@@ -342,12 +463,31 @@ export const supportArticle: Article = {
       ],
     },
     {
+      id: "karaoke-credits",
+      title: "Karaoke Credits & billing.",
+      paragraphs: [
+        "Karaoke Studio Audio Sync uses optional pay-per-use consumable Karaoke Credits—no recurring subscription. Verified email sign-in may include complimentary starter credits, and one-time consumable credit packs are processed through Google Play Billing (managed via RevenueCat).",
+        [
+          "Your unused credit balance and usage ledger sync across devices via your verified Firebase account (",
+          { code: "karaokeCredits/{uid}" },
+          "). Audio alignment operates strictly on audio files you supply from your own device, and transient uploaded audio is deleted after processing. Google Play handles purchase billing and refunds; include your Google Play order ID if you email support about a credit pack.",
+        ],
+      ],
+      links: [
+        { label: "Read Karaoke Credits privacy disclosures", href: "/privacy#karaoke-credits" },
+      ],
+    },
+    {
       id: "account-deletion",
       title: "Request account deletion.",
       paragraphs: [
         "If you created a Floating Lyrics account, email floatinglyricsapp@gmail.com from the email address associated with that account. Use the subject Floating Lyrics account deletion and state that you want your account and associated personal data deleted.",
         "If you can no longer access that email address, explain this in your request so support can help verify account ownership. Do not send a password. Ask support to clarify any data that must be retained and the expected completion time.",
-        "Uninstalling the app is separate from deleting an account, and deleting an account does not automatically cancel an active Google Play subscription. Manage or cancel Floating Lyric Pro in Google Play Subscriptions, and read the privacy page for details on data handling, billing and deletion rights.",
+        [
+          "Uninstalling the app is separate from deleting an account. Deleting your account permanently removes your Firebase account and linked ",
+          { code: "karaokeCredits/{uid}" },
+          " credit wallet record (including any unused credits). Consumable Karaoke Credit packs are one-time purchases rather than recurring subscriptions, with Google Play handling billing and refunds. Read the privacy page for full details on data handling and deletion rights.",
+        ],
       ],
       links: [
         {

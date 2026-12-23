@@ -5,8 +5,8 @@ import { LyricsDemoProvider } from "@/components/LyricsDemo";
 
 // Actual playback and gestures are tested against browser media engines in check-demo.mjs.
 describe("Product experience", () => {
-  it("keeps the Play route and distinguishes the browser demo from Android", () => {
-    render(<Home />);
+  it("keeps the Play route, distinguishes the browser demo from Android, and discloses Karaoke Credits & .elrc without retired Pro copy", () => {
+    const { container } = render(<Home />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your lyrics.");
     for (const link of screen.getAllByRole("link", { name: /Get the app/ })) {
       expect(link).toHaveAttribute(
@@ -25,10 +25,22 @@ describe("Product experience", () => {
     ).toBe("/setup");
     expect(
       screen.getByText(
-        /built-in AI translation uses a verified account \(including Floating Lyric Pro\)/i,
+        /built-in AI translation uses a verified account.*anonymized shared cache for up to 90 days/i,
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/BYOK|API key|offline pronunciation/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Enhanced LRC \(\.elrc\) files enable smooth word-level karaoke sweep highlighting.*pay-per-use consumable Karaoke Credits.*no recurring subscription/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /local audio files you supply from your own device.*deleted after processing/i,
+      ),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(
+      /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|BYOK|API key|offline pronunciation|yt-dlp/i,
+    );
   });
   it("shows the lyric window by default without autoplay", () => {
     render(
