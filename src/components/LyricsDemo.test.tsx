@@ -57,4 +57,41 @@ describe("LyricsDemoProvider ergonomics", () => {
       screen.queryByRole("button", { name: "Minimize lyrics window to bubble" }),
     ).not.toBeInTheDocument();
   });
+
+  it("auto-minimizes to bubble on short compact viewports when expanded card would cover hero CTAs", async () => {
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 320 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 568 });
+
+    const { container } = render(
+      <LyricsDemoProvider>
+        <div className="hero-actions" />
+        <div id="experience">
+          <div className="scene-controls" />
+          <div className="product-stage" />
+        </div>
+      </LyricsDemoProvider>,
+    );
+
+    const actions = container.querySelector(".hero-actions")!;
+    vi.spyOn(actions, "getBoundingClientRect").mockReturnValue({
+      x: 16,
+      y: 360,
+      width: 288,
+      height: 80,
+      top: 360,
+      right: 304,
+      bottom: 440,
+      left: 16,
+      toJSON: () => ({}),
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Restore lyrics window" })).toBeInTheDocument();
+    });
+
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: originalHeight });
+  });
 });

@@ -161,14 +161,40 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
         ? v.left + (v.width - width) / 2
         : stage.left + stage.width / 2 - 10;
       const targetY = isCompact ? v.top + v.height - height - 12 : stage.top + 120;
-      place(
-        bounded({
-          x: targetX,
-          y: targetY,
-          width,
-          height,
-        }),
+      const controlsRect = document
+        .querySelector("#experience .scene-controls")
+        ?.getBoundingClientRect();
+      const actionsRect = document.querySelector(".hero-actions")?.getBoundingClientRect();
+      const protectedBottom = Math.max(
+        controlsRect && controlsRect.height > 0 ? controlsRect.bottom : 0,
+        actionsRect && actionsRect.height > 0 ? actionsRect.bottom : 0,
       );
+      if (isCompact && protectedBottom > 0 && protectedBottom + 8 > targetY) {
+        expanded.current = bounded({ x: targetX, y: targetY, width, height }, true, false);
+        modeRef.current = "bubble";
+        setMode("bubble");
+        place(
+          bounded(
+            {
+              x: v.left + v.width - 60,
+              y: v.top + v.height - 60,
+              width,
+              height,
+            },
+            true,
+            true,
+          ),
+        );
+      } else {
+        place(
+          bounded({
+            x: targetX,
+            y: targetY,
+            width,
+            height,
+          }),
+        );
+      }
     } else if (isSecondaryRoute) {
       const defaultExpanded = bounded(
         {

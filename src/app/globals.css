@@ -3936,3 +3936,60 @@ h3 {
     }
   }
 }
+
+@media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: #0b1210;
+    backdrop-filter: none;
+  }
+  .scene-controls {
+    background: #141f1c;
+    backdrop-filter: none;
+  }
+  .promo-play-button,
+  .promo-ended-overlay {
+    background: #0b1210;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --ink: #ffffff;
+    --muted: #d6e6de;
+    --line: #8ef2c0;
+    --green: #9af6c8;
+  }
+  .site-header {
+    background: #090f0d;
+    backdrop-filter: none;
+    border-bottom: 1.5px solid #8ef2c0;
+  }
+  .scene-controls {
+    background: #121c19;
+    backdrop-filter: none;
+    border: 1.5px solid #8ef2c0;
+  }
+  .promo-play-button,
+  .promo-next-button {
+    background: #090f0d;
+    backdrop-filter: none;
+    border-color: #9af6c8;
+  }
+  .m3e-card,
+  .promo-reel-card,
+  .journey-guides > a,
+  .article-toc,
+  .article-section pre,
+  .article-section a.article-link-pill {
+    border-color: #8ef2c0;
+  }
+  .m3e-card-body,
+  .article-hero .article-intro,
+  .article-section p,
+  .article-section ul,
+  .article-section ol,
+  .library-copy p:not(.eyebrow) {
+    color: #eff6f2;
+  }
+}
