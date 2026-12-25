@@ -88,7 +88,7 @@ export function PromoShowcase() {
     setPlaybackError(false);
     const video = videoRef.current;
     if (!video) return;
-    if (video.getAttribute("src") !== activeFilm.videoSrc) {
+    if (video.getAttribute("src") !== activeFilm.videoSrc || playbackError || video.error != null) {
       video.setAttribute("src", activeFilm.videoSrc);
       video.load();
     }

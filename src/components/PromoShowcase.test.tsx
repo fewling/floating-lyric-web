@@ -105,4 +105,27 @@ describe("PromoShowcase", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Next: 04 Lyric Stage/i })).toBeInTheDocument();
   });
+
+  it("recovers cleanly after a video load error by reloading and replaying on Retry film", () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const loadSpy = vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+
+    render(<PromoShowcase />);
+
+    // Start playback so video is engaged and src is set
+    fireEvent.click(screen.getByRole("button", { name: /Play Floating Lyrics — Launch Film/i }));
+    const video = document.querySelector("video") as HTMLVideoElement;
+    loadSpy.mockClear();
+    playSpy.mockClear();
+
+    // Simulate media failure -> alert overlay with Retry film button
+    fireEvent.error(video);
+    expect(screen.getByRole("alert")).toHaveTextContent(/couldn’t load right now/i);
+
+    // Clicking Retry film reloads the media element even though src matches, then replays
+    fireEvent.click(screen.getByRole("button", { name: /Retry film/i }));
+    expect(loadSpy).toHaveBeenCalledTimes(1);
+    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
 });
