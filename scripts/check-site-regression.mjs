@@ -204,6 +204,8 @@ async function collectAuditMetrics(page) {
       (nav) => !nav.getAttribute("aria-label") && !nav.getAttribute("aria-labelledby"),
     ).length;
 
+    const hasJsonLd = Boolean(document.querySelector('script[type="application/ld+json"]'));
+
     return {
       overflowX: document.documentElement.scrollWidth - window.innerWidth,
       cls: Number((window.__cls || 0).toFixed(4)),
@@ -212,6 +214,7 @@ async function collectAuditMetrics(page) {
       hasHeader: Boolean(document.querySelector("header")),
       hasMain: Boolean(document.querySelector("main#main")),
       hasFooter: Boolean(document.querySelector("footer")),
+      hasJsonLd,
       unlabeledNavs,
       imagesWithoutAltAttr,
       demoPositioned: demo?.getAttribute("data-positioned") === "true",
@@ -299,6 +302,7 @@ try {
           metrics.hasHeader && metrics.hasMain && metrics.hasFooter,
           `[${label}] Missing landmark`,
         );
+        assert.ok(metrics.hasJsonLd, `[${label}] Missing JSON-LD structured data`);
         assert.equal(metrics.unlabeledNavs, 0, `[${label}] Unlabeled <nav> landmark found`);
         assert.deepEqual(
           metrics.imagesWithoutAltAttr,
@@ -429,8 +433,101 @@ try {
     await ctx.close();
   }
 
+  // 4. Wave 5 edge-case guards: 320x568 tiny mobile, 200% enlarged text, and Dark High Contrast
+  {
+    const ctx = await browser.newContext({
+      viewport: { width: 320, height: 568 },
+      isMobile: true,
+      hasTouch: true,
+      colorScheme: "dark",
+    });
+    const page = await ctx.newPage();
+    await page.goto(server.baseUrl + "/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(250);
+    const tiny = await page.evaluate(() => {
+      const demo = document.querySelector(".live-lyrics");
+      const icon = document.querySelector("header .app-icon");
+      return {
+        overflowX: document.documentElement.scrollWidth - window.innerWidth,
+        isBubble: demo?.classList.contains("demo-bubble") ?? false,
+        headerIconLoaded: Boolean(icon && icon.complete && icon.naturalWidth > 0),
+      };
+    });
+    assert.ok(tiny.overflowX <= 0, `320x568 horizontal overflow: ${tiny.overflowX}px`);
+    assert.equal(
+      tiny.isBubble,
+      true,
+      "320x568 short mobile must auto-minimize demo to clear hero CTAs",
+    );
+    assert.equal(tiny.headerIconLoaded, true, "Header AppIcon must load eagerly on first paint");
+    await ctx.close();
+  }
+
+  {
+    const ctx = await browser.newContext({
+      viewport: { width: 375, height: 812 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        document.documentElement.style.fontSize = "32px";
+      });
+    });
+    await page.goto(server.baseUrl + "/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(250);
+    const zoomed = await page.evaluate(() => ({
+      overflowX: document.documentElement.scrollWidth - window.innerWidth,
+      isBubble: document.querySelector(".live-lyrics")?.classList.contains("demo-bubble") ?? false,
+    }));
+    assert.ok(zoomed.overflowX <= 0, `200% zoom mobile overflow: ${zoomed.overflowX}px`);
+    assert.equal(
+      zoomed.isBubble,
+      true,
+      "200% zoom mobile must auto-minimize demo to clear hero CTAs",
+    );
+    await ctx.close();
+  }
+
+  {
+    const ctx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      colorScheme: "dark",
+    });
+    const page = await ctx.newPage();
+    await page.emulateMedia({ colorScheme: "dark", contrast: "more" });
+    await page.goto(server.baseUrl + "/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(200);
+    const hc = await page.evaluate(() => {
+      const header = getComputedStyle(document.querySelector(".site-header"));
+      const controls = getComputedStyle(document.querySelector(".scene-controls"));
+      return {
+        headerBg: header.backgroundColor,
+        headerBlur: header.backdropFilter,
+        controlsBg: controls.backgroundColor,
+        controlsBlur: controls.backdropFilter,
+      };
+    });
+    assert.ok(
+      !hc.headerBg.startsWith("rgba("),
+      `Dark high-contrast header must be opaque, got ${hc.headerBg}`,
+    );
+    assert.equal(hc.headerBlur, "none", "Dark high-contrast header must disable backdrop blur");
+    assert.ok(
+      !hc.controlsBg.startsWith("rgba("),
+      `Dark high-contrast scene controls must be opaque, got ${hc.controlsBg}`,
+    );
+    assert.equal(
+      hc.controlsBlur,
+      "none",
+      "Dark high-contrast scene controls must disable backdrop blur",
+    );
+    await ctx.close();
+  }
+
   console.log(
-    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + reduced-motion + demo ergonomics.`,
+    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + reduced-motion + demo ergonomics + 320px/200%/Dark-HC edge cases.`,
   );
 } finally {
   await browser.close();
