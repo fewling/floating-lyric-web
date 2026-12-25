@@ -1,0 +1,438 @@
+// Deterministic Playwright visual, layout, CLS, media, and accessibility regression suite.
+// Runs against the exported static production site (`out/`).
+// Usage: pnpm build && pnpm test:e2e
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const ROUTES = ["/", "/setup/", "/lrc/", "/privacy/", "/support/"];
+const VIEWPORTS = [
+  { name: "desktop", width: 1440, height: 900, isMobile: false, hasTouch: false },
+  { name: "tablet", width: 768, height: 1024, isMobile: false, hasTouch: true },
+  { name: "mobile", width: 375, height: 812, isMobile: true, hasTouch: true },
+];
+const COLOR_SCHEMES = ["light", "dark"];
+const MAX_CLS = 0.01;
+
+function resolveChromiumExecutable() {
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH) {
+    return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  }
+  const defaultPath = chromium.executablePath();
+  if (defaultPath && fs.existsSync(defaultPath)) {
+    return defaultPath;
+  }
+  // Fallback for local dev machines with an existing ms-playwright Chromium revision.
+  const localAppData = process.env.LOCALAPPDATA;
+  if (localAppData) {
+    const msPw = path.join(localAppData, "ms-playwright");
+    if (fs.existsSync(msPw)) {
+      const dirs = fs
+        .readdirSync(msPw)
+        .filter((entry) => entry.startsWith("chromium-"))
+        .sort()
+        .reverse();
+      for (const dir of dirs) {
+        for (const rel of ["chrome-win64/chrome.exe", "chrome-win/chrome.exe"]) {
+          const candidate = path.join(msPw, dir, rel);
+          if (fs.existsSync(candidate)) return candidate;
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+async function startPreviewServer() {
+  if (process.env.BASE_URL) {
+    return { baseUrl: process.env.BASE_URL, stop: async () => {} };
+  }
+  const outIndex = path.resolve("out", "index.html");
+  assert.ok(
+    fs.existsSync(outIndex),
+    "Static export missing at out/index.html — run `pnpm build` first.",
+  );
+
+  const port = Number(process.env.PORT || 4397);
+  const child = spawn(process.execPath, ["scripts/preview-export.mjs"], {
+    env: { ...process.env, PORT: String(port) },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const ready = new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      reject(new Error(`Preview server did not start within 10s on port ${port}`));
+    }, 10000);
+    child.stdout.on("data", (chunk) => {
+      if (String(chunk).includes("Preview:")) {
+        clearTimeout(timeout);
+        resolve(undefined);
+      }
+    });
+    child.on("exit", (code) => {
+      clearTimeout(timeout);
+      reject(new Error(`Preview server exited early with code ${code}`));
+    });
+  });
+
+  await ready;
+  return {
+    baseUrl,
+    stop: async () => {
+      if (!child.killed) {
+        child.kill("SIGTERM");
+      }
+    },
+  };
+}
+
+async function collectAuditMetrics(page) {
+  return page.evaluate(() => {
+    function parseRgb(str) {
+      const match = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+      if (!match) return null;
+      return {
+        r: Number(match[1]),
+        g: Number(match[2]),
+        b: Number(match[3]),
+        a: match[4] !== undefined ? Number(match[4]) : 1,
+      };
+    }
+    function luminance({ r, g, b }) {
+      const [R, G, B] = [r, g, b].map((channel) => {
+        const v = channel / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    }
+    function blend(fg, bg) {
+      const alpha = fg.a;
+      return {
+        r: Math.round(fg.r * alpha + bg.r * (1 - alpha)),
+        g: Math.round(fg.g * alpha + bg.g * (1 - alpha)),
+        b: Math.round(fg.b * alpha + bg.b * (1 - alpha)),
+        a: 1,
+      };
+    }
+    function effectiveBg(el) {
+      const chain = [];
+      let current = el;
+      while (current && current.nodeType === 1) {
+        const bg = parseRgb(getComputedStyle(current).backgroundColor);
+        if (bg && bg.a > 0) chain.push(bg);
+        current = current.parentElement;
+      }
+      let result = { r: 255, g: 255, b: 255, a: 1 };
+      for (let i = chain.length - 1; i >= 0; i -= 1) {
+        result = blend(chain[i], result);
+      }
+      return result;
+    }
+
+    const lowContrast = [];
+    const seen = new Set();
+    for (const el of document.querySelectorAll(
+      "p, a, button, span, h1, h2, h3, li, summary, label",
+    )) {
+      if (el.classList.contains("sr-only") || el.closest(".sr-only")) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const text = Array.from(el.childNodes)
+        .filter((node) => node.nodeType === 3)
+        .map((node) => node.textContent?.trim() ?? "")
+        .join(" ")
+        .trim();
+      if (text.length < 2) continue;
+      const style = getComputedStyle(el);
+      if (style.visibility === "hidden" || parseFloat(style.opacity) === 0) continue;
+      const fgRaw = parseRgb(style.color);
+      if (!fgRaw) continue;
+      const bg = effectiveBg(el);
+      const fg = fgRaw.a < 1 ? blend(fgRaw, bg) : fgRaw;
+      const l1 = Math.max(luminance(fg), luminance(bg));
+      const l2 = Math.min(luminance(fg), luminance(bg));
+      const ratio = (l1 + 0.05) / (l2 + 0.05);
+      const fontSize = parseFloat(style.fontSize);
+      const fontWeight = parseFloat(style.fontWeight) || 400;
+      const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+      const minRequired = isLarge ? 3.0 : 4.5;
+      if (ratio < minRequired) {
+        const key = `${el.tagName}.${el.className}:${style.color}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          lowContrast.push({
+            selector: `${el.tagName.toLowerCase()}.${String(el.className).trim()}`,
+            text: text.slice(0, 32),
+            ratio: Number(ratio.toFixed(2)),
+            minRequired,
+            fg: style.color,
+            bg: `rgb(${bg.r}, ${bg.g}, ${bg.b})`,
+          });
+        }
+      }
+    }
+
+    const demo = document.querySelector(".live-lyrics");
+    const demoRect = demo ? demo.getBoundingClientRect() : null;
+    const tabs = document.querySelector(".scene-controls");
+    const tabsRect = tabs ? tabs.getBoundingClientRect() : null;
+    const tabOverlapPx =
+      demoRect && tabsRect
+        ? Math.max(
+            0,
+            Math.min(demoRect.right, tabsRect.right) - Math.max(demoRect.left, tabsRect.left),
+          ) *
+          Math.max(
+            0,
+            Math.min(demoRect.bottom, tabsRect.bottom) - Math.max(demoRect.top, tabsRect.top),
+          )
+        : 0;
+
+    const ids = Array.from(document.querySelectorAll("[id]")).map((el) => el.id);
+    const internalLinks = Array.from(document.querySelectorAll("a[href]"))
+      .map((a) => a.getAttribute("href"))
+      .filter((href) => Boolean(href && (href.startsWith("/") || href.startsWith("#"))));
+
+    const imagesWithoutAltAttr = Array.from(document.querySelectorAll("img"))
+      .filter((img) => !img.hasAttribute("alt"))
+      .map((img) => img.getAttribute("src"));
+
+    const unlabeledNavs = Array.from(document.querySelectorAll("nav")).filter(
+      (nav) => !nav.getAttribute("aria-label") && !nav.getAttribute("aria-labelledby"),
+    ).length;
+
+    return {
+      overflowX: document.documentElement.scrollWidth - window.innerWidth,
+      cls: Number((window.__cls || 0).toFixed(4)),
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      h1Count: document.querySelectorAll("h1").length,
+      hasHeader: Boolean(document.querySelector("header")),
+      hasMain: Boolean(document.querySelector("main#main")),
+      hasFooter: Boolean(document.querySelector("footer")),
+      unlabeledNavs,
+      imagesWithoutAltAttr,
+      demoPositioned: demo?.getAttribute("data-positioned") === "true",
+      demoIsBubble: demo?.classList.contains("demo-bubble") ?? false,
+      tabOverlapPx: Math.round(tabOverlapPx),
+      ids,
+      internalLinks,
+      lowContrast,
+    };
+  });
+}
+
+const server = await startPreviewServer();
+const executablePath = resolveChromiumExecutable();
+const browser = await chromium.launch({
+  headless: true,
+  ...(executablePath ? { executablePath } : {}),
+});
+
+try {
+  // 1. Collect all anchors per route first
+  const anchorsByRoute = new Map();
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    for (const route of ROUTES) {
+      await page.goto(server.baseUrl + route, { waitUntil: "networkidle" });
+      const ids = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("[id]")).map((el) => el.id),
+      );
+      anchorsByRoute.set(route, new Set(ids));
+    }
+    await ctx.close();
+  }
+
+  // 2. Matrix check: 5 routes x 3 viewports x 2 color schemes
+  let passedChecks = 0;
+  for (const colorScheme of COLOR_SCHEMES) {
+    for (const vp of VIEWPORTS) {
+      const ctx = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        isMobile: vp.isMobile,
+        hasTouch: vp.hasTouch,
+        colorScheme,
+      });
+      const page = await ctx.newPage();
+      const pageErrors = [];
+      page.on("pageerror", (error) => pageErrors.push(error.message));
+
+      await page.addInitScript(() => {
+        window.__cls = 0;
+        try {
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              if (!entry.hadRecentInput) window.__cls += entry.value;
+            }
+          }).observe({ type: "layout-shift", buffered: true });
+        } catch {
+          // Ignore unsupported browser environments.
+        }
+      });
+
+      for (const route of ROUTES) {
+        pageErrors.length = 0;
+        await page.goto(server.baseUrl + route, { waitUntil: "networkidle" });
+        await page.waitForTimeout(250);
+        const metrics = await collectAuditMetrics(page);
+        const label = `${colorScheme} ${vp.name} (${vp.width}x${vp.height}) ${route}`;
+
+        assert.deepEqual(pageErrors, [], `[${label}] Unexpected pageerror(s)`);
+        assert.ok(
+          metrics.overflowX <= 0,
+          `[${label}] Horizontal overflow detected: ${metrics.overflowX}px`,
+        );
+        assert.ok(
+          metrics.cls <= MAX_CLS,
+          `[${label}] CLS exceeded threshold (${MAX_CLS}): ${metrics.cls}`,
+        );
+        assert.equal(
+          metrics.h1Count,
+          1,
+          `[${label}] Expected exactly 1 <h1>, got ${metrics.h1Count}`,
+        );
+        assert.ok(
+          metrics.hasHeader && metrics.hasMain && metrics.hasFooter,
+          `[${label}] Missing landmark`,
+        );
+        assert.equal(metrics.unlabeledNavs, 0, `[${label}] Unlabeled <nav> landmark found`);
+        assert.deepEqual(
+          metrics.imagesWithoutAltAttr,
+          [],
+          `[${label}] Images missing alt attribute`,
+        );
+        assert.deepEqual(
+          metrics.lowContrast,
+          [],
+          `[${label}] WCAG AA contrast violation(s): ${JSON.stringify(metrics.lowContrast)}`,
+        );
+
+        if (colorScheme === "dark") {
+          assert.equal(
+            metrics.bodyBg,
+            "rgb(13, 20, 18)",
+            `[${label}] Dark mode canvas expected rgb(13, 20, 18), got ${metrics.bodyBg}`,
+          );
+        } else {
+          assert.equal(
+            metrics.bodyBg,
+            "rgb(250, 250, 248)",
+            `[${label}] Light mode canvas expected rgb(250, 250, 248), got ${metrics.bodyBg}`,
+          );
+        }
+
+        // Verify Floating Lyrics Demo positioning & non-occlusion invariants
+        assert.ok(metrics.demoPositioned, `[${label}] Floating lyrics demo was not positioned`);
+        if (route === "/") {
+          assert.equal(metrics.demoIsBubble, false, `[${label}] Home demo should start expanded`);
+          assert.equal(
+            metrics.tabOverlapPx,
+            0,
+            `[${label}] Floating demo overlaps Reading/Browsing/Listening tabs (${metrics.tabOverlapPx}px²)`,
+          );
+        } else {
+          assert.equal(
+            metrics.demoIsBubble,
+            true,
+            `[${label}] Secondary route should start with demo minimized to bubble`,
+          );
+        }
+
+        // Verify all internal hash anchors resolve
+        for (const href of metrics.internalLinks) {
+          if (href.startsWith("#")) {
+            const id = href.slice(1);
+            if (id) {
+              assert.ok(
+                anchorsByRoute.get(route)?.has(id),
+                `[${label}] Broken same-page anchor ${href}`,
+              );
+            }
+          } else if (href.includes("#")) {
+            const [targetPath, id] = href.split("#");
+            const normalized = targetPath.endsWith("/") ? targetPath : `${targetPath}/`;
+            assert.ok(
+              anchorsByRoute.get(normalized)?.has(id),
+              `[${label}] Broken cross-page anchor ${href}`,
+            );
+          }
+        }
+
+        passedChecks += 1;
+      }
+
+      await ctx.close();
+    }
+  }
+
+  // 3. Interactive Cinetic Studio 6-Film Showcase + Demo Minimize + Reduced Motion checks
+  {
+    const ctx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: "reduce",
+    });
+    const page = await ctx.newPage();
+    await page.goto(server.baseUrl + "/", { waitUntil: "networkidle" });
+    await page.locator("#films").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+
+    // Reduced-motion notice visible before play
+    await page.getByText(/Reduced motion is on/i).waitFor({ state: "visible" });
+
+    // Verify all 6 posters loaded at 16:9 (1280x720) & video is lazy + playsInline + paused
+    const filmState = await page.evaluate(() => {
+      const video = document.querySelector(".promo-video");
+      const thumbs = Array.from(document.querySelectorAll(".promo-reel-thumb img"));
+      return {
+        preload: video?.getAttribute("preload"),
+        playsInline: video?.playsInline ?? false,
+        autoplay: video?.hasAttribute("autoplay") ?? false,
+        paused: video?.paused ?? false,
+        posterCount: thumbs.length,
+        allPostersLoaded: thumbs.every(
+          (img) => img.complete && img.naturalWidth === 1280 && img.naturalHeight === 720,
+        ),
+      };
+    });
+    assert.equal(filmState.preload, "none", "Promo video must use preload='none'");
+    assert.equal(filmState.playsInline, true, "Promo video must set playsInline");
+    assert.equal(filmState.autoplay, false, "Promo video must not autoplay");
+    assert.equal(filmState.paused, true, "Promo video must start paused");
+    assert.equal(filmState.posterCount, 6, "Expected all 6 Cinetic Studio film posters");
+    assert.equal(
+      filmState.allPostersLoaded,
+      true,
+      "All 6 film posters must load cleanly at 1280x720",
+    );
+
+    // Switching all 6 films never autoplays
+    const cards = page.locator(".promo-reel-card");
+    for (let i = 0; i < 6; i += 1) {
+      await cards.nth(i).click();
+      const paused = await page.evaluate(() => document.querySelector(".promo-video")?.paused);
+      assert.equal(paused, true, `Switching to film ${i + 1} must not autoplay`);
+    }
+
+    // Pressing Play on a film automatically minimizes the floating lyrics demo to bubble
+    await page.locator(".promo-play-button").click();
+    await page.getByRole("button", { name: "Restore lyrics window" }).waitFor({ state: "visible" });
+
+    // Restoring and clicking 1-tap titlebar minimize collapses cleanly back to bubble
+    await page.getByRole("button", { name: "Restore lyrics window" }).click();
+    await page.getByRole("button", { name: "Minimize lyrics window to bubble" }).click();
+    await page.getByRole("button", { name: "Restore lyrics window" }).waitFor({ state: "visible" });
+
+    await ctx.close();
+  }
+
+  console.log(
+    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + reduced-motion + demo ergonomics.`,
+  );
+} finally {
+  await browser.close();
+  await server.stop();
+}
