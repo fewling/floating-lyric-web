@@ -4,6 +4,7 @@ import { SITE } from "@/content/site";
 import { Arrow, AppIcon, Download, QrHandoff } from "@/components/SiteChrome";
 import { ProductScene } from "@/components/ProductScene";
 import { DemoStart } from "@/components/LyricsDemo";
+import { PromoShowcase } from "@/components/PromoShowcase";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
             <br />
             <span>{home.title[1]}</span>
           </h1>
+          <p className="hero-intro">{home.intro}</p>
           <div className="hero-actions">
             <div className="journey-action">
               <DemoStart descriptionId="demo-audio-source" />
@@ -26,9 +28,38 @@ export default function Home() {
               <p id="app-audio-source">Uses your music player</p>
             </div>
           </div>
+          <a className="hero-film-jump text-link" href="#films">
+            {home.watchFilms}
+            <Arrow />
+          </a>
         </div>
         <ProductScene />
       </section>
+
+      <PromoShowcase />
+
+      <section
+        className="m3e-showcase section-wrap"
+        id="features"
+        aria-labelledby="features-heading"
+      >
+        <div className="m3e-showcase-header">
+          <p className="eyebrow">{home.showcase.eyebrow}</p>
+          <h2 id="features-heading">{home.showcase.title}</h2>
+          <p className="m3e-showcase-intro">{home.showcase.intro}</p>
+        </div>
+        <div className="m3e-grid">
+          {home.showcase.cards.map((card) => (
+            <article key={card.title} className="m3e-card">
+              <p className="m3e-card-badge">{card.badge}</p>
+              <h3>{card.title}</h3>
+              <p className="m3e-card-body">{card.body}</p>
+              <p className="m3e-card-meta">{card.meta}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section className="library-band section-wrap">
         <div className="library-copy">
           <p className="eyebrow">{home.library.eyebrow}</p>
@@ -46,13 +77,13 @@ export default function Home() {
                 ♫
               </span>
               {home.library.filename}
-              <span className="file-type">LRC</span>
+              <span className="file-type">ELRC</span>
             </div>
             <div className="file-lines">
-              {home.library.lines.map((line, i) => (
-                <p key={line} className={i === 1 ? "file-highlight" : ""}>
-                  <span>{line.slice(0, 10)}</span>
-                  {line.slice(10)}
+              {home.library.lines.map((line) => (
+                <p key={line.stamp} className={line.highlight ? "file-highlight" : ""}>
+                  <span>{line.stamp}</span>
+                  {line.text}
                 </p>
               ))}
             </div>
@@ -62,6 +93,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+
       <nav className="journey-guides section-wrap" aria-label="App guides">
         {home.guides.map((guide) => (
           <Link key={guide.href} href={guide.href}>
@@ -73,6 +105,7 @@ export default function Home() {
           </Link>
         ))}
       </nav>
+
       <section className="faq-section section-wrap" id="questions">
         <h2>{home.faqTitle}</h2>
         <div className="faq-list">
@@ -91,6 +124,7 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
       <section className="final-download" id="download">
         <AppIcon size={64} />
         <h2>{home.final.title}</h2>
@@ -100,6 +134,7 @@ export default function Home() {
           <QrHandoff />
         </details>
       </section>
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

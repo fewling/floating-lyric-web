@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import SetupPage from "./setup/page";
 
 const RETIRED_PRO_AND_FEATURE_PATTERN =
-  /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|active Google Play subscription|rather than a word-by-word karaoke effect|BYOK|API key|Android Keystore|offline pronunciation|Romanization|Pinyin|Romaji|yt-dlp|camera.*auto-hide|game.*auto-hide/i;
+  /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|active Google Play subscription|rather than a word-by-word karaoke effect|BYOK|API key|Android Keystore|offline pronunciation|Romanization|Pinyin|Romaji|Visual Script|yt-dlp|camera.*auto-hide|game.*auto-hide/i;
 
 function expectNoRetiredDisclosures(container: HTMLElement) {
   expect(container.textContent).not.toMatch(RETIRED_PRO_AND_FEATURE_PATTERN);
@@ -23,9 +23,15 @@ test("setup explains both Android permissions, .elrc sweep, and offers the impor
     "href",
     "/lrc",
   );
-  const updatedTime = screen.getByText("December 23, 2026");
+  expect(screen.getByText(/Live Overlay Preview/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/Now Playing widget/i).length).toBeGreaterThanOrEqual(1);
+  expect(screen.getByText(/automatically restores your floating overlay/i)).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { level: 2, name: "OEM Health Troubleshooter" }),
+  ).toBeInTheDocument();
+  const updatedTime = screen.getByText("December 25, 2026");
   expect(updatedTime.tagName).toBe("TIME");
-  expect(updatedTime).toHaveAttribute("datetime", "2026-12-23");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-25");
   expectNoRetiredDisclosures(container);
 });
 
@@ -44,12 +50,13 @@ test("LRC guide covers standard .lrc, Enhanced LRC (.elrc) sweep, import/export,
   expect(
     screen.getByText(/Android share sheet, or pasted directly from your clipboard/i),
   ).toBeInTheDocument();
-  expect(screen.getByText(/lossless export/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/lossless export/i).length).toBeGreaterThanOrEqual(1);
+  expect(screen.getByText(/Shift-JIS/i)).toBeInTheDocument();
   expect(screen.getByText(/timing offset adjustment/i)).toBeInTheDocument();
   expect(screen.getByText(/<00:00\.000>The/i)).toBeInTheDocument();
-  const updatedTime = screen.getByText("December 23, 2026");
+  const updatedTime = screen.getByText("December 25, 2026");
   expect(updatedTime.tagName).toBe("TIME");
-  expect(updatedTime).toHaveAttribute("datetime", "2026-12-23");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-25");
   expectNoRetiredDisclosures(container);
 });
 
