@@ -96,7 +96,7 @@ export const setupArticle: Article = {
         "Synchronized lyrics use timestamps to follow playback position. Standard .lrc files highlight the current lyric line, while Enhanced LRC (.elrc) files and Karaoke Studio Audio Sync enable word-level karaoke sweep highlighting by default in both the overlay and Lyric Stage. A matching timed lyric file is needed for the song and recording.",
         "Online lyric lookup can vary by track or return a different recording. Open the unified Lyrics Hub to import your own .elrc, .lrc, or .txt lyrics whenever you want an exact match.",
       ],
-      links: [{ label: "Import your LRC files", href: "/lrc" }],
+      links: [{ label: "Import your LRC files", href: "/lrc/" }],
     },
     {
       id: "oem-health",
@@ -154,7 +154,7 @@ export const setupArticle: Article = {
           " run the 5-check OEM Health Troubleshooter in Settings to review your phone’s battery and background-app restrictions. Settings differ by phone.",
         ],
       ],
-      links: [{ label: "Get help with your setup", href: "/support" }],
+      links: [{ label: "Get help with your setup", href: "/support/" }],
     },
     {
       id: "appearance",
@@ -271,7 +271,7 @@ export const lrcArticle: Article = {
       links: [
         {
           label: "How Karaoke Studio Audio Sync handles local audio",
-          href: "/privacy#audio-alignment",
+          href: "/privacy/#audio-alignment",
         },
       ],
     },
@@ -323,7 +323,7 @@ export const lrcArticle: Article = {
         ["Pick your file—or paste your lyrics directly—and wait for importing to finish."],
         "Play the matching song in your music app. Confirm the detected title and artist, and verify that line or word-level karaoke sweep follows playback.",
       ],
-      links: [{ label: "Check Android permissions", href: "/setup" }],
+      links: [{ label: "Check Android permissions", href: "/setup/" }],
     },
     {
       id: "matching",
@@ -339,7 +339,7 @@ export const lrcArticle: Article = {
         "If the file imports but does not appear for a song, compare its title and artist tags or filename with the detected playback information. For untimed text, you can add timestamps manually or align it against your own local audio file with Karaoke Studio Audio Sync.",
       ],
       links: [
-        { label: "Ask for import help", href: "/support" },
+        { label: "Ask for import help", href: "/support/" },
         { label: "Explore Floating Lyrics", href: "/" },
       ],
     },
@@ -379,7 +379,7 @@ export const privacyArticle: Article = {
         "Notification access allows the app to detect music playback information. Display-over-other-apps permission allows a lyrics window to remain visible over another app. Android controls both permissions, and you can review or revoke them in your phone’s settings.",
         "Revoking access can prevent music detection or stop the lyrics window from appearing. The setup guide explains why each permission is requested.",
       ],
-      links: [{ label: "Understand setup permissions", href: "/setup" }],
+      links: [{ label: "Understand setup permissions", href: "/setup/" }],
     },
     {
       id: "translation-cache",
@@ -435,7 +435,7 @@ export const privacyArticle: Article = {
           " Floating Lyrics never collects or stores your payment card or billing credentials.",
         ],
       ],
-      links: [{ label: "Public Release Mirror & downloads", href: "/support#downloads" }],
+      links: [{ label: "Public Release Mirror & downloads", href: "/support/#downloads" }],
     },
     {
       id: "audio-alignment",
@@ -478,7 +478,7 @@ export const privacyArticle: Article = {
         ],
       ],
       links: [
-        { label: "Account deletion and support", href: "/support#account-deletion" },
+        { label: "Account deletion and support", href: "/support/#account-deletion" },
         {
           label: "Email a privacy question",
           href: `mailto:${supportEmail}?subject=Floating%20Lyrics%20privacy%20question`,
@@ -506,8 +506,8 @@ export const supportArticle: Article = {
         "For a missing lyrics window or music detection problem, begin with Android permissions and playback setup. For your own lyric collection, the LRC guide covers standard .lrc and word-level .elrc formats, importing, lossless export, timing offset adjustment, and matching.",
       ],
       links: [
-        { label: "Set up your lyrics window", href: "/setup" },
-        { label: "Import LRC & .elrc files", href: "/lrc" },
+        { label: "Set up your lyrics window", href: "/setup/" },
+        { label: "Import LRC & .elrc files", href: "/lrc/" },
       ],
     },
     {
@@ -536,7 +536,7 @@ export const supportArticle: Article = {
         ],
       ],
       links: [
-        { label: "Read Karaoke Credits privacy disclosures", href: "/privacy#karaoke-credits" },
+        { label: "Read Karaoke Credits privacy disclosures", href: "/privacy/#karaoke-credits" },
       ],
     },
     {
@@ -556,7 +556,7 @@ export const supportArticle: Article = {
           label: "Email an account deletion request",
           href: `mailto:${supportEmail}?subject=Floating%20Lyrics%20account%20deletion`,
         },
-        { label: "Read privacy information", href: "/privacy" },
+        { label: "Read privacy information", href: "/privacy/" },
       ],
     },
     {

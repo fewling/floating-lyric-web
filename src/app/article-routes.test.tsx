@@ -19,10 +19,12 @@ test("setup explains both Android permissions, .elrc sweep, and offers the impor
   expect(
     screen.getByText(/Enhanced LRC \(\.elrc\) files.*word-level karaoke sweep highlighting/i),
   ).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Import your LRC files" })).toHaveAttribute(
-    "href",
-    "/lrc",
-  );
+  expect(
+    screen
+      .getByRole("link", { name: "Import your LRC files" })
+      .getAttribute("href")
+      ?.replace(/\/$/, ""),
+  ).toBe("/lrc");
   expect(screen.getByText(/Live Overlay Preview/i)).toBeInTheDocument();
   expect(screen.getAllByText(/Now Playing widget/i).length).toBeGreaterThanOrEqual(1);
   expect(screen.getByText(/automatically restores your floating overlay/i)).toBeInTheDocument();
@@ -139,4 +141,23 @@ test("support page covers Karaoke Credits billing and account deletion without r
   expect(updatedTime.tagName).toBe("TIME");
   expect(updatedTime).toHaveAttribute("datetime", "2026-12-23");
   expectNoRetiredDisclosures(container);
+});
+
+test("all internal guide links declare canonical trailing-slash paths and render as M3E pills", async () => {
+  const { setupArticle, lrcArticle, privacyArticle, supportArticle } =
+    await import("@/content/articles");
+  for (const article of [setupArticle, lrcArticle, privacyArticle, supportArticle]) {
+    for (const section of article.sections) {
+      for (const link of section.links ?? []) {
+        if (link.href.startsWith("/") && !link.download) {
+          const [pathname] = link.href.split("#");
+          expect(pathname.endsWith("/")).toBe(true);
+        }
+      }
+    }
+  }
+
+  const { container } = render(<SetupPage />);
+  const pills = container.querySelectorAll(".article-links a.article-link-pill");
+  expect(pills.length).toBeGreaterThanOrEqual(3);
 });
