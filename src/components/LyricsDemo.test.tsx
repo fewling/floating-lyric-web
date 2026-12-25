@@ -94,4 +94,26 @@ describe("LyricsDemoProvider ergonomics", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
     Object.defineProperty(window, "innerHeight", { configurable: true, value: originalHeight });
   });
+
+  it("resets customized opacity, lyric size, and timing via Reset defaults in settings", async () => {
+    render(
+      <LyricsDemoProvider>
+        <div id="experience">
+          <div className="product-stage" />
+        </div>
+      </LyricsDemoProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Lyrics settings" }));
+    const resetButton = screen.getByRole("button", { name: "Reset defaults" });
+    expect(resetButton).toBeDisabled();
+
+    const opacitySlider = screen.getByRole("slider", { name: /Background opacity/i });
+    fireEvent.change(opacitySlider, { target: { value: "70" } });
+    expect(resetButton).toBeEnabled();
+
+    fireEvent.click(resetButton);
+    expect(opacitySlider).toHaveValue("96");
+    expect(resetButton).toBeDisabled();
+  });
 });

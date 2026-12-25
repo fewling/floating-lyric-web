@@ -3512,7 +3512,7 @@ h3 {
   border: 1px solid rgba(6, 100, 71, 0.12);
 }
 
-.article-section a.article-link-pill {
+a.article-link-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3531,7 +3531,7 @@ h3 {
     border-color 150ms ease-out;
 }
 
-.article-section a.article-link-pill:hover {
+a.article-link-pill:hover {
   background: var(--surface-high);
   border-color: var(--green);
   color: var(--on-primary-container);
@@ -3900,13 +3900,13 @@ h3 {
     color: #b9edce;
   }
 
-  .article-section a.article-link-pill {
+  a.article-link-pill {
     background: var(--surface-container);
     border-color: #2f493f;
     color: var(--green);
   }
 
-  .article-section a.article-link-pill:hover {
+  a.article-link-pill:hover {
     background: var(--surface-high);
     border-color: var(--green);
     color: #eff6f2;
@@ -3981,7 +3981,7 @@ h3 {
   .journey-guides > a,
   .article-toc,
   .article-section pre,
-  .article-section a.article-link-pill {
+  a.article-link-pill {
     border-color: #8ef2c0;
   }
   .m3e-card-body,
@@ -3991,5 +3991,159 @@ h3 {
   .article-section ol,
   .library-copy p:not(.eyebrow) {
     color: #eff6f2;
+  }
+}
+
+/* Wave 6: Active-route nav states, solid mobile drawer, and M3E 404 page */
+.desktop-nav a {
+  padding: 8px 12px;
+  border-radius: 999px;
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out;
+}
+
+.desktop-nav a[aria-current="page"] {
+  background: var(--surface-container);
+  color: var(--on-primary-container);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .mobile-nav nav {
+    background: var(--white);
+    padding: 8px;
+    width: 210px;
+    border-radius: 20px;
+    box-shadow: 0 18px 42px rgba(15, 31, 25, 0.16);
+    gap: 2px;
+  }
+  .mobile-nav nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+  .mobile-nav nav a[aria-current="page"] {
+    background: var(--surface-high);
+    color: var(--on-primary-container);
+    font-weight: 600;
+  }
+}
+
+.not-found-page {
+  padding-top: 84px;
+  padding-bottom: 104px;
+}
+
+.not-found-card {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 40px;
+  border-radius: 30px;
+  background: var(--surface-low);
+  border: 1px solid #dfe5df;
+}
+
+.not-found-card .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-container);
+  color: var(--on-primary-container);
+  border: 1px solid rgba(6, 100, 71, 0.14);
+  font-size: 0.875rem;
+}
+
+.not-found-card h1 {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  margin-top: 6px;
+}
+
+.not-found-intro {
+  margin-top: 18px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 36rem;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.not-found-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #13221d;
+  color: #f4faf6;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.not-found-primary:hover {
+  background: var(--green);
+}
+
+.not-found-primary svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 760px) {
+  .not-found-page {
+    padding-top: 40px;
+    padding-bottom: 64px;
+  }
+  .not-found-card {
+    padding: 26px 22px;
+    border-radius: 24px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .desktop-nav a[aria-current="page"] {
+    background: var(--surface-container);
+    color: var(--on-primary-container);
+  }
+  .mobile-nav nav {
+    background: #141f1c;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  }
+  .mobile-nav nav a[aria-current="page"] {
+    background: var(--surface-high);
+    color: var(--on-primary-container);
+  }
+  .not-found-card {
+    background: var(--surface-low);
+    border-color: #263832;
+  }
+  .not-found-card .eyebrow {
+    border-color: rgba(185, 237, 206, 0.2);
+  }
+  .not-found-primary {
+    background: #b9edce;
+    color: #092219;
+  }
+  .not-found-primary:hover {
+    background: #d2f6e1;
+  }
+}
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  .not-found-card,
+  .mobile-nav nav {
+    border-color: #8ef2c0;
   }
 }
