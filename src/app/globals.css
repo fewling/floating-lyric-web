@@ -1035,10 +1035,17 @@ h1 span {
 .faq-list summary span {
   font-size: 1.5rem;
   font-weight: 300;
-  color: #67676d;
+  color: #565c59;
+  flex: none;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .faq-list details[open] summary span {
   transform: rotate(45deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .faq-list summary:hover {
+    color: var(--green);
+  }
 }
 .faq-list details p {
   color: #6c6c72;
@@ -2027,6 +2034,10 @@ h3 {
   backdrop-filter: blur(var(--demo-surface-blur, 8px));
   transition: box-shadow 120ms ease-out;
 }
+.live-lyrics:not([data-positioned]) {
+  visibility: hidden;
+  pointer-events: none;
+}
 .live-lyrics[data-gesture] {
   box-shadow:
     0 16px 48px #10231e40,
@@ -2054,8 +2065,12 @@ h3 {
   background: transparent;
 }
 .live-lyrics button:focus-visible {
-  outline-offset: -4px;
+  outline: 2px solid #7ef0b8;
+  outline-offset: -3px;
   border-radius: 10px;
+}
+.demo-light.live-lyrics button:focus-visible {
+  outline-color: #066447;
 }
 .live-lyrics button:disabled {
   opacity: 0.32;
@@ -2276,6 +2291,9 @@ h3 {
 }
 .demo-bubble {
   border-radius: 50%;
+  box-shadow:
+    0 10px 28px rgba(16, 35, 30, 0.34),
+    inset 0 0 0 1.5px rgba(185, 237, 206, 0.45);
 }
 .demo-restore {
   width: 48px;
@@ -2284,6 +2302,10 @@ h3 {
   border-radius: 50%;
   display: grid;
   place-items: center;
+  transition: background-color 140ms ease-out;
+}
+.demo-restore:hover {
+  background: rgba(185, 237, 206, 0.16);
 }
 .live-lyrics[data-settings] {
   touch-action: auto;
@@ -3326,9 +3348,40 @@ h3 {
     min-height: 44px;
     padding: 8px 16px;
   }
+  .context-tabs button {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .nav-download {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
 }
 
 @media (max-width: 760px) {
+  .hero {
+    padding-top: 18px;
+    padding-bottom: 32px;
+  }
+  .hero-copy .eyebrow {
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    margin-bottom: 10px;
+  }
+  .hero-copy .hero-intro {
+    margin-top: 12px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .hero-actions {
+    margin-top: 16px;
+  }
+  .hero-film-jump {
+    margin-top: 10px;
+  }
+  .experience-anchor {
+    margin-top: 14px;
+  }
   .promo-section,
   .m3e-showcase {
     padding-bottom: 44px;

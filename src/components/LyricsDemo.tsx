@@ -13,6 +13,7 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
+import { usePathname } from "next/navigation";
 import { DemoIcon } from "./DemoIcon";
 import { demo, cueAt, clock } from "@/content/demo";
 
@@ -60,6 +61,7 @@ export function DemoStart({
 }
 
 export function LyricsDemoProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const audio = useRef<HTMLAudioElement>(null);
   const card = useRef<HTMLElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -148,17 +150,54 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     );
   }
   const initializeWindow = useEffectEvent(() => {
+    const v = viewport();
     const stage = document.querySelector("#experience .product-stage")?.getBoundingClientRect();
-    if (stage)
+    const isSecondaryRoute = Boolean(pathname && pathname !== "/");
+    if (stage) {
+      const isCompact = v.width <= 760;
+      const width = Math.min(336, v.width - 24);
+      const height = isCompact ? 224 : 260;
+      const targetX = isCompact
+        ? v.left + (v.width - width) / 2
+        : stage.left + stage.width / 2 - 10;
+      const targetY = isCompact ? v.top + v.height - height - 12 : stage.top + 120;
       place(
         bounded({
-          x: stage.left + stage.width / 2 - 10,
-          y: stage.top + 120,
-          width: 336,
-          height: 260,
+          x: targetX,
+          y: targetY,
+          width,
+          height,
         }),
       );
-    else reset();
+    } else if (isSecondaryRoute) {
+      const defaultExpanded = bounded(
+        {
+          x: v.left + v.width - 348,
+          y: v.top + v.height - 280,
+          width: 336,
+          height: 260,
+        },
+        true,
+        false,
+      );
+      expanded.current = defaultExpanded;
+      modeRef.current = "bubble";
+      setMode("bubble");
+      place(
+        bounded(
+          {
+            x: v.left + v.width - 60,
+            y: v.top + v.height - 60,
+            width: 336,
+            height: 260,
+          },
+          true,
+          true,
+        ),
+      );
+    } else {
+      reset();
+    }
     started.current = true;
   });
   useEffect(() => {
@@ -549,6 +588,7 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
           className={`live-lyrics ${dark ? "demo-dark" : "demo-light"} ${mode === "bubble" ? "demo-bubble" : ""}`}
           aria-describedby="demo-site-boundary"
           data-chrome={chrome}
+          data-positioned={positioned || undefined}
           data-settings={settings || undefined}
           data-playback={playback}
           data-gesture={activeGesture ?? undefined}
@@ -621,6 +661,14 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                       <span>Settings</span>
                     </>
                   )}
+                </button>
+                <button
+                  className="demo-minimize"
+                  aria-label="Minimize lyrics window to bubble"
+                  title="Minimize to bubble"
+                  onClick={() => changeMode("bubble")}
+                >
+                  <DemoIcon name="minimize" />
                 </button>
                 <button aria-label="Close lyrics demo and pause music" onClick={close}>
                   <DemoIcon name="close" />

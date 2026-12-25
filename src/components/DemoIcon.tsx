@@ -6,6 +6,7 @@ type IconName =
   | "previous"
   | "next"
   | "settings"
+  | "minimize"
   | "close"
   | "lock"
   | "resize-left"
@@ -37,6 +38,7 @@ const artwork: Record<IconName, ReactNode> = {
       <path d="M13 3v6M8 9v6m8 0v6" />
     </>
   ),
+  minimize: <path d="M6 12h12" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   lock: (
     <>
