@@ -39,8 +39,16 @@ describe("Product experience", () => {
       ),
     ).toBeInTheDocument();
     expect(container.textContent).not.toMatch(
-      /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|BYOK|API key|offline pronunciation|yt-dlp/i,
+      /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|BYOK|API key|offline pronunciation|Visual Script|yt-dlp/i,
     );
+    expect(screen.getByText(/Live Overlay Preview & thumb-zone CTA/i)).toBeInTheDocument();
+    expect(screen.getByText(/Now Playing home-screen widget/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: /5-check OEM Health Troubleshooter/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /See every part of the app in motion/i }),
+    ).toBeInTheDocument();
   });
   it("shows the lyric window by default without autoplay", () => {
     render(

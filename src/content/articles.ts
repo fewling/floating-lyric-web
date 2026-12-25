@@ -31,12 +31,13 @@ const supportEmail = "floatinglyricsapp@gmail.com";
 export const setupArticle: Article = {
   eyebrow: "Getting started",
   title: "Your first lyrics window.",
-  intro: "Keep listening in your music app. Floating Lyrics brings the lyrics alongside it.",
+  intro:
+    "Three focused tabs — Play, Lyrics, and Settings — keep playback in your music app while Floating Lyrics brings synchronized words alongside it.",
   description:
-    "Set up Floating Lyrics on Android, understand notification and overlay permissions, and troubleshoot missing or out-of-sync lyrics.",
+    "Set up Floating Lyrics on Android, use the 3-tab Play, Lyrics, and Settings layout, add the Now Playing widget, open fullscreen Lyric Stage, and fix OEM background stops.",
   lastUpdated: {
-    iso: "2026-12-23",
-    label: "December 23, 2026",
+    iso: "2026-12-25",
+    label: "December 25, 2026",
   },
   sections: [
     {
@@ -70,20 +71,59 @@ export const setupArticle: Article = {
     },
     {
       id: "playback",
-      title: "Show the lyrics window",
+      title: "Play tab, Lyric Stage & Now Playing widget",
       paragraphs: [
-        "Start playback in your music app, then return to Floating Lyrics. Check that the detected song title and artist match what is playing. Floating Lyrics is a companion to your music app; playback stays in that app.",
+        "Start playback in your music app, then return to Floating Lyrics. Floating Lyrics is organized around three Material 3 Expressive tabs: Play, Lyrics, and Settings. Your music player still handles audio playback.",
         [
-          "Open ",
-          { emphasis: "Window Configs" },
-          " and choose ",
-          { emphasis: "Show" },
-          ", then switch to another app to keep the lyrics window alongside it. Labels can differ in your installed version.",
+          "On the ",
+          { emphasis: "Play" },
+          " tab, the ",
+          { emphasis: "Live Overlay Preview" },
+          " reflects your real active track and lyrics. Use the primary ",
+          { emphasis: "Overlay On/Off" },
+          " control in the bottom thumb zone to launch or hide the floating window, then switch to any other app.",
         ],
-        "Synchronized lyrics use timestamps to follow playback position. Standard .lrc files highlight the current lyric line, while Enhanced LRC (.elrc) files and Karaoke Studio Audio Sync enable word-level karaoke sweep highlighting by default. A matching timed lyric file is needed for the song and recording.",
-        "The Play listing describes online lyric lookup as experimental. A song may have no available lyrics, or a result may belong to a different recording. Import an LRC or Enhanced LRC (.elrc) file when you have your own timed lyrics.",
+        [
+          "For fullscreen singing or landscape desk standby, open ",
+          { emphasis: "Lyric Stage" },
+          ". When opened from the floating overlay, dismissing Lyric Stage automatically restores your floating overlay and returns you to your previous app.",
+        ],
+        [
+          "You can also add the Android ",
+          { emphasis: "Now Playing widget" },
+          " to your home screen to see the current track and jump straight back into Floating Lyrics.",
+        ],
+        "Synchronized lyrics use timestamps to follow playback position. Standard .lrc files highlight the current lyric line, while Enhanced LRC (.elrc) files and Karaoke Studio Audio Sync enable word-level karaoke sweep highlighting by default in both the overlay and Lyric Stage. A matching timed lyric file is needed for the song and recording.",
+        "Online lyric lookup can vary by track or return a different recording. Open the unified Lyrics Hub to import your own .elrc, .lrc, or .txt lyrics whenever you want an exact match.",
       ],
       links: [{ label: "Import your LRC files", href: "/lrc" }],
+    },
+    {
+      id: "oem-health",
+      title: "OEM Health Troubleshooter",
+      paragraphs: [
+        [
+          "Manufacturer battery optimizations on Samsung, Xiaomi, Oppo, Vivo, and other Android phones can interrupt background music detection even after permissions are granted. Open ",
+          { emphasis: "Settings" },
+          " and run the built-in 5-check ",
+          { emphasis: "“Why did lyrics stop?”" },
+          " OEM Health Troubleshooter.",
+        ],
+      ],
+      items: [
+        [
+          { emphasis: "Notification & overlay permissions:" },
+          " verifies both core Android permissions are active and opens the exact system toggle if either was reset.",
+        ],
+        [
+          { emphasis: "Battery & background autostart:" },
+          " provides Play-safe system settings deep links so your phone does not silently pause the lyrics listener.",
+        ],
+        [
+          { emphasis: "Media App Filter:" },
+          " lets you enable your music apps while excluding podcasts, audiobooks, or video players from triggering the overlay.",
+        ],
+      ],
     },
     {
       id: "troubleshooting",
@@ -91,41 +131,50 @@ export const setupArticle: Article = {
       items: [
         [
           { emphasis: "No music detected:" },
-          " confirm playback is active and your music app exposes playback information through Android. Recheck notification access. If your installed version offers ",
-          { emphasis: "Not detecting active music player?" },
-          ", use it to re-enable notification access.",
+          " confirm playback is active, check ",
+          { emphasis: "Media App Filter" },
+          " so your music player is enabled, and recheck notification access through the OEM Health Troubleshooter.",
         ],
         [
           { emphasis: "No lyrics window:" },
-          " recheck display-over-other-apps permission. Open ",
-          { emphasis: "Window Configs" },
-          " and choose ",
-          { emphasis: "Show" },
-          ", then switch to another app.",
+          " recheck display-over-other-apps permission, tap the bottom thumb-zone ",
+          { emphasis: "Overlay On/Off" },
+          " button on the Play tab, then switch to another app.",
         ],
         [
           { emphasis: "Wrong or missing lyrics:" },
-          " check the detected title and artist, then try a matching LRC file. Lyric availability and player compatibility vary; every track and music app is not guaranteed to work.",
+          " check the detected title and artist, try Quick Lyric Switcher for another version, or import a matching .lrc or .elrc file in the Lyrics Hub. Lyric availability and player compatibility vary.",
         ],
         [
           { emphasis: "Lyrics ahead or behind:" },
-          " check that the file matches the exact recording, including live versions, remasters and introductory silence. If every line is consistently early or late, adjust the timing offset in the app; timestamps for a different recording will not align reliably.",
+          " check that the file matches the exact recording, including live versions, remasters, and introductory silence. If every line is consistently early or late, adjust the timing offset in one tap inside the app; timestamps for a different recording will not align reliably.",
         ],
         [
           { emphasis: "Stops in the background:" },
-          " review your phone’s battery and background-app restrictions. Manufacturer customizations can interrupt music detection even after permissions are granted. Settings differ by phone.",
+          " run the 5-check OEM Health Troubleshooter in Settings to review your phone’s battery and background-app restrictions. Settings differ by phone.",
         ],
       ],
       links: [{ label: "Get help with your setup", href: "/support" }],
     },
     {
       id: "appearance",
-      title: "Appearance",
+      title: "Resize & Window Configs",
       paragraphs: [
+        [
+          "Drag the floating window’s corner resize grip freely from a slim one-line strip to a larger multi-line card, or use ",
+          { emphasis: "Reset Overlay Layout" },
+          " anytime.",
+        ],
         [
           "Open ",
           { emphasis: "Window Configs" },
-          " in versions that offer it to adjust lyric colour and background transparency. Choose a readable contrast against the apps you use, then check the window while music is playing.",
+          " in Settings to tune ",
+          { emphasis: "Styling" },
+          " (border, colors, opacity, font family, max font size, outline, and alignment), ",
+          { emphasis: "Element Visibilities" },
+          " (milliseconds, progress bar, blank-line hiding, transitions, and tolerance), and ",
+          { emphasis: "Translation Settings" },
+          " (preferred language plus Stacked or Side-by-Side layout).",
         ],
       ],
       links: [{ label: "Back to Floating Lyrics", href: "/" }],
@@ -148,12 +197,13 @@ const elrcExample = `[ti:Small Hours]
 export const lrcArticle: Article = {
   eyebrow: "LRC guide",
   title: "Your lyrics. Right on time.",
-  intro: "Bring standard .lrc or word-level Enhanced LRC (.elrc) files to Floating Lyrics.",
+  intro:
+    "Bring standard .lrc, word-level Enhanced LRC (.elrc), or plain .txt files into the unified Lyrics Hub.",
   description:
-    "Learn how to prepare, import, and export standard .lrc and word-level Enhanced LRC (.elrc) files in Floating Lyrics, use word-level karaoke sweep, adjust timing offset, and troubleshoot lyric sync.",
+    "Learn how to prepare, import, and export standard .lrc and word-level Enhanced LRC (.elrc) files in the Floating Lyrics Hub, use default word-level karaoke sweep, generate timing with pay-per-use Karaoke Credits, and adjust timing offset.",
   lastUpdated: {
-    iso: "2026-12-23",
-    label: "December 23, 2026",
+    iso: "2026-12-25",
+    label: "December 25, 2026",
   },
   sections: [
     {
@@ -214,7 +264,8 @@ export const lrcArticle: Article = {
       id: "word-level",
       title: "Word-level karaoke sweep (.elrc)",
       paragraphs: [
-        "When inline word timestamps are present, Floating Lyrics sweeps cleanly across each word in time with the music instead of jumping only line by line. You can import existing Enhanced LRC files or generate word-level timing for your own local audio files using Karaoke Studio Audio Sync.",
+        "When inline word timestamps are present, Floating Lyrics sweeps cleanly across each word in time with the music by default—both in the floating overlay and in fullscreen Lyric Stage—instead of jumping only line by line.",
+        "You can import existing Enhanced LRC (.elrc) files for free, or generate word-level timestamps strictly from local audio files you supply from your own device using Karaoke Studio Audio Sync (2 complimentary starter credits on verified email sign-in, plus optional one-time pay-per-use packs—no recurring subscription).",
       ],
       code: elrcExample,
       links: [
@@ -226,16 +277,29 @@ export const lrcArticle: Article = {
     },
     {
       id: "import",
-      title: "Import and export lyrics",
+      title: "Unified Lyrics Hub: import & lossless export",
       paragraphs: [
         [
-          "Floating Lyrics supports direct import from ",
-          { code: ".lrc" },
-          ", ",
+          "The unified ",
+          { emphasis: "Lyrics" },
+          " tab brings browsing, search, editing, and importing into one place. Import ",
           { code: ".elrc" },
+          ", ",
+          { code: ".lrc" },
           ", and plain-text ",
           { code: ".txt" },
           " files—whether picked from device storage, sent from another app via the Android share sheet, or pasted directly from your clipboard.",
+        ],
+        [
+          "Automatic encoding detection repairs common ",
+          { code: "UTF-8" },
+          ", ",
+          { code: "Shift-JIS" },
+          ", ",
+          { code: "GBK" },
+          ", and ",
+          { code: "EUC-KR" },
+          " text issues so CJK and international lyrics import without garbled characters.",
         ],
         [
           "When you save edits or back up your collection, ",
@@ -248,17 +312,15 @@ export const lrcArticle: Article = {
         ],
       ],
       steps: [
-        "Save your .lrc, .elrc, or .txt lyric file on your Android phone (such as Downloads), or copy the timed lyrics to your clipboard.",
+        "Save your .elrc, .lrc, or .txt lyric file on your Android phone (such as Downloads), or copy the timed lyrics to your clipboard.",
         [
-          "Open Floating Lyrics and choose ",
-          { emphasis: "Import Lyrics" },
-          ", or share the file directly to Floating Lyrics from another app. Review the title and artist while your song is playing.",
-        ],
-        [
-          "Choose ",
+          "Open the ",
+          { emphasis: "Lyrics" },
+          " tab and choose ",
           { emphasis: "Import" },
-          " to pick your file—or paste your lyrics directly—and wait for importing to finish.",
+          ", or share the file directly to Floating Lyrics from another app. Review the title, artist, and album while your song is playing.",
         ],
+        ["Pick your file—or paste your lyrics directly—and wait for importing to finish."],
         "Play the matching song in your music app. Confirm the detected title and artist, and verify that line or word-level karaoke sweep follows playback.",
       ],
       links: [{ label: "Check Android permissions", href: "/setup" }],

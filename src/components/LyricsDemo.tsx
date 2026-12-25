@@ -31,6 +31,7 @@ type Gesture = {
 };
 type DemoContext = {
   start: () => void;
+  pause: () => void;
   playing: boolean;
 };
 const Context = createContext<DemoContext | null>(null);
@@ -527,7 +528,7 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     : { right: 12, bottom: 20, width: "min(336px, calc(100vw - 24px))", height: 260 };
 
   return (
-    <Context.Provider value={{ start, playing: playing || playback === "loading" }}>
+    <Context.Provider value={{ start, pause, playing: playing || playback === "loading" }}>
       {children}
       <audio ref={audio} preload="none" src={demo.audio} />
       <button ref={launcher} className="demo-launcher" hidden={mode !== "closed"} onClick={start}>
