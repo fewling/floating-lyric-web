@@ -5,9 +5,9 @@
   --paper: #fafaf8;
   --white: #fff;
   --ink: #1d1d1f;
-  --muted: #65656b;
+  --muted: #565c59;
   --line: #dededb;
-  --green: #087c59;
+  --green: #066447;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 * {
@@ -237,7 +237,7 @@ h1 {
   line-height: 1.035;
 }
 h1 span {
-  color: #77777c;
+  color: #5c6360;
 }
 .hero-intro {
   font-size: 1.25rem;
@@ -2732,10 +2732,21 @@ h3 {
   --cinema-muted: #b6c8bf;
 }
 
+.hero-copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-container, #eaefea);
+  color: var(--on-primary-container, #064d37);
+  border: 1px solid rgba(6, 100, 71, 0.14);
+  font-size: 0.875rem;
+  margin-bottom: 18px;
+}
 .hero-copy .hero-intro {
   margin-top: 18px;
   font-size: 1.0625rem;
-  line-height: 1.55;
+  line-height: 1.58;
   color: var(--muted);
   max-width: 34rem;
 }
@@ -2746,9 +2757,43 @@ h3 {
   }
 }
 
+.hero-actions .demo-start {
+  background: #13221d;
+  color: #f4faf6;
+  border: 1px solid #13221d;
+  box-shadow: 0 6px 18px rgba(19, 34, 29, 0.14);
+  transition:
+    transform 120ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+.hero-actions .download-button {
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid #c9d2cc;
+  box-shadow: 0 2px 8px rgba(19, 34, 29, 0.04);
+  transition:
+    transform 120ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-actions .demo-start:hover {
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 8px 22px rgba(6, 100, 71, 0.22);
+  }
+  .hero-actions .download-button:hover {
+    background: var(--surface-low);
+    border-color: #9bb8aa;
+  }
+}
+
 .hero-film-jump {
   margin-top: 18px;
   font-size: 0.9375rem;
+  min-height: 44px;
 }
 
 /* Cinetic Studio 6-Film Showcase */
@@ -2806,38 +2851,83 @@ h3 {
   inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 20px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px;
   background: linear-gradient(
     to top,
-    rgba(11, 17, 16, 0.62) 0%,
-    rgba(11, 17, 16, 0.18) 55%,
-    rgba(11, 17, 16, 0.22) 100%
+    rgba(11, 17, 16, 0.72) 0%,
+    rgba(11, 17, 16, 0.22) 34%,
+    transparent 62%
   );
+}
+
+.promo-ended-overlay {
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 17, 16, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.promo-poster-dock,
+.promo-ended-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.promo-ended-actions {
+  justify-content: center;
 }
 
 .promo-play-button {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
-  padding: 10px 24px 10px 12px;
-  border: 1px solid rgba(185, 237, 206, 0.4);
+  min-height: 54px;
+  padding: 8px 22px 8px 10px;
+  border: 1px solid rgba(185, 237, 206, 0.45);
   border-radius: 999px;
-  background: rgba(18, 28, 25, 0.9);
+  background: rgba(18, 28, 25, 0.92);
   color: #f4faf6;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
   backdrop-filter: blur(14px);
 }
 
 .promo-play-button:hover {
-  background: #087c59;
+  background: #066447;
   border-color: #b9edce;
+}
+
+.promo-next-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(185, 237, 206, 0.35);
+  background: rgba(27, 42, 37, 0.92);
+  color: #d6ebe0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.promo-next-button:hover {
+  background: rgba(185, 237, 206, 0.18);
+  border-color: #b9edce;
+  color: #f4faf6;
+}
+
+.promo-next-button svg {
+  width: 16px;
+  height: 16px;
 }
 
 .promo-play-icon {
@@ -2868,17 +2958,17 @@ h3 {
   font-weight: 500;
   padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(185, 237, 206, 0.16);
-  color: #b9edce;
+  background: rgba(185, 237, 206, 0.18);
+  color: #c7f2d8;
   font-variant-numeric: tabular-nums;
 }
 
 .promo-motion-note {
   margin: 0;
-  padding: 6px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(11, 17, 16, 0.86);
-  color: #d6ebe0;
+  background: rgba(11, 17, 16, 0.88);
+  color: #e2f3ea;
   font-size: 0.8125rem;
   text-align: center;
   max-width: 34rem;
@@ -2902,15 +2992,15 @@ h3 {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 8px 10px;
+  margin-bottom: 12px;
 }
 
 .promo-badge,
 .promo-duration-pill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -2919,29 +3009,43 @@ h3 {
 
 .promo-badge {
   background: rgba(185, 237, 206, 0.16);
-  color: #b9edce;
+  color: #c7f2d8;
 }
 
 .promo-duration-pill {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--cinema-muted);
+  background: rgba(255, 255, 255, 0.1);
+  color: #d6ebe0;
   font-variant-numeric: tabular-nums;
 }
 
-.promo-mute-toggle {
-  min-height: 32px;
-  padding: 4px 12px;
+.promo-mute-toggle,
+.promo-step-button {
+  min-height: 36px;
+  padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(185, 237, 206, 0.25);
+  border: 1px solid rgba(185, 237, 206, 0.28);
   background: transparent;
-  color: #d6ebe0;
+  color: #e2f3ea;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 550;
+}
+
+.promo-mute-toggle:hover,
+.promo-step-button:hover {
+  background: rgba(185, 237, 206, 0.14);
+  border-color: rgba(185, 237, 206, 0.45);
 }
 
 .promo-mute-toggle[aria-pressed="true"] {
-  background: rgba(185, 237, 206, 0.16);
-  color: #b9edce;
+  background: rgba(185, 237, 206, 0.18);
+  color: #c7f2d8;
+}
+
+.promo-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .promo-meta-copy h3 {
@@ -2954,7 +3058,7 @@ h3 {
   margin-top: 8px;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: var(--cinema-muted);
+  color: #c5d6cd;
   max-width: 48rem;
 }
 
@@ -2972,14 +3076,15 @@ h3 {
   border-radius: 999px;
   background: var(--cinema-container);
   border: 1px solid var(--cinema-border);
-  color: #d5ebe0;
+  color: #dff2e8;
   font-size: 0.8125rem;
   font-weight: 500;
 }
 
 .promo-meta-action .text-link {
-  color: #b9edce;
+  color: #c7f2d8;
   font-size: 0.9375rem;
+  min-height: 44px;
 }
 
 .promo-reel {
@@ -3000,17 +3105,26 @@ h3 {
   color: var(--ink);
   gap: 10px;
   min-width: 0;
+  transition:
+    transform 120ms ease-out,
+    border-color 160ms ease-out,
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.promo-reel-card:focus-visible {
+  outline-offset: 3px;
 }
 
 .promo-reel-card:hover {
-  border-color: #9ec5b2;
+  border-color: #88b9a1;
   background: var(--surface-low);
 }
 
 .promo-reel-card[aria-pressed="true"] {
   border-color: var(--green);
   background: var(--surface-high);
-  box-shadow: 0 6px 20px rgba(8, 124, 89, 0.12);
+  box-shadow: 0 6px 20px rgba(6, 100, 71, 0.14);
 }
 
 .promo-reel-thumb {
@@ -3036,7 +3150,7 @@ h3 {
   bottom: 6px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(11, 17, 16, 0.84);
+  background: rgba(11, 17, 16, 0.86);
   color: #f4faf6;
   font-size: 0.6875rem;
   font-weight: 600;
@@ -3101,8 +3215,16 @@ h3 {
   padding: 26px;
   border-radius: 26px;
   background: var(--surface-low);
-  border: 1px solid #dfe5df;
+  border: 1px solid #d9e2dc;
   min-width: 0;
+  transition:
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+.m3e-card:hover {
+  border-color: #a9c6b7;
+  box-shadow: 0 10px 28px rgba(15, 31, 25, 0.06);
 }
 
 .m3e-card:nth-child(3n + 1) {
@@ -3128,7 +3250,7 @@ h3 {
 .m3e-card-body {
   font-size: 0.9375rem;
   line-height: 1.6;
-  color: #4b4d52;
+  color: #434946;
   flex: 1;
 }
 
@@ -3136,7 +3258,7 @@ h3 {
   padding-top: 12px;
   border-top: 1px solid rgba(29, 29, 31, 0.08);
   font-size: 0.8125rem;
-  font-weight: 550;
+  font-weight: 600;
   color: var(--green);
 }
 
@@ -3144,16 +3266,65 @@ h3 {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
 
+.journey-guides > a {
+  background: var(--white);
+  border-color: #d9e2dc;
+  border-radius: 22px;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.journey-guides > a:hover {
+  border-color: #9ec0ae;
+  box-shadow: 0 8px 24px rgba(15, 31, 25, 0.06);
+}
+
+.file-paper {
+  border: 1px solid #dfe5df;
+}
+
+.file-lines {
+  font-size: 0.75rem;
+  letter-spacing: -0.015em;
+}
+
 .file-lines p {
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.45;
+  line-height: 1.55;
+  padding: 11px 22px;
+}
+
+.file-lines .file-highlight {
+  background: #e4f4ec;
+  color: #064d37;
+  font-weight: 500;
+}
+
+.file-lines .file-highlight span {
+  color: #066447;
+}
+
+.final-download {
+  background: var(--surface-low);
+  border-top: 1px solid #dfe5df;
+}
+
+.final-download .download-button {
+  margin-top: 28px;
 }
 
 @media (max-width: 900px) {
   .promo-header {
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+  .promo-mute-toggle,
+  .promo-step-button {
+    min-height: 44px;
+    padding: 8px 16px;
   }
 }
 
@@ -3169,13 +3340,39 @@ h3 {
   .promo-viewport {
     border-radius: 16px;
   }
+  .promo-poster-overlay {
+    padding: 14px;
+    align-items: center;
+  }
   .promo-meta {
     padding: 16px 8px 8px;
   }
-  .promo-play-button {
+  .promo-stepper {
+    margin-left: 0;
+  }
+  .promo-play-button,
+  .promo-next-button {
     min-height: 48px;
     padding: 8px 18px 8px 10px;
     font-size: 0.9375rem;
+  }
+  .promo-reel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .promo-reel-card {
+    padding: 6px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+  .promo-reel-thumb {
+    border-radius: 10px;
+  }
+  .promo-reel-title {
+    font-size: 0.8125rem;
+  }
+  .file-lines {
+    font-size: 0.6875rem;
   }
   .m3e-card {
     padding: 22px;

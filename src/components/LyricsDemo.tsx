@@ -32,6 +32,7 @@ type Gesture = {
 type DemoContext = {
   start: () => void;
   pause: () => void;
+  minimize: () => void;
   playing: boolean;
 };
 const Context = createContext<DemoContext | null>(null);
@@ -310,7 +311,7 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     setChrome(!chrome);
     setSettings(false);
   }
-  function changeMode(next: Mode) {
+  function changeMode(next: Mode, shouldFocus = true) {
     cancelGesture();
     setSettings(false);
     if (next === "bubble") expanded.current = geometry.current;
@@ -318,11 +319,16 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
       place(bounded(expanded.current, chrome, false));
     setMode(next);
     if (next === "floating" && mode !== "bubble") place(bounded(geometry.current, chrome, false));
-    requestAnimationFrame(() =>
-      (next === "bubble" ? card.current?.querySelector("button") : bodyButton.current)?.focus({
-        preventScroll: true,
-      }),
-    );
+    if (shouldFocus) {
+      requestAnimationFrame(() =>
+        (next === "bubble" ? card.current?.querySelector("button") : bodyButton.current)?.focus({
+          preventScroll: true,
+        }),
+      );
+    }
+  }
+  function minimize() {
+    if (modeRef.current === "floating") changeMode("bubble", false);
   }
   function seek(value: number) {
     stopReadingMotion();
@@ -528,7 +534,9 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     : { right: 12, bottom: 20, width: "min(336px, calc(100vw - 24px))", height: 260 };
 
   return (
-    <Context.Provider value={{ start, pause, playing: playing || playback === "loading" }}>
+    <Context.Provider
+      value={{ start, pause, minimize, playing: playing || playback === "loading" }}
+    >
       {children}
       <audio ref={audio} preload="none" src={demo.audio} />
       <button ref={launcher} className="demo-launcher" hidden={mode !== "closed"} onClick={start}>
