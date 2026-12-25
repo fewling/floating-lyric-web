@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Article, ArticleText } from "@/content/articles";
 
 function InlineText({ text }: { text: ArticleText }) {
@@ -78,12 +79,32 @@ export function ArticlePage({ article }: { article: Article }) {
               )}
               {section.links && (
                 <div className="article-links">
-                  {section.links.map((link) => (
-                    <a key={link.href} href={link.href} download={link.download || undefined}>
-                      {link.label}
-                      <span aria-hidden="true"> {link.download ? "↓" : "→"}</span>
-                    </a>
-                  ))}
+                  {section.links.map((link) => {
+                    const isInternalRoute = link.href.startsWith("/") && !link.download;
+                    if (isInternalRoute) {
+                      return (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          className="article-link-pill pressable"
+                        >
+                          {link.label}
+                          <span aria-hidden="true"> →</span>
+                        </Link>
+                      );
+                    }
+                    return (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        className="article-link-pill pressable"
+                        download={link.download || undefined}
+                      >
+                        {link.label}
+                        <span aria-hidden="true"> {link.download ? "↓" : "→"}</span>
+                      </a>
+                    );
+                  })}
                 </div>
               )}
             </section>
