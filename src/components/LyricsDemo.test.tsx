@@ -116,4 +116,69 @@ describe("LyricsDemoProvider ergonomics", () => {
     expect(opacitySlider).toHaveValue("96");
     expect(resetButton).toBeDisabled();
   });
+
+  it("switches live between all 5 curated overlay themes and restores Dynamic App Tint on Reset defaults", () => {
+    render(
+      <LyricsDemoProvider>
+        <div id="experience">
+          <div className="product-stage" />
+        </div>
+      </LyricsDemoProvider>,
+    );
+
+    const demoRegion = screen.getByRole("region", { name: "Floating lyrics demo" });
+    expect(demoRegion).toHaveAttribute("data-theme-preset", "dynamic-app-tint");
+    expect(demoRegion).toHaveClass("demo-dark");
+
+    fireEvent.click(screen.getByRole("button", { name: "Lyrics settings" }));
+    const themeGroup = screen.getByRole("group", { name: "Curated overlay themes" });
+    expect(themeGroup).toBeInTheDocument();
+
+    const dynamicBtn = screen.getByRole("button", { name: "Dynamic App Tint" });
+    const paperBtn = screen.getByRole("button", { name: "Paper Light" });
+    const cinemaBtn = screen.getByRole("button", { name: "High-Contrast Cinema" });
+    const neonBtn = screen.getByRole("button", { name: "Minimal Neon" });
+    const frostedBtn = screen.getByRole("button", { name: "Frosted Glass" });
+    const resetButton = screen.getByRole("button", { name: "Reset defaults" });
+    const opacitySlider = screen.getByRole("slider", { name: /Background opacity/i });
+    const sizeSlider = screen.getByRole("slider", { name: /Lyric size/i });
+
+    expect(dynamicBtn).toHaveAttribute("aria-pressed", "true");
+    expect(resetButton).toBeDisabled();
+
+    // Paper Light switches to light surface and enables Reset defaults
+    fireEvent.click(paperBtn);
+    expect(paperBtn).toHaveAttribute("aria-pressed", "true");
+    expect(dynamicBtn).toHaveAttribute("aria-pressed", "false");
+    expect(demoRegion).toHaveAttribute("data-theme-preset", "paper-light");
+    expect(demoRegion).toHaveClass("demo-light");
+    expect(resetButton).toBeEnabled();
+
+    // High-Contrast Cinema updates dark borderless surface, opacity 94%, size 24px
+    fireEvent.click(cinemaBtn);
+    expect(demoRegion).toHaveAttribute("data-theme-preset", "high-contrast-cinema");
+    expect(demoRegion).toHaveAttribute("data-border", "off");
+    expect(demoRegion).toHaveClass("demo-dark");
+    expect(opacitySlider).toHaveValue("94");
+    expect(sizeSlider).toHaveValue("24");
+
+    // Minimal Neon & Frosted Glass apply calibrated opacity/alignment
+    fireEvent.click(neonBtn);
+    expect(demoRegion).toHaveAttribute("data-theme-preset", "minimal-neon");
+    expect(demoRegion).toHaveAttribute("data-align", "center");
+    expect(opacitySlider).toHaveValue("78");
+
+    fireEvent.click(frostedBtn);
+    expect(demoRegion).toHaveAttribute("data-theme-preset", "frosted-glass");
+    expect(demoRegion).toHaveAttribute("data-border", "on");
+
+    // Reset defaults restores Dynamic App Tint and default sliders
+    fireEvent.click(resetButton);
+    expect(demoRegion).toHaveAttribute("data-theme-preset", "dynamic-app-tint");
+    expect(demoRegion).toHaveClass("demo-dark");
+    expect(dynamicBtn).toHaveAttribute("aria-pressed", "true");
+    expect(opacitySlider).toHaveValue("96");
+    expect(sizeSlider).toHaveValue("22");
+    expect(resetButton).toBeDisabled();
+  });
 });
