@@ -8,5 +8,5 @@ export const metadata = pageMetadata(
   supportArticle.description,
 );
 export default function Page() {
-  return <ArticlePage article={supportArticle} />;
+  return <ArticlePage article={supportArticle} canonicalPath="/support/" />;
 }

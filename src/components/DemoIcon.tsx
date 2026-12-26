@@ -6,12 +6,16 @@ type IconName =
   | "previous"
   | "next"
   | "settings"
+  | "minimize"
   | "close"
   | "lock"
   | "resize-left"
   | "resize-right"
   | "music"
-  | "grip";
+  | "grip"
+  | "quote"
+  | "copy"
+  | "check";
 const artwork: Record<IconName, ReactNode> = {
   play: <path d="m9 5 10 7-10 7Z" fill="currentColor" stroke="none" />,
   pause: (
@@ -37,6 +41,7 @@ const artwork: Record<IconName, ReactNode> = {
       <path d="M13 3v6M8 9v6m8 0v6" />
     </>
   ),
+  minimize: <path d="M6 12h12" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   lock: (
     <>
@@ -63,6 +68,19 @@ const artwork: Record<IconName, ReactNode> = {
       <ellipse cx="17" cy="16" rx="3" ry="2" />
     </>
   ),
+  quote: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="M8 10h8M8 14h5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </>
+  ),
+  check: <path d="m5 12 5 5L20 7" />,
 };
 export function DemoIcon({ name }: { name: IconName }) {
   return (

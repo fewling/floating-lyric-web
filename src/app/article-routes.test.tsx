@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import SetupPage from "./setup/page";
 
 const RETIRED_PRO_AND_FEATURE_PATTERN =
-  /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|active Google Play subscription|rather than a word-by-word karaoke effect|BYOK|API key|Android Keystore|offline pronunciation|Romanization|Pinyin|Romaji|Visual Script|yt-dlp|camera.*auto-hide|game.*auto-hide/i;
+  /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|active Google Play subscription|rather than a word-by-word karaoke effect|BYOK|API key|Android Keystore|offline pronunciation|Visual Script|yt-dlp|camera.*auto-hide|game.*auto-hide|Window Configs|\$\d+\.\d{2}|A[–-]B Loop|Chorus Loop/i;
 
 function expectNoRetiredDisclosures(container: HTMLElement) {
   expect(container.textContent).not.toMatch(RETIRED_PRO_AND_FEATURE_PATTERN);
@@ -19,19 +19,23 @@ test("setup explains both Android permissions, .elrc sweep, and offers the impor
   expect(
     screen.getByText(/Enhanced LRC \(\.elrc\) files.*word-level karaoke sweep highlighting/i),
   ).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Import your LRC files" })).toHaveAttribute(
-    "href",
-    "/lrc",
-  );
+  expect(
+    screen
+      .getByRole("link", { name: "Import your LRC files" })
+      .getAttribute("href")
+      ?.replace(/\/$/, ""),
+  ).toBe("/lrc");
   expect(screen.getByText(/Live Overlay Preview/i)).toBeInTheDocument();
   expect(screen.getAllByText(/Now Playing widget/i).length).toBeGreaterThanOrEqual(1);
   expect(screen.getByText(/automatically restores your floating overlay/i)).toBeInTheDocument();
+  expect(screen.getByText(/Frosted Glass/i)).toBeInTheDocument();
+  expect(screen.getByText(/Try Live Preview/i)).toBeInTheDocument();
   expect(
     screen.getByRole("heading", { level: 2, name: "OEM Health Troubleshooter" }),
   ).toBeInTheDocument();
-  const updatedTime = screen.getByText("December 25, 2026");
+  const updatedTime = screen.getByText("December 26, 2026");
   expect(updatedTime.tagName).toBe("TIME");
-  expect(updatedTime).toHaveAttribute("datetime", "2026-12-25");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-26");
   expectNoRetiredDisclosures(container);
 });
 
@@ -50,13 +54,18 @@ test("LRC guide covers standard .lrc, Enhanced LRC (.elrc) sweep, import/export,
   expect(
     screen.getByText(/Android share sheet, or pasted directly from your clipboard/i),
   ).toBeInTheDocument();
+  expect(screen.getByText(/embedded music-folder lyrics/i)).toBeInTheDocument();
+  expect(screen.getByText(/instant sorting/i)).toBeInTheDocument();
+  expect(screen.getByText(/multi-select batch export and delete/i)).toBeInTheDocument();
+  expect(screen.getByText(/monospace \.elrc editor/i)).toBeInTheDocument();
+  expect(screen.getByText(/ZIP backup\/restore/i)).toBeInTheDocument();
   expect(screen.getAllByText(/lossless export/i).length).toBeGreaterThanOrEqual(1);
   expect(screen.getByText(/Shift-JIS/i)).toBeInTheDocument();
   expect(screen.getByText(/timing offset adjustment/i)).toBeInTheDocument();
   expect(screen.getByText(/<00:00\.000>The/i)).toBeInTheDocument();
-  const updatedTime = screen.getByText("December 25, 2026");
+  const updatedTime = screen.getByText("December 26, 2026");
   expect(updatedTime.tagName).toBe("TIME");
-  expect(updatedTime).toHaveAttribute("datetime", "2026-12-25");
+  expect(updatedTime).toHaveAttribute("datetime", "2026-12-26");
   expectNoRetiredDisclosures(container);
 });
 
@@ -139,4 +148,23 @@ test("support page covers Karaoke Credits billing and account deletion without r
   expect(updatedTime.tagName).toBe("TIME");
   expect(updatedTime).toHaveAttribute("datetime", "2026-12-23");
   expectNoRetiredDisclosures(container);
+});
+
+test("all internal guide links declare canonical trailing-slash paths and render as M3E pills", async () => {
+  const { setupArticle, lrcArticle, privacyArticle, supportArticle } =
+    await import("@/content/articles");
+  for (const article of [setupArticle, lrcArticle, privacyArticle, supportArticle]) {
+    for (const section of article.sections) {
+      for (const link of section.links ?? []) {
+        if (link.href.startsWith("/") && !link.download) {
+          const [pathname] = link.href.split("#");
+          expect(pathname.endsWith("/")).toBe(true);
+        }
+      }
+    }
+  }
+
+  const { container } = render(<SetupPage />);
+  const pills = container.querySelectorAll(".article-links a.article-link-pill");
+  expect(pills.length).toBeGreaterThanOrEqual(3);
 });

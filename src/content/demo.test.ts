@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { cueAt, demo } from "./demo";
+import {
+  cueAt,
+  demo,
+  DEMO_CUE_EXTRAS,
+  DEMO_THEME_PRESETS,
+  DEFAULT_DEMO_PRESET_ID,
+  demoThemePresetById,
+} from "./demo";
 
 describe("bundled recording and lyrics", () => {
   it("switches only at recorded cue boundaries, including backwards seeks", () => {
@@ -20,5 +27,31 @@ describe("bundled recording and lyrics", () => {
     }));
     expect(parsed).toEqual(demo.cues);
     expect(readFileSync("public/demo/small-hours.mp3").byteLength).toBeGreaterThan(100000);
+  });
+  it("exports all 5 curated overlay themes matching shipped Android presets", () => {
+    expect(DEMO_THEME_PRESETS.map((preset) => preset.name)).toEqual([
+      "Frosted Glass",
+      "High-Contrast Cinema",
+      "Minimal Neon",
+      "Dynamic App Tint",
+      "Paper Light",
+    ]);
+    const fallback = demoThemePresetById(DEFAULT_DEMO_PRESET_ID);
+    expect(fallback.id).toBe("dynamic-app-tint");
+    expect(fallback.opacity).toBe(demo.opacity);
+    expect(fallback.fontSize).toBe(demo.fontSize);
+    for (const preset of DEMO_THEME_PRESETS) {
+      expect(preset.opacity).toBeGreaterThanOrEqual(30);
+      expect(preset.opacity).toBeLessThanOrEqual(100);
+      expect(preset.fontSize).toBeGreaterThanOrEqual(16);
+      expect(preset.fontSize).toBeLessThanOrEqual(32);
+    }
+  });
+  it("provides 1-to-1 bilingual translation and Sing-Along Romanization companion lines for every cue", () => {
+    expect(DEMO_CUE_EXTRAS).toHaveLength(demo.cues.length);
+    for (const extra of DEMO_CUE_EXTRAS) {
+      expect(extra.translation.trim().length).toBeGreaterThan(0);
+      expect(extra.romanization.trim().length).toBeGreaterThan(0);
+    }
   });
 });
