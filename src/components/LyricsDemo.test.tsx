@@ -181,4 +181,56 @@ describe("LyricsDemoProvider ergonomics", () => {
     expect(sizeSlider).toHaveValue("22");
     expect(resetButton).toBeDisabled();
   });
+
+  it("toggles live .elrc Karaoke Sweep and Bilingual / + Romaji display and restores defaults on Reset", () => {
+    const { container } = render(
+      <LyricsDemoProvider>
+        <div id="experience">
+          <div className="product-stage" />
+        </div>
+      </LyricsDemoProvider>,
+    );
+
+    const demoRegion = screen.getByRole("region", { name: "Floating lyrics demo" });
+    expect(demoRegion).toHaveAttribute("data-karaoke-sweep", "on");
+    expect(demoRegion).toHaveAttribute("data-bilingual", "off");
+    expect(container.querySelectorAll(".demo-word").length).toBeGreaterThan(1);
+    expect(container.querySelector(".demo-translation-line")).not.toBeInTheDocument();
+    expect(container.querySelector(".demo-romanization-line")).not.toBeInTheDocument();
+
+    // Open Settings and toggle Karaoke Sweep off + Bilingual + Romaji on
+    fireEvent.click(screen.getByRole("button", { name: "Lyrics settings" }));
+    const sweepToggle = screen.getByRole("button", { name: /Karaoke sweep on/i });
+    const bilingualBtn = screen.getByRole("button", { name: "Bilingual" });
+    const romajiBtn = screen.getByRole("button", { name: "+ Romaji" });
+    const resetButton = screen.getByRole("button", { name: "Reset defaults" });
+
+    expect(sweepToggle).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(sweepToggle);
+    expect(demoRegion).toHaveAttribute("data-karaoke-sweep", "off");
+    expect(resetButton).toBeEnabled();
+
+    fireEvent.click(bilingualBtn);
+    expect(demoRegion).toHaveAttribute("data-bilingual", "translation");
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(container.querySelectorAll(".demo-word")).toHaveLength(0);
+    expect(container.querySelector(".demo-translation-line")).toBeInTheDocument();
+    expect(container.querySelector(".demo-romanization-line")).not.toBeInTheDocument();
+
+    // Switch to + Romaji and confirm both stacked translation & romanization render
+    fireEvent.click(screen.getByRole("button", { name: "Lyrics settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Romaji" }));
+    expect(demoRegion).toHaveAttribute("data-bilingual", "romanization");
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(container.querySelector(".demo-translation-line")).toBeInTheDocument();
+    expect(container.querySelector(".demo-romanization-line")).toBeInTheDocument();
+
+    // Reset defaults restores Karaoke Sweep ON and Bilingual OFF
+    fireEvent.click(screen.getByRole("button", { name: "Lyrics settings" }));
+    expect(romajiBtn).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset defaults" }));
+    expect(demoRegion).toHaveAttribute("data-karaoke-sweep", "on");
+    expect(demoRegion).toHaveAttribute("data-bilingual", "off");
+    expect(screen.getByRole("button", { name: "Reset defaults" })).toBeDisabled();
+  });
 });

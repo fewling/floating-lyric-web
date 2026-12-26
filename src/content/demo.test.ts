@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   cueAt,
   demo,
+  DEMO_CUE_EXTRAS,
   DEMO_THEME_PRESETS,
   DEFAULT_DEMO_PRESET_ID,
   demoThemePresetById,
@@ -44,6 +45,13 @@ describe("bundled recording and lyrics", () => {
       expect(preset.opacity).toBeLessThanOrEqual(100);
       expect(preset.fontSize).toBeGreaterThanOrEqual(16);
       expect(preset.fontSize).toBeLessThanOrEqual(32);
+    }
+  });
+  it("provides 1-to-1 bilingual translation and Sing-Along Romanization companion lines for every cue", () => {
+    expect(DEMO_CUE_EXTRAS).toHaveLength(demo.cues.length);
+    for (const extra of DEMO_CUE_EXTRAS) {
+      expect(extra.translation.trim().length).toBeGreaterThan(0);
+      expect(extra.romanization.trim().length).toBeGreaterThan(0);
     }
   });
 });
