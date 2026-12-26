@@ -19,9 +19,11 @@ import {
   demo,
   cueAt,
   clock,
+  DEMO_CUE_EXTRAS,
   DEMO_THEME_PRESETS,
   DEFAULT_DEMO_PRESET_ID,
   demoThemePresetById,
+  type DemoBilingualMode,
   type DemoThemePreset,
   type DemoThemePresetId,
 } from "@/content/demo";
@@ -84,6 +86,8 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
   const dark = activePreset.surface === "dark";
   const [opacity, setOpacity] = useState(demo.opacity);
   const [fontSize, setFontSize] = useState(demo.fontSize);
+  const [karaokeSweep, setKaraokeSweep] = useState(true);
+  const [bilingualMode, setBilingualMode] = useState<DemoBilingualMode>("off");
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(demo.duration);
   const [preview, setPreview] = useState<number | null>(null);
@@ -541,9 +545,22 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
       }),
     );
   }
-  const cueIndex = cueAt(Math.max(0, time + offset));
+  const effectiveTime = Math.max(0, time + offset);
+  const cueIndex = cueAt(effectiveTime);
   const line = demo.cues[cueIndex];
   const next = demo.cues[cueIndex + 1];
+  const cueExtra = DEMO_CUE_EXTRAS[cueIndex];
+  const cueStart = line?.time ?? 0;
+  const cueEnd = next?.time ?? duration;
+  const cueSpan = Math.max(0.5, cueEnd - cueStart);
+  // At rest (ready / 0:00), preview a poised 58% sweep so visitors immediately
+  // see the .elrc word-level highlight before pressing Play.
+  const lineSweepProgress =
+    playback === "ready" && time === 0 && offset === 0
+      ? 0.58
+      : Math.max(0, Math.min(1, (effectiveTime - cueStart) / cueSpan));
+  const currentLineText = line?.text ?? "♪ Small Hours";
+  const currentWords = currentLineText.split(" ");
   useLayoutEffect(() => {
     const body = bodyButton.current;
     if (!body) return;
@@ -551,8 +568,12 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
       if (!body) return;
       const style = getComputedStyle(body);
       const horizontal = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const rowCount =
+        2 + (bilingualMode === "translation" ? 1 : bilingualMode === "romanization" ? 2 : 0);
       const vertical =
-        parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.rowGap);
+        parseFloat(style.paddingTop) +
+        parseFloat(style.paddingBottom) +
+        parseFloat(style.rowGap) * (rowCount - 1);
       const probe = document.createElement("div");
       probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${body.clientWidth - horizontal}px`;
       // Fit the whole recording once per geometry, so individual lines do not resize the type.
@@ -565,26 +586,61 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
           return span;
         }),
       );
+      const translationSpans =
+        bilingualMode !== "off"
+          ? DEMO_CUE_EXTRAS.map((extra) => {
+              const span = document.createElement("span");
+              span.className = "demo-translation-line";
+              span.textContent = extra.translation;
+              probe.append(span);
+              return span;
+            })
+          : [];
+      const romanizationSpans =
+        bilingualMode === "romanization"
+          ? DEMO_CUE_EXTRAS.map((extra) => {
+              const span = document.createElement("span");
+              span.className = "demo-romanization-line";
+              span.textContent = extra.romanization;
+              probe.append(span);
+              return span;
+            })
+          : [];
       body.append(probe);
       let size = fontSize,
         currentHeight = 0,
-        nextHeight = 0;
-      while (size >= 14) {
+        nextHeight = 0,
+        translationHeight = 0,
+        romanizationHeight = 0;
+      while (size >= 13) {
         body.style.fontSize = `${size}px`;
         currentHeight = Math.max(...groups[0].map((span) => span.scrollHeight));
         nextHeight = Math.max(...groups[1].map((span) => span.scrollHeight));
-        if (currentHeight + nextHeight + vertical <= body.clientHeight || size === 14) break;
+        translationHeight = translationSpans.length
+          ? Math.max(...translationSpans.map((span) => span.scrollHeight))
+          : 0;
+        romanizationHeight = romanizationSpans.length
+          ? Math.max(...romanizationSpans.map((span) => span.scrollHeight))
+          : 0;
+        if (
+          currentHeight + nextHeight + translationHeight + romanizationHeight + vertical <=
+            body.clientHeight ||
+          size === 13
+        )
+          break;
         size -= 1;
       }
       body.style.setProperty("--demo-current-height", `${currentHeight}px`);
       body.style.setProperty("--demo-next-height", `${nextHeight}px`);
+      body.style.setProperty("--demo-translation-height", `${translationHeight}px`);
+      body.style.setProperty("--demo-romanization-height", `${romanizationHeight}px`);
       probe.remove();
     }
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(body);
     return () => observer.disconnect();
-  }, [fontSize, mode, settings]);
+  }, [fontSize, mode, settings, bilingualMode]);
   useLayoutEffect(() => {
     const previous = previousCue.current;
     previousCue.current = cueIndex;
@@ -620,12 +676,18 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     presetId === DEFAULT_DEMO_PRESET_ID &&
     opacity === demo.opacity &&
     fontSize === demo.fontSize &&
-    offset === 0;
+    offset === 0 &&
+    karaokeSweep === true &&
+    bilingualMode === "off";
   const surfaceVars: CSSProperties &
-    Record<"--demo-solid-bg" | "--demo-border-color" | "--demo-surface-blur", string> = {
+    Record<
+      "--demo-solid-bg" | "--demo-border-color" | "--demo-surface-blur" | "--demo-sweep-accent",
+      string
+    > = {
     "--demo-solid-bg": activePreset.solidBg,
     "--demo-border-color": activePreset.borderColor,
     "--demo-surface-blur": `${activePreset.blurPx}px`,
+    "--demo-sweep-accent": activePreset.sweepAccent,
   };
   const timelineStyle: CSSProperties & Record<"--demo-progress", string> = {
     "--demo-progress": `${((preview ?? time) / duration) * 100}%`,
@@ -665,6 +727,8 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
           data-theme-preset={activePreset.id}
           data-align={activePreset.align}
           data-border={activePreset.border ? "on" : "off"}
+          data-karaoke-sweep={karaokeSweep ? "on" : "off"}
+          data-bilingual={bilingualMode}
           style={{
             ...surfaceVars,
             ...activeRect,
@@ -785,6 +849,50 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                       })}
                     </div>
                   </div>
+                  <div
+                    className="demo-feature-toggles"
+                    role="group"
+                    aria-label="Lyric display features"
+                  >
+                    <div className="demo-toggle-row">
+                      <span className="demo-theme-bar-label">.elrc Sweep</span>
+                      <button
+                        type="button"
+                        className="demo-switch-pill"
+                        aria-pressed={karaokeSweep}
+                        onClick={() => setKaraokeSweep((prev) => !prev)}
+                      >
+                        <span className="demo-switch-dot" aria-hidden="true" />
+                        <span>{karaokeSweep ? "Karaoke sweep on" : "Karaoke sweep off"}</span>
+                      </button>
+                    </div>
+                    <div className="demo-toggle-row">
+                      <span className="demo-theme-bar-label">Translation</span>
+                      <div
+                        className="demo-segmented"
+                        role="group"
+                        aria-label="Bilingual and romanization display"
+                      >
+                        {(
+                          [
+                            ["off", "Off"],
+                            ["translation", "Bilingual"],
+                            ["romanization", "+ Romaji"],
+                          ] as const
+                        ).map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            className="demo-segment-btn"
+                            aria-pressed={bilingualMode === value}
+                            onClick={() => setBilingualMode(value)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                   <div className="demo-setting-actions">
                     <button type="button" onClick={() => changeMode("bubble")}>
                       Minimize to bubble
@@ -797,6 +905,8 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                         setOpacity(demo.opacity);
                         setFontSize(demo.fontSize);
                         setOffset(0);
+                        setKaraokeSweep(true);
+                        setBilingualMode("off");
                       }}
                     >
                       Reset defaults
@@ -847,8 +957,49 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                   style={{ fontSize }}
                 >
                   <span className="demo-current-line" data-cue={cueIndex}>
-                    {line?.text ?? "♪ Small Hours"}
+                    {karaokeSweep
+                      ? currentWords.map((word, index) => {
+                          const start = index / currentWords.length;
+                          const end = (index + 1) / currentWords.length;
+                          const fill = Math.max(
+                            0,
+                            Math.min(1, (lineSweepProgress - start) / (end - start)),
+                          );
+                          const sweepState =
+                            fill >= 0.99 ? "done" : fill > 0.01 ? "active" : "upcoming";
+                          const fillPct = `${Math.round(fill * 100)}%`;
+                          const wordStyle: CSSProperties & Record<"--word-fill", string> = {
+                            "--word-fill": fillPct,
+                          };
+                          return (
+                            <span key={`${cueIndex}-${index}-${word}`}>
+                              <span
+                                className="demo-word"
+                                data-sweep-state={sweepState}
+                                data-swept={fill >= 0.5 ? "true" : "false"}
+                                style={wordStyle}
+                              >
+                                {word}
+                                {sweepState === "active" && (
+                                  <span className="demo-word-fill" aria-hidden="true">
+                                    {word}
+                                  </span>
+                                )}
+                              </span>
+                              {index < currentWords.length - 1 ? " " : ""}
+                            </span>
+                          );
+                        })
+                      : currentLineText}
                   </span>
+                  {bilingualMode !== "off" && cueExtra && (
+                    <span className="demo-translation-line" lang="ja">
+                      {cueExtra.translation}
+                    </span>
+                  )}
+                  {bilingualMode === "romanization" && cueExtra && (
+                    <span className="demo-romanization-line">{cueExtra.romanization}</span>
+                  )}
                   <span className="demo-next-line">
                     {next?.text ?? "End of demo · replay anytime"}
                   </span>

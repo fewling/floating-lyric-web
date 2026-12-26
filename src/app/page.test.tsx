@@ -49,6 +49,9 @@ describe("Product experience", () => {
       screen.getByRole("heading", { name: /Bilingual lines & Sing-Along Romanization/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/GPU fluid shader backdrop/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Share Lyric Quote Cards/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Quick Settings tile/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Launcher shortcuts/i).length).toBeGreaterThanOrEqual(1);
     expect(
       screen.getByRole("heading", { level: 3, name: /5-check OEM Health Troubleshooter/i }),
     ).toBeInTheDocument();

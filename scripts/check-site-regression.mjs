@@ -468,12 +468,69 @@ try {
     );
     assert.equal(afterNeon, "minimal-neon", "Minimal Neon preset must update data-theme-preset");
 
+    // Wave 10: Verify Karaoke Sweep + Bilingual / + Romaji live toggles & #demo-settings slider focus rings
+    const sweepBtn = page.getByRole("button", { name: /Karaoke sweep on/i });
+    await sweepBtn.click();
+    assert.equal(
+      await page.evaluate(() =>
+        document.querySelector(".live-lyrics")?.getAttribute("data-karaoke-sweep"),
+      ),
+      "off",
+      "Karaoke sweep toggle must switch data-karaoke-sweep to off",
+    );
+    await page.getByRole("button", { name: /Karaoke sweep off/i }).click();
+    await page.getByRole("button", { name: "+ Romaji" }).click();
+    assert.equal(
+      await page.evaluate(() =>
+        document.querySelector(".live-lyrics")?.getAttribute("data-bilingual"),
+      ),
+      "romanization",
+      "+ Romaji button must switch data-bilingual to romanization",
+    );
+
+    // Tab through range sliders inside #demo-settings and verify visible >=2px focus ring
+    const sliderIds = ["demo-opacity", "demo-font-size", "demo-timing"];
+    for (const id of sliderIds) {
+      await page.locator(`#${id}`).focus();
+      await page.keyboard.press("ArrowRight");
+      const ring = await page.evaluate((sliderId) => {
+        const el = document.getElementById(sliderId);
+        const s = el ? getComputedStyle(el) : null;
+        return s ? { style: s.outlineStyle, width: parseFloat(s.outlineWidth) } : null;
+      }, id);
+      assert.ok(
+        ring && ring.style !== "none" && ring.width >= 2,
+        `Slider #${id} must render a visible >=2px focus ring, got ${JSON.stringify(ring)}`,
+      );
+    }
+
+    await page.getByRole("button", { name: "Done" }).click();
+    const bilingualRendered = await page.evaluate(() => ({
+      words: document.querySelectorAll(".demo-word").length,
+      hasTranslation: Boolean(document.querySelector(".demo-translation-line")),
+      hasRomanization: Boolean(document.querySelector(".demo-romanization-line")),
+    }));
+    assert.ok(bilingualRendered.words > 1, "Karaoke sweep must render per-word .demo-word spans");
+    assert.equal(
+      bilingualRendered.hasTranslation,
+      true,
+      "+ Romaji mode must render .demo-translation-line",
+    );
+    assert.equal(
+      bilingualRendered.hasRomanization,
+      true,
+      "+ Romaji mode must render .demo-romanization-line",
+    );
+
+    await page.getByRole("button", { name: "Lyrics settings" }).click();
     await page.getByRole("button", { name: "Reset defaults" }).click();
     const afterReset = await page.evaluate(() => {
       const demo = document.querySelector(".live-lyrics");
       return {
         preset: demo?.getAttribute("data-theme-preset"),
         isDark: demo?.classList.contains("demo-dark") ?? false,
+        sweep: demo?.getAttribute("data-karaoke-sweep"),
+        bilingual: demo?.getAttribute("data-bilingual"),
       };
     });
     assert.equal(
@@ -482,6 +539,8 @@ try {
       "Reset defaults must restore dynamic-app-tint preset",
     );
     assert.equal(afterReset.isDark, true, "Reset defaults must restore .demo-dark");
+    assert.equal(afterReset.sweep, "on", "Reset defaults must restore karaoke sweep on");
+    assert.equal(afterReset.bilingual, "off", "Reset defaults must restore bilingual off");
 
     // Closing settings and clicking 1-tap titlebar minimize collapses cleanly to docked bottom-right bubble
     await page.getByRole("button", { name: "Done" }).click();
@@ -651,8 +710,42 @@ try {
     await ctx.close();
   }
 
+  // 7. Wave 10: 1280x800 laptop edge width + Keyboard Tab focus-ring visibility audit
+  for (const colorScheme of COLOR_SCHEMES) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme });
+    const page = await ctx.newPage();
+    await page.goto(server.baseUrl + "/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(200);
+    const laptop = await page.evaluate(() => ({
+      overflowX: document.documentElement.scrollWidth - window.innerWidth,
+      h1Count: document.querySelectorAll("h1").length,
+    }));
+    assert.ok(laptop.overflowX <= 0, `1280x800 (${colorScheme}) overflow: ${laptop.overflowX}px`);
+    assert.equal(laptop.h1Count, 1, `1280x800 (${colorScheme}) must have exactly 1 h1`);
+
+    // Tab through top header & hero actions verifying every focused control shows a >=2px focus ring
+    for (let step = 0; step < 10; step += 1) {
+      await page.keyboard.press("Tab");
+      const focused = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        const s = getComputedStyle(el);
+        return {
+          tag: el.tagName.toLowerCase(),
+          outlineStyle: s.outlineStyle,
+          outlineWidth: parseFloat(s.outlineWidth),
+        };
+      });
+      assert.ok(
+        focused && focused.outlineStyle !== "none" && focused.outlineWidth >= 2,
+        `1280x800 (${colorScheme}) Tab step ${step + 1} missing >=2px focus ring: ${JSON.stringify(focused)}`,
+      );
+    }
+    await ctx.close();
+  }
+
   console.log(
-    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + reduced-motion + demo ergonomics + 320px/200%/Dark-HC/404/print edge cases.`,
+    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + Wave 9/10 theme/karaoke/bilingual demo controls + focus rings + reduced-motion + 320px/1280px/200%/Dark-HC/404/print edge cases.`,
   );
 } finally {
   await browser.close();

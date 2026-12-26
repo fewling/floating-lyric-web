@@ -7,6 +7,87 @@ export type DemoThemePresetId =
   | "dynamic-app-tint"
   | "paper-light";
 
+export type DemoBilingualMode = "off" | "translation" | "romanization";
+
+export type DemoCueExtra = {
+  readonly translation: string;
+  readonly romanization: string;
+};
+
+/**
+ * Companion stacked translation & Sing-Along Romanization lines (1-to-1 with
+ * `demo.cues`) so visitors can preview bilingual + Romaji display live without
+ * mutating the canonical downloadable `.lrc` cue contract.
+ */
+export const DEMO_CUE_EXTRAS: readonly DemoCueExtra[] = [
+  { translation: "♪ Small Hours · イントロ", romanization: "Chiisana jikan · intoro" },
+  {
+    translation: "街が青い静けさに沈んでいく",
+    romanization: "Machi ga aoi shizukesa ni shizunde iku",
+  },
+  {
+    translation: "かすかな光がそっと差し込む",
+    romanization: "Kasuka na hikari ga sotto sashikomu",
+  },
+  {
+    translation: "今夜は遠回りして帰ろう",
+    romanization: "Kon'ya wa tōmawari shite kaerō",
+  },
+  {
+    translation: "この静けさを胸にしまいながら",
+    romanization: "Kono shizukesa o mune ni shimainagara",
+  },
+  {
+    translation: "ページはめくれ、音楽は残る",
+    romanization: "Pēji wa mekure, ongaku wa nokoru",
+  },
+  {
+    translation: "忙しい日々を縫う銀の糸",
+    romanization: "Isogashii hibi o nuu gin no ito",
+  },
+  {
+    translation: "ふたりの足跡がどこへ向かっても",
+    romanization: "Futari no ashiato ga doko e mukatte mo",
+  },
+  {
+    translation: "言葉はそっと寄り添い続ける",
+    romanization: "Kotoba wa sotto yorisoi tsuzukeru",
+  },
+  {
+    translation: "街が青い静けさに沈んでいく",
+    romanization: "Machi ga aoi shizukesa ni shizunde iku",
+  },
+  {
+    translation: "かすかな光がそっと差し込む",
+    romanization: "Kasuka na hikari ga sotto sashikomu",
+  },
+  {
+    translation: "今夜は遠回りして帰ろう",
+    romanization: "Kon'ya wa tōmawari shite kaerō",
+  },
+  {
+    translation: "この静けさを胸にしまいながら",
+    romanization: "Kono shizukesa o mune ni shimainagara",
+  },
+  {
+    translation: "ページはめくれ、音楽は残る",
+    romanization: "Pēji wa mekure, ongaku wa nokoru",
+  },
+  {
+    translation: "忙しい日々を縫う銀の糸",
+    romanization: "Isogashii hibi o nuu gin no ito",
+  },
+  {
+    translation: "ふたりの足跡がどこへ向かっても",
+    romanization: "Futari no ashiato ga doko e mukatte mo",
+  },
+  {
+    translation: "言葉はそっと寄り添い続ける",
+    romanization: "Kotoba wa sotto yorisoi tsuzukeru",
+  },
+  { translation: "♪ Small Hours · アウトロ", romanization: "Chiisana jikan · autoro" },
+] as const;
+
 export type DemoThemePreset = {
   readonly id: DemoThemePresetId;
   readonly name: string;
@@ -16,6 +97,7 @@ export type DemoThemePreset = {
   /** Solid fallback color for prefers-reduced-transparency / prefers-contrast: more. */
   readonly solidBg: string;
   readonly textColor: string;
+  readonly sweepAccent: string;
   readonly borderColor: string;
   readonly border: boolean;
   readonly blurPx: number;
@@ -39,6 +121,7 @@ export const DEMO_THEME_PRESETS: readonly DemoThemePreset[] = [
     bgRgb: "20 24 32",
     solidBg: "#141820",
     textColor: "#f5f4f0",
+    sweepAccent: "#ffffff",
     borderColor: "rgba(245, 244, 240, 0.24)",
     border: true,
     blurPx: 18,
@@ -55,6 +138,7 @@ export const DEMO_THEME_PRESETS: readonly DemoThemePreset[] = [
     bgRgb: "10 11 14",
     solidBg: "#0a0b0e",
     textColor: "#ffffff",
+    sweepAccent: "#9ee9c6",
     borderColor: "rgba(255, 255, 255, 0.14)",
     border: false,
     blurPx: 10,
@@ -71,6 +155,7 @@ export const DEMO_THEME_PRESETS: readonly DemoThemePreset[] = [
     bgRgb: "16 18 24",
     solidBg: "#101218",
     textColor: "#ffd166",
+    sweepAccent: "#fff0b3",
     borderColor: "rgba(255, 209, 102, 0.28)",
     border: false,
     blurPx: 12,
@@ -87,6 +172,7 @@ export const DEMO_THEME_PRESETS: readonly DemoThemePreset[] = [
     bgRgb: "28 40 37",
     solidBg: "#1c2825",
     textColor: "#b8ecd0",
+    sweepAccent: "#7ef0b8",
     borderColor: "rgba(184, 211, 193, 0.22)",
     border: true,
     blurPx: 8,
@@ -103,6 +189,7 @@ export const DEMO_THEME_PRESETS: readonly DemoThemePreset[] = [
     bgRgb: "250 246 238",
     solidBg: "#faf6ee",
     textColor: "#1a1c1e",
+    sweepAccent: "#066447",
     borderColor: "rgba(26, 28, 30, 0.16)",
     border: true,
     blurPx: 8,

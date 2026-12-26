@@ -28,8 +28,8 @@ export const home = {
       {
         badge: "Play tab, Themes & Widget",
         title: "Live Overlay Preview & thumb-zone CTA",
-        body: "See active lyrics live on the Play tab, tune Opacity, Timing, and Size inline, pick from 5 curated M3E overlay themes (Frosted Glass, High-Contrast Cinema, Minimal Neon, Dynamic App Tint, Paper Light) or save and share custom presets with 1-tap Undo, and jump in from the Material You rounded Now Playing widget.",
-        meta: "Live tuning · 5 curated themes · Android 13+ Monochrome icon & Predictive Back",
+        body: "See active lyrics live on the Play tab, tune Opacity, Timing, and Size inline, pick from 5 curated M3E overlay themes (Frosted Glass, High-Contrast Cinema, Minimal Neon, Dynamic App Tint, Paper Light) or save and share custom presets with 1-tap Undo, and jump in from the Material You rounded Now Playing widget, Android Quick Settings tile, or long-press launcher shortcuts.",
+        meta: "Quick Settings tile · Launcher shortcuts · Android 13+ Monochrome icon & Predictive Back",
       },
       {
         badge: "Lyrics Hub",
@@ -40,8 +40,8 @@ export const home = {
       {
         badge: "Lyric Stage",
         title: "GPU fluid fullscreen stage & desk clock",
-        body: "Expand into the nocturnal Lyric Stage with an album-art GPU fluid shader backdrop, 60fps word-by-word karaoke sweep, and a landscape desk standby clock. Dismissing Lyric Stage automatically restores your floating overlay and returns you to your previous app.",
-        meta: "Album-art GPU fluid shader · Landscape standby clock",
+        body: "Expand into the nocturnal Lyric Stage with an album-art GPU fluid shader backdrop, 60fps word-by-word karaoke sweep, a landscape desk standby clock, and Share Lyric Quote Cards (export 1–4 lines plus optional translation as styled PNG cards). Dismissing Lyric Stage automatically restores your floating overlay and returns you to your previous app.",
+        meta: "Album-art GPU fluid shader · Landscape standby clock · Share Lyric Quote Cards",
       },
       {
         badge: "Karaoke Sweep & Credits",
