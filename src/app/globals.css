@@ -4147,3 +4147,97 @@ a.article-link-pill:hover {
     border-color: #8ef2c0;
   }
 }
+
+/* Publication-grade print stylesheet (always crisp white paper regardless of OS dark mode) */
+@media print {
+  :root {
+    color-scheme: light !important;
+    --paper: #ffffff !important;
+    --white: #ffffff !important;
+    --ink: #111111 !important;
+    --muted: #3f3f46 !important;
+    --line: #d4d4d8 !important;
+    --green: #064d37 !important;
+    --surface-low: #f7f7f5 !important;
+    --surface-container: #f0f0ec !important;
+    --surface-high: #e7ebe8 !important;
+    --on-primary-container: #064d37 !important;
+  }
+
+  body,
+  .final-download,
+  .site-footer,
+  .library-band,
+  .m3e-card,
+  .not-found-card,
+  .article-section pre {
+    background: #ffffff !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+  }
+
+  .site-header,
+  .article-toc,
+  .skip-link,
+  .demo-launcher,
+  .live-lyrics,
+  .demo-settings,
+  .demo-media-notice,
+  .promo-stage-card,
+  .promo-reel,
+  .scene-controls,
+  .download-handoff,
+  .site-footer nav {
+    display: none !important;
+  }
+
+  .article-hero {
+    padding: 0 0 24px !important;
+    max-width: none !important;
+  }
+
+  .article-hero .eyebrow,
+  .hero-copy .eyebrow {
+    background: #f0f0ec !important;
+    color: #064d37 !important;
+    border-color: #c5d1ca !important;
+  }
+
+  .article-columns {
+    display: block !important;
+    padding: 0 0 24px !important;
+    max-width: none !important;
+  }
+
+  .article-section {
+    border-top-color: #d4d4d8 !important;
+    break-inside: avoid;
+  }
+
+  .article-section p,
+  .article-section ul,
+  .article-section ol,
+  .article-hero .article-intro,
+  .article-updated {
+    color: #27272a !important;
+  }
+
+  .article-section pre {
+    border: 1px solid #d4d4d8 !important;
+    color: #111111 !important;
+    break-inside: avoid;
+  }
+
+  .article-section p code,
+  .article-section li code {
+    background: #f4f4f2 !important;
+    color: #111111 !important;
+    border-color: #d4d4d8 !important;
+  }
+
+  a.article-link-pill {
+    background: #ffffff !important;
+    border: 1px solid #a1a1aa !important;
+    color: #064d37 !important;
+  }
+}

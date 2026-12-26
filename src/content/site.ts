@@ -6,7 +6,8 @@ export const SITE = {
   footerNote: "An Android companion. Your music app plays the audio.",
   description:
     "An Android companion that keeps synchronized lyrics visible while you use another app.",
-  socialAlt: "Floating Lyrics. Stay in the song. Keep doing your thing.",
+  socialAlt:
+    "Floating Lyrics for Android — Your lyrics. Over your apps. Word-by-word .elrc karaoke sweep, fullscreen Lyric Stage, and AI translation.",
 
   url: "https://floating-lyrics.web.app",
   play: "https://play.google.com/store/apps/details?id=com.floating.lyrics",

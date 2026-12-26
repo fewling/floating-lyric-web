@@ -567,8 +567,34 @@ try {
     await ctx.close();
   }
 
+  // 6. Print stylesheet check from Dark Mode (always crisp white paper + chrome hidden)
+  {
+    const ctx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      colorScheme: "dark",
+    });
+    const page = await ctx.newPage();
+    await page.goto(server.baseUrl + "/privacy/", { waitUntil: "networkidle" });
+    await page.emulateMedia({ media: "print", colorScheme: "dark" });
+    await page.waitForTimeout(150);
+    const printState = await page.evaluate(() => ({
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      bodyColor: getComputedStyle(document.body).color,
+      headerDisplay: getComputedStyle(document.querySelector(".site-header")).display,
+      tocDisplay: getComputedStyle(document.querySelector(".article-toc")).display,
+    }));
+    assert.equal(
+      printState.bodyBg,
+      "rgb(255, 255, 255)",
+      `Print mode must force white paper even from Dark Mode, got ${printState.bodyBg}`,
+    );
+    assert.equal(printState.headerDisplay, "none", "Print mode must hide .site-header");
+    assert.equal(printState.tocDisplay, "none", "Print mode must hide .article-toc");
+    await ctx.close();
+  }
+
   console.log(
-    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + reduced-motion + demo ergonomics + 320px/200%/Dark-HC/404 edge cases.`,
+    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + reduced-motion + demo ergonomics + 320px/200%/Dark-HC/404/print edge cases.`,
   );
 } finally {
   await browser.close();
