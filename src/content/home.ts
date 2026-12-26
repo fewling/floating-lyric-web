@@ -28,14 +28,14 @@ export const home = {
       {
         badge: "Play tab, Themes & Widget",
         title: "Live Overlay Preview & thumb-zone CTA",
-        body: "See active lyrics live on the Play tab, tune Opacity, Timing, and Size inline, pick from 5 curated M3E overlay themes (Frosted Glass, High-Contrast Cinema, Minimal Neon, Dynamic App Tint, Paper Light) or save and share custom presets with 1-tap Undo, and jump in from the Material You rounded Now Playing widget, Android Quick Settings tile, or long-press launcher shortcuts.",
-        meta: "Quick Settings tile · Launcher shortcuts · Android 13+ Monochrome icon & Predictive Back",
+        body: "See active lyrics live on the Play tab, tune Opacity, Timing, and Size inline, switch between 5 curated M3E overlay themes (Frosted Glass, High-Contrast Cinema, Minimal Neon, Dynamic App Tint, Paper Light) right from the floating overlay or Play tab, save and share custom presets with 1-tap Undo, and jump in from the Material You rounded Now Playing widget, Android Quick Settings tile, or long-press launcher shortcuts.",
+        meta: "Quick-Theme Switcher · Quick Settings tile · Launcher shortcuts · Predictive Back",
       },
       {
         badge: "Lyrics Hub",
         title: "Unified library, folder scan & .elrc editor",
-        body: "Browse local tracks, scan embedded music-folder lyrics, or import .elrc, .lrc, and .txt files from storage, clipboard paste, or the Android share sheet—with automatic UTF-8, Shift-JIS, GBK, and EUC-KR encoding repair, a monospace .elrc editor with unsaved-changes guard, lossless export, and ZIP backup/restore.",
-        meta: ".elrc · .lrc · .txt · Folder scan · Monospace editor · ZIP backup",
+        body: "Browse local tracks, scan embedded music-folder lyrics, turn untimed plain lyrics into synced .lrc offline with the Tap-to-Sync Studio, or import .elrc, .lrc, and .txt files—with automatic UTF-8, Shift-JIS, GBK, and EUC-KR encoding repair, a monospace .elrc editor with unsaved-changes guard, lossless export, and ZIP backup/restore.",
+        meta: ".elrc · .lrc · Offline Tap-to-Sync · Folder scan · Monospace editor · ZIP backup",
       },
       {
         badge: "Lyric Stage",

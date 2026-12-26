@@ -233,4 +233,55 @@ describe("LyricsDemoProvider ergonomics", () => {
     expect(demoRegion).toHaveAttribute("data-bilingual", "off");
     expect(screen.getByRole("button", { name: "Reset defaults" })).toBeDisabled();
   });
+
+  it("opens the interactive Quote Card modal, switches lines/Romaji/theme, copies quote, and closes on Escape", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    render(
+      <LyricsDemoProvider>
+        <div id="experience">
+          <div className="product-stage" />
+        </div>
+      </LyricsDemoProvider>,
+    );
+
+    const quoteTrigger = screen.getByRole("button", { name: "Preview quote card" });
+    fireEvent.click(quoteTrigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Preview Quote Card" });
+    expect(dialog).toBeInTheDocument();
+    const preview = dialog.querySelector(".quote-card-preview");
+    expect(preview).toHaveAttribute("data-quote-preset", "dynamic-app-tint");
+    expect(preview).toHaveAttribute("data-quote-lines", "2");
+    expect(dialog.querySelectorAll(".quote-card-lyric")).toHaveLength(2);
+
+    // Switch to 3 lines, + Romaji, and Paper Light theme
+    fireEvent.click(screen.getByRole("button", { name: "3 lines" }));
+    expect(dialog.querySelectorAll(".quote-card-lyric")).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: "+ Romaji" }));
+    expect(dialog.querySelectorAll(".quote-card-translation")).toHaveLength(3);
+    expect(dialog.querySelectorAll(".quote-card-romanization")).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: "Paper Light" }));
+    expect(preview).toHaveAttribute("data-quote-preset", "paper-light");
+    expect(screen.getByRole("region", { name: "Floating lyrics demo" })).toHaveClass("demo-light");
+
+    // Copy quote writes formatted lines + attribution to clipboard and shows Copied!
+    fireEvent.click(screen.getByRole("button", { name: "Copy quote" }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledTimes(1);
+    });
+    expect(writeText.mock.calls[0][0]).toContain("The city settles into blue");
+    expect(writeText.mock.calls[0][0]).toContain("Floating Lyrics");
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeInTheDocument();
+
+    // Escape closes dialog
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Preview Quote Card" })).not.toBeInTheDocument();
+  });
 });

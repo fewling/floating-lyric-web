@@ -160,6 +160,8 @@ export function PromoShowcase() {
             key={activeFilm.id}
             ref={videoRef}
             className="promo-video"
+            width={1280}
+            height={720}
             src={videoSrc}
             poster={activeFilm.posterSrc}
             preload="none"

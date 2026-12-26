@@ -15,6 +15,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { DemoIcon } from "./DemoIcon";
+import { QuoteCardModal } from "./QuoteCardModal";
 import {
   demo,
   cueAt,
@@ -77,6 +78,7 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
   const card = useRef<HTMLElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
+  const quoteButton = useRef<HTMLButtonElement>(null);
   const settingsPanel = useRef<HTMLDivElement>(null);
   const bodyButton = useRef<HTMLButtonElement>(null);
   const [playback, setPlayback] = useState<Playback>("ready");
@@ -93,6 +95,8 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
   const [preview, setPreview] = useState<number | null>(null);
   const [chrome, setChrome] = useState(true);
   const [settings, setSettings] = useState(false);
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const quoteReturnFocus = useRef<HTMLElement | null>(null);
   const [offset, setOffset] = useState(0);
   const [rect, setRect] = useState<Rect>({ x: 16, y: 100, width: 336, height: 260 });
   const [positioned, setPositioned] = useState(false);
@@ -319,7 +323,7 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   useEffect(() => {
-    if (!settings) return;
+    if (!settings || quoteOpen) return;
     settingsPanel.current
       ?.querySelector<HTMLElement>("button[aria-pressed='true'], input")
       ?.focus({ preventScroll: true });
@@ -334,7 +338,18 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     return () => {
       document.removeEventListener("keydown", escape);
     };
-  }, [settings]);
+  }, [settings, quoteOpen]);
+
+  function openQuoteModal(trigger?: HTMLElement | null) {
+    quoteReturnFocus.current = trigger ?? quoteButton.current;
+    setQuoteOpen(true);
+  }
+  function closeQuoteModal() {
+    setQuoteOpen(false);
+    requestAnimationFrame(() => {
+      quoteReturnFocus.current?.focus({ preventScroll: true });
+    });
+  }
 
   async function play() {
     const media = audio.current;
@@ -782,6 +797,17 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                   <span className="demo-source">Web demo</span>
                 </button>
                 <button
+                  ref={quoteButton}
+                  type="button"
+                  className="demo-quote-trigger"
+                  aria-label="Preview quote card"
+                  aria-haspopup="dialog"
+                  title="Preview Quote Card"
+                  onClick={(e) => openQuoteModal(e.currentTarget)}
+                >
+                  <DemoIcon name="quote" />
+                </button>
+                <button
                   ref={settingsButton}
                   className="demo-settings-trigger"
                   aria-label={settings ? "Done" : "Lyrics settings"}
@@ -894,8 +920,11 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                     </div>
                   </div>
                   <div className="demo-setting-actions">
+                    <button type="button" onClick={(e) => openQuoteModal(e.currentTarget)}>
+                      Quote card
+                    </button>
                     <button type="button" onClick={() => changeMode("bubble")}>
-                      Minimize to bubble
+                      Minimize
                     </button>
                     <button
                       type="button"
@@ -1128,6 +1157,16 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
             "Buffering music…"
           )}
         </div>
+      )}
+      {quoteOpen && (
+        <QuoteCardModal
+          cueIndex={cueIndex}
+          activePreset={activePreset}
+          bilingualMode={bilingualMode}
+          onSelectPreset={applyPreset}
+          onSelectBilingual={setBilingualMode}
+          onClose={closeQuoteModal}
+        />
       )}
       <p id="demo-site-boundary" className="sr-only">
         Demo music and floating lyrics work within this website. Close pauses the music. Reloading
