@@ -33,9 +33,9 @@ export const home = {
       },
       {
         badge: "Lyrics Hub",
-        title: "Unified library, folder scan & .elrc editor",
-        body: "Browse local tracks, scan embedded music-folder lyrics, turn untimed plain lyrics into synced .lrc offline with the Tap-to-Sync Studio, or import .elrc, .lrc, and .txt files—with automatic UTF-8, Shift-JIS, GBK, and EUC-KR encoding repair, a monospace .elrc editor with unsaved-changes guard, lossless export, and ZIP backup/restore.",
-        meta: ".elrc · .lrc · Offline Tap-to-Sync · Folder scan · Monospace editor · ZIP backup",
+        title: "Smart library, instant sort & batch actions",
+        body: "Filter, search, and instantly sort local lyrics (recent, title, artist, or format), long-press for multi-select batch export or delete, scan embedded music folders, time plain lyrics offline with the Tap-to-Sync Studio, or edit in the monospace .elrc editor with automatic UTF-8/Shift-JIS/GBK/EUC-KR repair and ZIP backup/restore.",
+        meta: "Instant Sort · Multi-select batch · Offline Tap-to-Sync · Monospace .elrc · ZIP backup",
       },
       {
         badge: "Lyric Stage",

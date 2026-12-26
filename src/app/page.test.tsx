@@ -39,7 +39,7 @@ describe("Product experience", () => {
       ),
     ).toBeInTheDocument();
     expect(container.textContent).not.toMatch(
-      /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|BYOK|API key|offline pronunciation|Visual Script|yt-dlp|\$\d+\.\d{2}/i,
+      /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|BYOK|API key|offline pronunciation|Visual Script|yt-dlp|\$\d+\.\d{2}|A[–-]B Loop|Chorus Loop/i,
     );
     expect(screen.getByText(/Live Overlay Preview & thumb-zone CTA/i)).toBeInTheDocument();
     expect(screen.getByText(/Material You rounded Now Playing widget/i)).toBeInTheDocument();
@@ -52,6 +52,8 @@ describe("Product experience", () => {
     expect(screen.getAllByText(/Share Lyric Quote Cards/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Quick Settings tile/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Launcher shortcuts/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/multi-select batch/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Instant Sort/i).length).toBeGreaterThanOrEqual(1);
     expect(
       screen.getByRole("heading", { level: 3, name: /5-check OEM Health Troubleshooter/i }),
     ).toBeInTheDocument();

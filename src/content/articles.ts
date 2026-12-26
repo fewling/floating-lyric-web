@@ -332,7 +332,11 @@ export const lrcArticle: Article = {
         [
           "The unified ",
           { emphasis: "Lyrics" },
-          " tab brings browsing, search, editing, and importing into one place. Scan ",
+          " tab brings browsing, search, format filtering, ",
+          { emphasis: "instant sorting" },
+          " (recently updated, title, artist, or format), and long-press ",
+          { emphasis: "multi-select batch export and delete" },
+          " into one place. Scan ",
           { emphasis: "embedded music-folder lyrics" },
           " automatically or import ",
           { code: ".elrc" },

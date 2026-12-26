@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import SetupPage from "./setup/page";
 
 const RETIRED_PRO_AND_FEATURE_PATTERN =
-  /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|active Google Play subscription|rather than a word-by-word karaoke effect|BYOK|API key|Android Keystore|offline pronunciation|Visual Script|yt-dlp|camera.*auto-hide|game.*auto-hide|Window Configs/i;
+  /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|active Google Play subscription|rather than a word-by-word karaoke effect|BYOK|API key|Android Keystore|offline pronunciation|Visual Script|yt-dlp|camera.*auto-hide|game.*auto-hide|Window Configs|\$\d+\.\d{2}|A[–-]B Loop|Chorus Loop/i;
 
 function expectNoRetiredDisclosures(container: HTMLElement) {
   expect(container.textContent).not.toMatch(RETIRED_PRO_AND_FEATURE_PATTERN);
@@ -55,6 +55,8 @@ test("LRC guide covers standard .lrc, Enhanced LRC (.elrc) sweep, import/export,
     screen.getByText(/Android share sheet, or pasted directly from your clipboard/i),
   ).toBeInTheDocument();
   expect(screen.getByText(/embedded music-folder lyrics/i)).toBeInTheDocument();
+  expect(screen.getByText(/instant sorting/i)).toBeInTheDocument();
+  expect(screen.getByText(/multi-select batch export and delete/i)).toBeInTheDocument();
   expect(screen.getByText(/monospace \.elrc editor/i)).toBeInTheDocument();
   expect(screen.getByText(/ZIP backup\/restore/i)).toBeInTheDocument();
   expect(screen.getAllByText(/lossless export/i).length).toBeGreaterThanOrEqual(1);
