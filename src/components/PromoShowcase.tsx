@@ -145,7 +145,8 @@ export function PromoShowcase() {
         </div>
         <p className="promo-lead">
           Six short, mute-readable product films covering the floating overlay, instant sync,
-          built-in AI translation, fullscreen Lyric Stage, local Lyrics Hub, and Window Configs.
+          built-in AI translation &amp; romanization, GPU fluid Lyric Stage, local Lyrics Hub, and
+          Curated Overlay Themes.
         </p>
       </div>
 
