@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NavigationMenu } from "./NavigationMenu";
+import { DesktopNavigation, NavigationMenu } from "./NavigationMenu";
 import Image from "next/image";
 import { SITE } from "@/content/site";
 import { home } from "@/content/home";
@@ -30,13 +30,7 @@ export function Header() {
           <AppIcon eager />
           <span>{SITE.name}</span>
         </Link>
-        <nav aria-label="Main" className="desktop-nav">
-          {SITE.nav.map((x) => (
-            <Link href={x.href} key={x.href}>
-              {x.label}
-            </Link>
-          ))}
-        </nav>
+        <DesktopNavigation />
         <a className="nav-download pressable" href={SITE.play}>
           {SITE.downloadLabel} <Arrow diagonal />
         </a>

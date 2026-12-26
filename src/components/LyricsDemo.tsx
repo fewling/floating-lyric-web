@@ -379,7 +379,21 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
   function changeMode(next: Mode, shouldFocus = true) {
     cancelGesture();
     setSettings(false);
-    if (next === "bubble") expanded.current = geometry.current;
+    if (next === "bubble") {
+      expanded.current = geometry.current;
+      const v = viewport();
+      place(
+        bounded(
+          {
+            ...geometry.current,
+            x: v.left + v.width - 60,
+            y: v.top + v.height - 60,
+          },
+          chrome,
+          true,
+        ),
+      );
+    }
     if (mode === "bubble" && next === "floating" && expanded.current)
       place(bounded(expanded.current, chrome, false));
     setMode(next);
@@ -710,7 +724,22 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                   aria-label="Lyrics settings panel"
                 >
                   <div className="demo-setting-actions">
-                    <button onClick={() => changeMode("bubble")}>Minimize to bubble</button>
+                    <button type="button" onClick={() => changeMode("bubble")}>
+                      Minimize to bubble
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        opacity === demo.opacity && fontSize === demo.fontSize && offset === 0
+                      }
+                      onClick={() => {
+                        setOpacity(demo.opacity);
+                        setFontSize(demo.fontSize);
+                        setOffset(0);
+                      }}
+                    >
+                      Reset defaults
+                    </button>
                   </div>
                   <label htmlFor="demo-opacity">
                     Background opacity <output>{opacity}%</output>

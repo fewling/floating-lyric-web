@@ -425,10 +425,23 @@ try {
     await page.locator(".promo-play-button").click();
     await page.getByRole("button", { name: "Restore lyrics window" }).waitFor({ state: "visible" });
 
-    // Restoring and clicking 1-tap titlebar minimize collapses cleanly back to bubble
+    // Restoring and clicking 1-tap titlebar minimize collapses cleanly to docked bottom-right bubble
     await page.getByRole("button", { name: "Restore lyrics window" }).click();
     await page.getByRole("button", { name: "Minimize lyrics window to bubble" }).click();
     await page.getByRole("button", { name: "Restore lyrics window" }).waitFor({ state: "visible" });
+    const bubbleDock = await page.evaluate(() => {
+      const rect = document.querySelector(".live-lyrics")?.getBoundingClientRect();
+      return rect
+        ? {
+            rightGap: Math.round(window.innerWidth - rect.right),
+            bottomGap: Math.round(window.innerHeight - rect.bottom),
+          }
+        : null;
+    });
+    assert.ok(
+      bubbleDock && bubbleDock.rightGap <= 24 && bubbleDock.bottomGap <= 24,
+      `Minimized bubble should dock near bottom-right corner, got ${JSON.stringify(bubbleDock)}`,
+    );
 
     await ctx.close();
   }
@@ -526,8 +539,36 @@ try {
     await ctx.close();
   }
 
+  // 5. Branded M3E 404 page check (Light & Dark)
+  for (const colorScheme of COLOR_SCHEMES) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme });
+    const page = await ctx.newPage();
+    await page.goto(server.baseUrl + "/404.html", { waitUntil: "networkidle" });
+    await page.waitForTimeout(200);
+    const notFound = await page.evaluate(() => ({
+      h1: document.querySelector("h1")?.textContent?.trim(),
+      overflowX: document.documentElement.scrollWidth - window.innerWidth,
+      hasHomeLink: Boolean(document.querySelector(".not-found-primary")),
+    }));
+    assert.match(
+      notFound.h1 ?? "",
+      /isn’t here/i,
+      `Expected branded M3E 404 heading in ${colorScheme}`,
+    );
+    assert.ok(
+      notFound.overflowX <= 0,
+      `404 horizontal overflow in ${colorScheme}: ${notFound.overflowX}px`,
+    );
+    assert.equal(
+      notFound.hasHomeLink,
+      true,
+      `404 missing primary Back to overview link in ${colorScheme}`,
+    );
+    await ctx.close();
+  }
+
   console.log(
-    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + reduced-motion + demo ergonomics + 320px/200%/Dark-HC edge cases.`,
+    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + reduced-motion + demo ergonomics + 320px/200%/Dark-HC/404 edge cases.`,
   );
 } finally {
   await browser.close();
