@@ -12,6 +12,7 @@ export function AppIcon({ size = 28, eager = false }: { size?: number; eager?: b
       alt=""
       className="app-icon"
       loading={eager ? "eager" : undefined}
+      fetchPriority={eager ? "high" : undefined}
     />
   );
 }

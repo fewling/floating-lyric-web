@@ -542,7 +542,43 @@ try {
     assert.equal(afterReset.sweep, "on", "Reset defaults must restore karaoke sweep on");
     assert.equal(afterReset.bilingual, "off", "Reset defaults must restore bilingual off");
 
-    // Closing settings and clicking 1-tap titlebar minimize collapses cleanly to docked bottom-right bubble
+    // Wave 11: Verify Interactive Quote Card Modal (lines, + Romaji, theme sync, Copy quote, Escape)
+    await page.getByRole("button", { name: "Preview quote card" }).click();
+    const quoteDialog = page.getByRole("dialog", { name: "Preview Quote Card" });
+    await quoteDialog.waitFor({ state: "visible" });
+    await quoteDialog.getByRole("button", { name: "3 lines" }).click();
+    await quoteDialog.getByRole("button", { name: "+ Romaji" }).click();
+    await quoteDialog.getByRole("button", { name: "Paper Light" }).click();
+    const quoteCheck = await page.evaluate(() => {
+      const dialog = document.querySelector(".quote-modal-dialog");
+      const preview = document.querySelector(".quote-card-preview");
+      return {
+        dialogOverflowX: dialog ? dialog.scrollWidth - dialog.clientWidth : 0,
+        preset: preview?.getAttribute("data-quote-preset"),
+        lyrics: document.querySelectorAll(".quote-card-lyric").length,
+        translations: document.querySelectorAll(".quote-card-translation").length,
+        romanizations: document.querySelectorAll(".quote-card-romanization").length,
+      };
+    });
+    assert.ok(
+      quoteCheck.dialogOverflowX <= 0,
+      `Quote Card modal horizontal overflow: ${quoteCheck.dialogOverflowX}px`,
+    );
+    assert.equal(
+      quoteCheck.preset,
+      "paper-light",
+      "Quote Card theme chip must sync to paper-light",
+    );
+    assert.equal(quoteCheck.lyrics, 3, "Quote Card must render 3 lyric lines");
+    assert.equal(quoteCheck.translations, 3, "Quote Card must render 3 translation lines");
+    assert.equal(quoteCheck.romanizations, 3, "Quote Card must render 3 romanization lines");
+    await quoteDialog.getByRole("button", { name: "Copy quote" }).click();
+    await quoteDialog.getByRole("button", { name: "Copied!" }).waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await quoteDialog.waitFor({ state: "hidden" });
+
+    // Settings panel remains open underneath — reset defaults, close Settings, and minimize to docked bubble
+    await page.getByRole("button", { name: "Reset defaults" }).click();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Minimize lyrics window to bubble" }).click();
     await page.getByRole("button", { name: "Restore lyrics window" }).waitFor({ state: "visible" });
@@ -744,8 +780,111 @@ try {
     await ctx.close();
   }
 
+  // 8. Wave 11: Production Craft & Technical Hygiene (0 console/page/HTTP-4xx errors, robots, sitemap, OG/Twitter, internal links, LCP/video dims)
+  {
+    const robotsRes = await fetch(server.baseUrl + "/robots.txt");
+    assert.equal(robotsRes.status, 200, "/robots.txt must return HTTP 200");
+    assert.match(
+      await robotsRes.text(),
+      /Sitemap:\s+https:\/\/floating-lyrics\.web\.app\/sitemap\.xml/,
+    );
+
+    const sitemapRes = await fetch(server.baseUrl + "/sitemap.xml");
+    assert.equal(sitemapRes.status, 200, "/sitemap.xml must return HTTP 200");
+    assert.match(
+      sitemapRes.headers.get("content-type") ?? "",
+      /xml/i,
+      "/sitemap.xml must serve XML Content-Type",
+    );
+    const sitemapXml = await sitemapRes.text();
+    for (const route of ROUTES) {
+      assert.ok(
+        sitemapXml.includes(`https://floating-lyrics.web.app${route}`),
+        `/sitemap.xml missing route ${route}`,
+      );
+    }
+
+    const ogRes = await fetch(server.baseUrl + "/og.png");
+    assert.equal(ogRes.status, 200, "/og.png must return HTTP 200");
+    assert.match(ogRes.headers.get("content-type") ?? "", /image\/png/i);
+
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const consoleErrors = [];
+    const pageErrors = [];
+    const failedResponses = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => pageErrors.push(String(err)));
+    page.on("response", (res) => {
+      if (res.status() >= 400) failedResponses.push(`${res.status()} ${res.url()}`);
+    });
+
+    const internalPaths = new Set();
+    for (const route of ROUTES) {
+      await page.goto(server.baseUrl + route, { waitUntil: "networkidle" });
+      const hygiene = await page.evaluate(() => {
+        const q = (sel) =>
+          document.querySelector(sel)?.getAttribute("content") ||
+          document.querySelector(sel)?.getAttribute("href") ||
+          "";
+        const headerImg = document.querySelector("header img.app-icon");
+        const video = document.querySelector("video.promo-video");
+        return {
+          canonical: q('link[rel="canonical"]'),
+          ogImage: q('meta[property="og:image"]'),
+          twitterCard: q('meta[name="twitter:card"]'),
+          skipHref: document.querySelector(".skip-link")?.getAttribute("href"),
+          hasMain: Boolean(document.getElementById("main")),
+          headerFetchPriority: headerImg?.getAttribute("fetchpriority"),
+          videoWidth: video?.getAttribute("width"),
+          videoHeight: video?.getAttribute("height"),
+          links: Array.from(document.querySelectorAll("a[href]"))
+            .map((a) => a.getAttribute("href"))
+            .filter((h) => h && h.startsWith("/")),
+        };
+      });
+      assert.equal(
+        hygiene.canonical,
+        `https://floating-lyrics.web.app${route}`,
+        `[${route}] canonical mismatch`,
+      );
+      assert.equal(
+        hygiene.ogImage,
+        "https://floating-lyrics.web.app/og.png",
+        `[${route}] og:image mismatch`,
+      );
+      assert.equal(hygiene.twitterCard, "summary_large_image", `[${route}] twitter:card mismatch`);
+      assert.equal(hygiene.skipHref, "#main", `[${route}] skip link must point to #main`);
+      assert.equal(hygiene.hasMain, true, `[${route}] missing #main landmark`);
+      assert.equal(
+        hygiene.headerFetchPriority,
+        "high",
+        `[${route}] eager header AppIcon must set fetchPriority="high"`,
+      );
+      if (route === "/") {
+        assert.equal(hygiene.videoWidth, "1280", "Promo video must set intrinsic width=1280");
+        assert.equal(hygiene.videoHeight, "720", "Promo video must set intrinsic height=720");
+      }
+      for (const href of hygiene.links) internalPaths.add(href.split("#")[0]);
+    }
+    for (const target of internalPaths) {
+      const res = await fetch(server.baseUrl + target);
+      assert.equal(res.status, 200, `Broken internal link ${target}: HTTP ${res.status}`);
+    }
+    assert.deepEqual(
+      failedResponses,
+      [],
+      `Unexpected HTTP >=400 responses: ${failedResponses.join(", ")}`,
+    );
+    assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join(", ")}`);
+    assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join(", ")}`);
+    await ctx.close();
+  }
+
   console.log(
-    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + Wave 9/10 theme/karaoke/bilingual demo controls + focus rings + reduced-motion + 320px/1280px/200%/Dark-HC/404/print edge cases.`,
+    `PASS: Playwright regression suite verified ${passedChecks} route/viewport/theme checks + 6-film showcase + Wave 9/10/11 theme/karaoke/bilingual/quote-card controls + 0 console/404 errors + SEO/links/focus-rings + reduced-motion + 320px/1280px/200%/Dark-HC/404/print edge cases.`,
   );
 } finally {
   await browser.close();
