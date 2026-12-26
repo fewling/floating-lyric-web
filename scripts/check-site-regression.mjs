@@ -425,8 +425,66 @@ try {
     await page.locator(".promo-play-button").click();
     await page.getByRole("button", { name: "Restore lyrics window" }).waitFor({ state: "visible" });
 
-    // Restoring and clicking 1-tap titlebar minimize collapses cleanly to docked bottom-right bubble
+    // Restoring and opening Settings verifies the 5-preset Curated Overlay Theme switcher
     await page.getByRole("button", { name: "Restore lyrics window" }).click();
+    await page.getByRole("button", { name: "Lyrics settings" }).click();
+    await page.getByRole("group", { name: "Curated overlay themes" }).waitFor({ state: "visible" });
+    const presetCheck = await page.evaluate(() => {
+      const panel = document.querySelector("#demo-settings");
+      const chips = Array.from(document.querySelectorAll(".demo-theme-chip"));
+      return {
+        names: chips.map((el) => el.textContent?.trim()),
+        panelOverflowX: panel ? panel.scrollWidth - panel.clientWidth : 0,
+      };
+    });
+    assert.deepEqual(
+      presetCheck.names,
+      ["Frosted Glass", "High-Contrast Cinema", "Minimal Neon", "Dynamic App Tint", "Paper Light"],
+      "Settings panel must render all 5 curated overlay themes",
+    );
+    assert.ok(
+      presetCheck.panelOverflowX <= 0,
+      `Settings panel horizontal overflow with theme bar: ${presetCheck.panelOverflowX}px`,
+    );
+
+    await page.getByRole("button", { name: "Paper Light" }).click();
+    const afterPaper = await page.evaluate(() => {
+      const demo = document.querySelector(".live-lyrics");
+      return {
+        preset: demo?.getAttribute("data-theme-preset"),
+        isLight: demo?.classList.contains("demo-light") ?? false,
+      };
+    });
+    assert.equal(
+      afterPaper.preset,
+      "paper-light",
+      "Paper Light preset must update data-theme-preset",
+    );
+    assert.equal(afterPaper.isLight, true, "Paper Light preset must switch demo to .demo-light");
+
+    await page.getByRole("button", { name: "Minimal Neon" }).click();
+    const afterNeon = await page.evaluate(() =>
+      document.querySelector(".live-lyrics")?.getAttribute("data-theme-preset"),
+    );
+    assert.equal(afterNeon, "minimal-neon", "Minimal Neon preset must update data-theme-preset");
+
+    await page.getByRole("button", { name: "Reset defaults" }).click();
+    const afterReset = await page.evaluate(() => {
+      const demo = document.querySelector(".live-lyrics");
+      return {
+        preset: demo?.getAttribute("data-theme-preset"),
+        isDark: demo?.classList.contains("demo-dark") ?? false,
+      };
+    });
+    assert.equal(
+      afterReset.preset,
+      "dynamic-app-tint",
+      "Reset defaults must restore dynamic-app-tint preset",
+    );
+    assert.equal(afterReset.isDark, true, "Reset defaults must restore .demo-dark");
+
+    // Closing settings and clicking 1-tap titlebar minimize collapses cleanly to docked bottom-right bubble
+    await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Minimize lyrics window to bubble" }).click();
     await page.getByRole("button", { name: "Restore lyrics window" }).waitFor({ state: "visible" });
     const bubbleDock = await page.evaluate(() => {

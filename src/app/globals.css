@@ -2027,12 +2027,34 @@ h3 {
   border-radius: 18px;
   box-shadow:
     0 12px 48px #10231e30,
-    inset 0 0 0 1px #b8d3c12b;
+    inset 0 0 0 1px var(--demo-border-color, #b8d3c12b);
   touch-action: none;
   user-select: none;
   overscroll-behavior: auto;
   backdrop-filter: blur(var(--demo-surface-blur, 8px));
-  transition: box-shadow 120ms ease-out;
+  transition:
+    box-shadow 120ms ease-out,
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.live-lyrics[data-border="off"] {
+  box-shadow: 0 14px 48px #080b0f4a;
+}
+.live-lyrics[data-align="center"] .demo-lyric-body {
+  text-align: center;
+}
+.live-lyrics[data-theme-preset="high-contrast-cinema"] .demo-current-line {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 0 8px rgba(0, 0, 0, 0.7);
+}
+.live-lyrics[data-theme-preset="minimal-neon"] .demo-current-line {
+  text-shadow:
+    0 1px 2px #111318,
+    0 -1px 2px #111318,
+    1px 0 2px #111318,
+    -1px 0 2px #111318,
+    0 0 14px rgba(255, 209, 102, 0.34);
 }
 .live-lyrics:not([data-positioned]) {
   visibility: hidden;
@@ -2329,10 +2351,72 @@ h3 {
 .demo-settings button {
   min-height: 36px;
   padding: 6px 10px;
-  border: 1px solid #718d7e45;
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
   border-radius: 10px;
-  background: #718d7e18;
+  background: color-mix(in srgb, currentColor 10%, transparent);
   font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.demo-theme-bar {
+  margin: 0 0 10px;
+}
+.demo-theme-bar-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.demo-theme-bar-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+.demo-theme-bar-active {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.demo-theme-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.demo-settings .demo-theme-chip {
+  min-height: 30px;
+  padding: 4px 9px 4px 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    transform 120ms ease-out;
+}
+.demo-settings .demo-theme-chip[aria-pressed="true"] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+}
+.demo-theme-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
 }
 .demo-setting-actions {
   display: flex;
@@ -2386,14 +2470,15 @@ h3 {
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .demo-dark {
-    background: #1c2825 !important;
+    background: var(--demo-solid-bg, #1c2825) !important;
   }
   .demo-light {
-    background: #fafaf8 !important;
+    background: var(--demo-solid-bg, #faf6ee) !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .live-lyrics {
+  .live-lyrics,
+  .demo-settings .demo-theme-chip {
     transition: none;
   }
 }

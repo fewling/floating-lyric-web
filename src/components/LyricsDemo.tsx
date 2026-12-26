@@ -15,7 +15,16 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { DemoIcon } from "./DemoIcon";
-import { demo, cueAt, clock } from "@/content/demo";
+import {
+  demo,
+  cueAt,
+  clock,
+  DEMO_THEME_PRESETS,
+  DEFAULT_DEMO_PRESET_ID,
+  demoThemePresetById,
+  type DemoThemePreset,
+  type DemoThemePresetId,
+} from "@/content/demo";
 
 type Playback = "ready" | "loading" | "playing" | "paused" | "buffering" | "ended" | "error";
 type Mode = "closed" | "floating" | "bubble";
@@ -70,7 +79,9 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
   const bodyButton = useRef<HTMLButtonElement>(null);
   const [playback, setPlayback] = useState<Playback>("ready");
   const [mode, setMode] = useState<Mode>("floating");
-  const dark = demo.theme === "dark";
+  const [presetId, setPresetId] = useState<DemoThemePresetId>(DEFAULT_DEMO_PRESET_ID);
+  const activePreset = demoThemePresetById(presetId);
+  const dark = activePreset.surface === "dark";
   const [opacity, setOpacity] = useState(demo.opacity);
   const [fontSize, setFontSize] = useState(demo.fontSize);
   const [time, setTime] = useState(0);
@@ -305,7 +316,9 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     if (!settings) return;
-    settingsPanel.current?.querySelector("input")?.focus({ preventScroll: true });
+    settingsPanel.current
+      ?.querySelector<HTMLElement>("button[aria-pressed='true'], input")
+      ?.focus({ preventScroll: true });
     function escape(e: globalThis.KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -598,6 +611,22 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     );
     return () => animations.forEach((animation) => animation.cancel());
   }, [cueIndex]);
+  function applyPreset(preset: DemoThemePreset) {
+    setPresetId(preset.id);
+    setOpacity(preset.opacity);
+    setFontSize(preset.fontSize);
+  }
+  const isDefaultSettings =
+    presetId === DEFAULT_DEMO_PRESET_ID &&
+    opacity === demo.opacity &&
+    fontSize === demo.fontSize &&
+    offset === 0;
+  const surfaceVars: CSSProperties &
+    Record<"--demo-solid-bg" | "--demo-border-color" | "--demo-surface-blur", string> = {
+    "--demo-solid-bg": activePreset.solidBg,
+    "--demo-border-color": activePreset.borderColor,
+    "--demo-surface-blur": `${activePreset.blurPx}px`,
+  };
   const timelineStyle: CSSProperties & Record<"--demo-progress", string> = {
     "--demo-progress": `${((preview ?? time) / duration) * 100}%`,
   };
@@ -633,13 +662,16 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
           data-playback={playback}
           data-gesture={activeGesture ?? undefined}
           data-seeking={preview !== null || undefined}
+          data-theme-preset={activePreset.id}
+          data-align={activePreset.align}
+          data-border={activePreset.border ? "on" : "off"}
           style={{
+            ...surfaceVars,
             ...activeRect,
             maxWidth: "calc(100vw - 24px)",
             maxHeight: "calc(100dvh - 104px)",
-            backgroundColor: dark
-              ? `rgb(28 40 37 / ${opacity}%)`
-              : `rgb(250 250 248 / ${opacity}%)`,
+            backgroundColor: `rgb(${activePreset.bgRgb} / ${opacity}%)`,
+            color: activePreset.textColor,
             clipPath: !chrome && mode !== "bubble" ? "inset(44px 0 48px round 18px)" : undefined,
           }}
           onPointerDown={down}
@@ -723,16 +755,45 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                   data-no-move
                   aria-label="Lyrics settings panel"
                 >
+                  <div className="demo-theme-bar" role="group" aria-label="Curated overlay themes">
+                    <div className="demo-theme-bar-header">
+                      <span className="demo-theme-bar-label">Curated themes</span>
+                      <span className="demo-theme-bar-active">{activePreset.name}</span>
+                    </div>
+                    <div className="demo-theme-pills">
+                      {DEMO_THEME_PRESETS.map((preset) => {
+                        const selected = preset.id === activePreset.id;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            className="demo-theme-chip"
+                            data-preset={preset.id}
+                            aria-pressed={selected}
+                            onClick={() => applyPreset(preset)}
+                          >
+                            <span
+                              className="demo-theme-swatch"
+                              aria-hidden="true"
+                              style={{
+                                background: `linear-gradient(135deg, ${preset.swatchBg} 52%, ${preset.swatchInk} 52%)`,
+                              }}
+                            />
+                            <span>{preset.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                   <div className="demo-setting-actions">
                     <button type="button" onClick={() => changeMode("bubble")}>
                       Minimize to bubble
                     </button>
                     <button
                       type="button"
-                      disabled={
-                        opacity === demo.opacity && fontSize === demo.fontSize && offset === 0
-                      }
+                      disabled={isDefaultSettings}
                       onClick={() => {
+                        setPresetId(DEFAULT_DEMO_PRESET_ID);
                         setOpacity(demo.opacity);
                         setFontSize(demo.fontSize);
                         setOffset(0);
