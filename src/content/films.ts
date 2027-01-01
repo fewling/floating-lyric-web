@@ -70,18 +70,22 @@ export const promoFilms: readonly PromoFilm[] = [
     id: "04-lyric-stage-karaoke",
     indexLabel: "04",
     shortTitle: "Lyric Stage",
-    title: "Lyric Stage & Word-by-Word Karaoke",
+    title: "Lyric Stage & .elrc Word-by-Word Sweep",
     tagline: "Nocturnal fullscreen stage with seamless return to overlay.",
     summary:
-      "Turn your phone into a 60fps word-by-word Karaoke Stage with an album-art GPU fluid shader backdrop and landscape desk standby clock. Powered by default .elrc files or pay-per-use Karaoke Studio Audio Sync credits on your own local audio—no subscription.",
+      "Turn your phone into a 60fps fullscreen Lyric Stage with an album-art GPU fluid shader backdrop, landscape desk standby clock, and default word-by-word .elrc sweep highlighting on your local and imported Enhanced LRC files.",
     duration: "0:21",
     videoSrc: "/films/04-lyric-stage-karaoke.mp4",
     posterSrc: "/films/04-lyric-stage-karaoke-poster.webp",
     posterAlt:
-      "Nocturnal fullscreen Lyric Stage highlighting lyrics word by word in luminous emerald",
-    highlights: ["GPU fluid shader backdrop", "Landscape standby clock", "Pay-per-use credits"],
+      "Nocturnal fullscreen Lyric Stage highlighting .elrc lyrics word by word in luminous emerald",
+    highlights: [
+      "GPU fluid shader backdrop",
+      "Landscape standby clock",
+      "Default .elrc word sweep",
+    ],
     guideHref: "/lrc/#word-level",
-    guideLabel: "Explore .elrc & Studio Audio Sync",
+    guideLabel: "Explore .elrc word-by-word sweep",
   },
   {
     id: "05-local-lrc-oem",

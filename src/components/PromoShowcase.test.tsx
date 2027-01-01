@@ -37,13 +37,13 @@ describe("PromoShowcase", () => {
     expect(pauseSpy).toHaveBeenCalled();
     expect(playSpy).not.toHaveBeenCalled();
     expect(
-      screen.getByRole("heading", { level: 3, name: /Lyric Stage & Word-by-Word Karaoke/i }),
+      screen.getByRole("heading", { level: 3, name: /Lyric Stage & \.elrc Word-by-Word Sweep/i }),
     ).toBeInTheDocument();
     const switchedVideo = document.querySelector("video") as HTMLVideoElement;
     expect(switchedVideo).toHaveAttribute("poster", "/films/04-lyric-stage-karaoke-poster.webp");
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Play Lyric Stage & Word-by-Word Karaoke/i }),
+      screen.getByRole("button", { name: /Play Lyric Stage & \.elrc Word-by-Word Sweep/i }),
     );
     expect(playSpy).toHaveBeenCalledTimes(1);
     expect(switchedVideo).toHaveAttribute("controls");

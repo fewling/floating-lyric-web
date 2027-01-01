@@ -34,43 +34,43 @@ export const setupArticle: Article = {
   intro:
     "Three focused tabs — Play, Lyrics, and Settings — keep playback in your music app while Floating Lyrics brings synchronized words alongside it.",
   description:
-    "Set up Floating Lyrics on Android with the 3-step guided onboarding, Play tab live tuning and curated Overlay Themes, Material You Now Playing widget, GPU fluid Lyric Stage, and OEM health.",
+    "Set up Floating Lyrics on Android: open straight to the Play tab, grant the 2-row permission sheet on demand, tune curated Overlay Themes, add the Material You Now Playing widget, and check OEM health.",
   lastUpdated: {
-    iso: "2026-12-26",
-    label: "December 26, 2026",
+    iso: "2027-01-01",
+    label: "January 1, 2027",
   },
   sections: [
     {
       id: "permissions",
-      title: "3-Step Guided Onboarding & Permissions",
+      title: "Direct-to-Play Setup & On-Demand Permissions",
       paragraphs: [
-        "Floating Lyrics guides you through setup in under 60 seconds with live emerald readiness checkmarks and an M3E Permission Rescue sheet if either permission is skipped.",
-        "Notification access lets Floating Lyrics detect your music app and follow its playback information (separate from permission to post notifications). Display over other apps allows the lyrics window to float while another app is on screen.",
+        "Floating Lyrics launches straight to the Play tab with zero onboarding walls. When you tap the Play tab’s primary Overlay On/Off CTA for the first time, a compact 2-row Material 3 Expressive permission sheet appears just in time to grant the two Android permissions Floating Lyrics needs.",
+        "Display over other apps allows the lyrics window to float while another app is on screen. Notification access lets Floating Lyrics detect your music app and follow its playback information (separate from permission to post notifications).",
       ],
       steps: [
         [
-          { emphasis: "Step 1 — Music access:" },
-          " choose ",
-          { emphasis: "Grant Access" },
-          " for notification access, select Floating Lyrics in Android settings, and enable ",
-          { emphasis: "Allow notification access" },
-          ". Returning to the app advances automatically once granted.",
-        ],
-        [
-          { emphasis: "Step 2 — Display over other apps:" },
-          " choose ",
-          { emphasis: "Grant Access" },
-          " for the overlay permission, enable ",
+          { emphasis: "Row 1 — Display over other apps:" },
+          " tap ",
+          { emphasis: "Overlay On/Off" },
+          " on the Play tab to open the 2-row permission sheet, select ",
+          { emphasis: "Display over other apps" },
+          ", and enable ",
           { emphasis: "Allow display over other apps" },
-          ", and tap ",
-          { emphasis: "Try Live Preview" },
-          " to see your floating lyrics immediately.",
+          " in Android settings.",
         ],
         [
-          { emphasis: "Step 3 — Background survival:" },
-          " review the live readiness checklist and optional OEM battery survival tips, then tap ",
-          { emphasis: "Done" },
-          " to land on the Play tab.",
+          { emphasis: "Row 2 — Notification access:" },
+          " select ",
+          { emphasis: "Notification access" },
+          " from the second row, choose Floating Lyrics in Android settings, and enable ",
+          { emphasis: "Allow notification access" },
+          " so Floating Lyrics can follow your active music player.",
+        ],
+        [
+          { emphasis: "Start listening:" },
+          " once both rows show ready, your floating lyrics window starts right away over your other apps. If your phone pauses background detection later, open the optional 5-check ",
+          { emphasis: "OEM Health Troubleshooter" },
+          " from the Play tab or Settings.",
         ],
       ],
     },
@@ -116,7 +116,7 @@ export const setupArticle: Article = {
           { emphasis: "Launcher App Shortcuts" },
           " straight to Toggle Overlay, Lyric Stage, or Lyrics Hub.",
         ],
-        "Synchronized lyrics use timestamps to follow playback position. Standard .lrc files highlight the current lyric line, while Enhanced LRC (.elrc) files and Karaoke Studio Audio Sync enable word-level karaoke sweep highlighting by default in both the overlay and Lyric Stage. A matching timed lyric file is needed for the song and recording.",
+        "Synchronized lyrics use timestamps to follow playback position. Standard .lrc files highlight the current lyric line, while local or imported Enhanced LRC (.elrc) files enable word-by-word sweep highlighting by default in both the overlay and Lyric Stage. A matching timed lyric file is needed for the song and recording.",
         "Online lyric lookup can vary by track or return a different recording. Open the unified Lyrics Hub to scan embedded music folders or import your own .elrc, .lrc, or .txt lyrics whenever you want an exact match.",
       ],
       links: [{ label: "Import your LRC files", href: "/lrc/" }],
@@ -250,10 +250,10 @@ export const lrcArticle: Article = {
   intro:
     "Bring standard .lrc, word-level Enhanced LRC (.elrc), or plain .txt files into the unified Lyrics Hub.",
   description:
-    "Learn how to scan embedded music folders, prepare, edit in the monospace .elrc editor, import, and ZIP-backup standard .lrc and word-level Enhanced LRC (.elrc) files in the Floating Lyrics Hub, use default word-level karaoke sweep, generate timing with pay-per-use Karaoke Credits, and adjust timing offset.",
+    "Learn how to scan embedded music folders, prepare, edit in the monospace .elrc editor, time plain text offline with Tap-to-Sync Studio, import, and ZIP-backup standard .lrc and word-level Enhanced LRC (.elrc) files in the Floating Lyrics Hub, use default word-by-word .elrc sweep, and adjust timing offset.",
   lastUpdated: {
-    iso: "2026-12-26",
-    label: "December 26, 2026",
+    iso: "2027-01-01",
+    label: "January 1, 2027",
   },
   sections: [
     {
@@ -273,10 +273,10 @@ export const lrcArticle: Article = {
           ") file adds inline word-level timestamps such as ",
           { code: "<00:04.300>" },
           " inside each line. Floating Lyrics automatically renders smooth ",
-          { emphasis: "word-level karaoke sweep highlighting" },
-          " (enabled by default) for ",
+          { emphasis: "word-by-word .elrc sweep highlighting" },
+          " (enabled by default) for local and imported ",
           { code: ".elrc" },
-          " files and tracks aligned with Karaoke Studio Audio Sync.",
+          " files.",
         ],
         [
           "Keep the ",
@@ -312,16 +312,16 @@ export const lrcArticle: Article = {
     },
     {
       id: "word-level",
-      title: "Word-level karaoke sweep (.elrc)",
+      title: "Word-by-word .elrc sweep",
       paragraphs: [
         "When inline word timestamps are present, Floating Lyrics sweeps cleanly across each word in time with the music by default—both in the floating overlay and in fullscreen Lyric Stage—instead of jumping only line by line.",
-        "You can import existing Enhanced LRC (.elrc) files for free, or generate word-level timestamps strictly from local audio files you supply from your own device using Karaoke Studio Audio Sync (2 complimentary starter credits on verified email sign-in, plus optional one-time pay-per-use packs—no recurring subscription).",
+        "Import existing Enhanced LRC (.elrc) files for free from device storage, the Android share sheet, or clipboard paste, and fine-tune inline word timestamps directly inside the built-in monospace .elrc editor.",
       ],
       code: elrcExample,
       links: [
         {
-          label: "How Karaoke Studio Audio Sync handles local audio",
-          href: "/privacy/#audio-alignment",
+          label: "Import & edit in the Lyrics Hub",
+          href: "#import",
         },
       ],
     },
@@ -383,7 +383,7 @@ export const lrcArticle: Article = {
           ", or share the file directly to Floating Lyrics from another app. Review the title, artist, and album while your song is playing.",
         ],
         ["Pick your file—or paste your lyrics directly—and wait for importing to finish."],
-        "Play the matching song in your music app. Confirm the detected title and artist, and verify that line or word-level karaoke sweep follows playback.",
+        "Play the matching song in your music app. Confirm the detected title and artist, and verify that line or word-by-word .elrc sweep follows playback.",
       ],
       links: [{ label: "Check Android permissions", href: "/setup/" }],
     },
@@ -398,7 +398,7 @@ export const lrcArticle: Article = {
           " to shift lyrics forward or backward without rewriting the file.",
         ],
         "If a file does not import, check that it is plain text (.lrc, .elrc, or .txt) with valid timestamps and actual lyric lines. Renaming a PDF or web page to .lrc does not convert it.",
-        "If the file imports but does not appear for a song, compare its title and artist tags or filename with the detected playback information. For untimed text, you can add timestamps manually or align it against your own local audio file with Karaoke Studio Audio Sync.",
+        "If the file imports but does not appear for a song, compare its title and artist tags or filename with the detected playback information. For untimed text, you can add timestamps manually in the monospace .elrc editor or time lines offline with the Tap-to-Sync Studio while your song plays.",
       ],
       links: [
         { label: "Ask for import help", href: "/support/" },
@@ -411,21 +411,20 @@ export const lrcArticle: Article = {
 export const privacyArticle: Article = {
   eyebrow: "Privacy",
   title: "Know what you’re sharing.",
-  intro:
-    "Permissions, AI translation, pay-per-use Karaoke Credits, ephemeral audio alignment, and how to get in touch.",
+  intro: "Permissions, AI translation shared cache, local lyric privacy, and how to get in touch.",
   description:
-    "Read how Floating Lyrics handles Android permissions, shared AI translation caching, pay-per-use Karaoke Credits, ephemeral audio alignment, and account deletion.",
+    "Read how Floating Lyrics handles Android permissions, shared AI translation caching, local lyric files, and account deletion.",
   lastUpdated: {
-    iso: "2026-12-23",
-    label: "December 23, 2026",
+    iso: "2027-01-01",
+    label: "January 1, 2027",
   },
   sections: [
     {
       id: "app-policy",
       title: "The app’s published policy.",
       paragraphs: [
-        "Floating Lyrics is an Android app by Felix Wong. Its Google Play listing links to the privacy policy below, and this page provides up-to-date disclosures covering Android permissions, AI translation caching, pay-per-use Karaoke Credits, and ephemeral audio alignment.",
-        "Permissions alone do not describe every data practice. Features that use online services, consumable credit purchases, or an account involve information beyond what is stored on your phone. Contact support if you need clarification about a particular feature.",
+        "Floating Lyrics is an Android app by Felix Wong. Its Google Play listing links to the privacy policy below, and this page provides up-to-date disclosures covering Android permissions, AI translation caching, local lyric storage, and account deletion.",
+        "Permissions alone do not describe every data practice. Features that use online services or an account—such as optional AI lyric translation—involve information beyond what is stored on your phone. Contact support if you need clarification about a particular feature.",
       ],
       links: [
         {
@@ -471,54 +470,22 @@ export const privacyArticle: Article = {
       ],
     },
     {
-      id: "karaoke-credits",
-      title: "Pay-per-use Karaoke Credits.",
+      id: "local-lyrics",
+      title: "Local lyric files stay on your device.",
       paragraphs: [
-        [
-          { emphasis: "Karaoke Studio Audio Sync" },
-          " uses optional pay-per-use consumable ",
-          { emphasis: "Karaoke Credits" },
-          " rather than a recurring subscription. Verified email sign-in may include complimentary starter credits, and additional one-time consumable credit packs are processed via Google Play Billing and managed via RevenueCat.",
-        ],
+        "Standard .lrc, Enhanced LRC (.elrc), and plain .txt files you import, edit in the monospace editor, time offline in Tap-to-Sync Studio, or back up via ZIP remain stored locally on your Android device.",
       ],
       items: [
         [
-          { emphasis: "Synced credit wallet:" },
-          " your credit balance and usage ledger are linked to your verified Firebase account ID (",
-          { code: "karaokeCredits/{uid}" },
-          ") so unused credits stay synced across your devices and Public Release Mirror builds.",
+          { emphasis: "Private by default:" },
+          " locally imported lyric files and user-edited lyrics are never published or shared with other users.",
         ],
         [
-          { emphasis: "One-time consumable packs:" },
-          " Karaoke Credit packs are one-time purchases with no automatic renewals. Google Play handles payment processing, purchase receipts, and refunds.",
-        ],
-        [
-          { emphasis: "No payment details collected:" },
-          " Floating Lyrics never collects or stores your payment card or billing credentials.",
+          { emphasis: "Lossless user control:" },
+          " you can export, back up as ZIP, or batch-delete your local lyric library at any time from the Lyrics Hub.",
         ],
       ],
-      links: [{ label: "Public Release Mirror & downloads", href: "/support/#downloads" }],
-    },
-    {
-      id: "audio-alignment",
-      title: "Ephemeral local audio alignment.",
-      paragraphs: [
-        "Karaoke Studio Audio Sync operates strictly on audio files supplied directly by you from your own device. Floating Lyrics does not download or scrape audio from external services.",
-      ],
-      items: [
-        [
-          { emphasis: "Transient audio processing:" },
-          " uploaded audio is transmitted securely to Floating Lyrics’ alignment service solely to compute word-level timestamps. Transient audio files and alignment job data are deleted after processing or expiration.",
-        ],
-        [
-          { emphasis: "Anonymized timing cache for public lyrics:" },
-          " for unmodified public catalog lyrics where caching applies, only anonymized timing metadata may be cached to speed up repeat requests—never lyric text and never user audio.",
-        ],
-        [
-          { emphasis: "Private files stay private:" },
-          " user-supplied audio, locally imported lyric files, and user-edited lyrics are never published or shared with other users.",
-        ],
-      ],
+      links: [{ label: "Learn about local LRC & .elrc files", href: "/lrc/" }],
     },
     {
       id: "website",
@@ -533,11 +500,7 @@ export const privacyArticle: Article = {
       title: "Questions and deletion requests.",
       paragraphs: [
         "For privacy questions, email floatinglyricsapp@gmail.com. If you use a Floating Lyrics account, the support page explains how to request account deletion. Do not include your password in an email.",
-        [
-          "Deleting your account removes your Firebase account and linked ",
-          { code: "karaokeCredits/{uid}" },
-          " credit wallet record, including any remaining balance and usage ledger. Because consumable Karaoke Credit packs are one-time purchases rather than recurring subscriptions, there is nothing to cancel; Google Play handles billing and refund requests.",
-        ],
+        "Deleting your account permanently removes your Firebase account and associated online account profile data. Uninstalling the app removes local data on your device and is separate from deleting an online account.",
       ],
       links: [
         { label: "Account deletion and support", href: "/support/#account-deletion" },
@@ -555,10 +518,10 @@ export const supportArticle: Article = {
   title: "Let’s get you listening.",
   intro: "Find a guide, tell us what happened, or request account deletion.",
   description:
-    "Get Floating Lyrics setup, LRC/.elrc import, and Karaoke Credits help, contact support, find alternative downloads, or request account deletion.",
+    "Get Floating Lyrics setup and LRC/.elrc import help, contact support, find alternative downloads, or request account deletion.",
   lastUpdated: {
-    iso: "2026-12-23",
-    label: "December 23, 2026",
+    iso: "2027-01-01",
+    label: "January 1, 2027",
   },
   sections: [
     {
@@ -587,31 +550,12 @@ export const supportArticle: Article = {
       ],
     },
     {
-      id: "karaoke-credits",
-      title: "Karaoke Credits & billing.",
-      paragraphs: [
-        "Karaoke Studio Audio Sync uses optional pay-per-use consumable Karaoke Credits—no recurring subscription. Verified email sign-in may include complimentary starter credits, and one-time consumable credit packs are processed through Google Play Billing (managed via RevenueCat).",
-        [
-          "Your unused credit balance and usage ledger sync across devices via your verified Firebase account (",
-          { code: "karaokeCredits/{uid}" },
-          "). Audio alignment operates strictly on audio files you supply from your own device, and transient uploaded audio is deleted after processing. Google Play handles purchase billing and refunds; include your Google Play order ID if you email support about a credit pack.",
-        ],
-      ],
-      links: [
-        { label: "Read Karaoke Credits privacy disclosures", href: "/privacy/#karaoke-credits" },
-      ],
-    },
-    {
       id: "account-deletion",
       title: "Request account deletion.",
       paragraphs: [
         "If you created a Floating Lyrics account, email floatinglyricsapp@gmail.com from the email address associated with that account. Use the subject Floating Lyrics account deletion and state that you want your account and associated personal data deleted.",
         "If you can no longer access that email address, explain this in your request so support can help verify account ownership. Do not send a password. Ask support to clarify any data that must be retained and the expected completion time.",
-        [
-          "Uninstalling the app is separate from deleting an account. Deleting your account permanently removes your Firebase account and linked ",
-          { code: "karaokeCredits/{uid}" },
-          " credit wallet record (including any unused credits). Consumable Karaoke Credit packs are one-time purchases rather than recurring subscriptions, with Google Play handling billing and refunds. Read the privacy page for full details on data handling and deletion rights.",
-        ],
+        "Uninstalling the app is separate from deleting an account. Deleting your account permanently removes your Firebase account and associated online account data. Read the privacy page for full details on data handling and deletion rights.",
       ],
       links: [
         {

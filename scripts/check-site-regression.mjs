@@ -843,8 +843,22 @@ try {
           links: Array.from(document.querySelectorAll("a[href]"))
             .map((a) => a.getAttribute("href"))
             .filter((h) => h && h.startsWith("/")),
+          metaDescription: q('meta[name="description"]'),
+          bodyText: document.body.innerText,
         };
       });
+      const bannedLaunchPattern =
+        /karaoke\s+credits|karaoke\s+studio|studio\s+audio\s+sync|starter\s+credits|credit\s+packs?|pay-per-use|3-step\s+(guided\s+)?onboarding/i;
+      assert.equal(
+        bannedLaunchPattern.test(hygiene.metaDescription),
+        false,
+        `[${route}] meta description contains unreleased/retired launch copy: ${hygiene.metaDescription}`,
+      );
+      assert.equal(
+        bannedLaunchPattern.test(hygiene.bodyText),
+        false,
+        `[${route}] rendered page contains unreleased/retired launch copy`,
+      );
       assert.equal(
         hygiene.canonical,
         `https://floating-lyrics.web.app${route}`,

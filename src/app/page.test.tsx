@@ -5,7 +5,7 @@ import { LyricsDemoProvider } from "@/components/LyricsDemo";
 
 // Actual playback and gestures are tested against browser media engines in check-demo.mjs.
 describe("Product experience", () => {
-  it("keeps the Play route, distinguishes the browser demo from Android, and discloses Karaoke Credits & .elrc without retired Pro copy", () => {
+  it("keeps the Play route, distinguishes the browser demo from Android, and reflects direct-to-Play & .elrc sweep without unreleased Karaoke Credits or retired Pro copy", () => {
     const { container } = render(<Home />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your lyrics.");
     for (const link of screen.getAllByRole("link", { name: /Get the app/ })) {
@@ -30,21 +30,19 @@ describe("Product experience", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Enhanced LRC \(\.elrc\) files enable smooth word-level karaoke sweep highlighting.*pay-per-use consumable Karaoke Credits.*no recurring subscription/i,
+        /Enhanced LRC \(\.elrc\) files with inline word timestamps enable smooth word-by-word sweep highlighting by default/i,
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /local audio files you supply from your own device.*deleted after processing/i,
-      ),
-    ).toBeInTheDocument();
+      screen.getAllByText(/open straight to the Play tab.*2-row permission sheet/i).length,
+    ).toBeGreaterThanOrEqual(1);
     expect(container.textContent).not.toMatch(
-      /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|BYOK|API key|offline pronunciation|Visual Script|yt-dlp|\$\d+\.\d{2}|A[–-]B Loop|Chorus Loop/i,
+      /Floating Lyric Pro|entitlements\/\{uid\}|free trial|monthly or yearly|Google Play Subscriptions|BYOK|API key|offline pronunciation|Visual Script|yt-dlp|\$\d+\.\d{2}|A[–-]B Loop|Chorus Loop|Karaoke Credits|Studio Audio Sync|starter credits|credit pack|pay-per-use|3-step\s+(guided\s+)?onboarding/i,
     );
     expect(screen.getByText(/Live Overlay Preview & thumb-zone CTA/i)).toBeInTheDocument();
     expect(screen.getByText(/Material You rounded Now Playing widget/i)).toBeInTheDocument();
     expect(screen.getByText(/Frosted Glass/i)).toBeInTheDocument();
-    expect(screen.getByText(/localized Google Play pricing/i)).toBeInTheDocument();
+    expect(screen.getByText(/Default \.elrc word sweep/i)).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /Bilingual lines & Sing-Along Romanization/i }),
     ).toBeInTheDocument();
