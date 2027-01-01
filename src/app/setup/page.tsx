@@ -8,5 +8,5 @@ export const metadata = pageMetadata(
   setupArticle.description,
 );
 export default function SetupPage() {
-  return <ArticlePage article={setupArticle} />;
+  return <ArticlePage article={setupArticle} canonicalPath="/setup/" />;
 }

@@ -13,8 +13,21 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
+import { usePathname } from "next/navigation";
 import { DemoIcon } from "./DemoIcon";
-import { demo, cueAt, clock } from "@/content/demo";
+import { QuoteCardModal } from "./QuoteCardModal";
+import {
+  demo,
+  cueAt,
+  clock,
+  DEMO_CUE_EXTRAS,
+  DEMO_THEME_PRESETS,
+  DEFAULT_DEMO_PRESET_ID,
+  demoThemePresetById,
+  type DemoBilingualMode,
+  type DemoThemePreset,
+  type DemoThemePresetId,
+} from "@/content/demo";
 
 type Playback = "ready" | "loading" | "playing" | "paused" | "buffering" | "ended" | "error";
 type Mode = "closed" | "floating" | "bubble";
@@ -32,6 +45,7 @@ type Gesture = {
 type DemoContext = {
   start: () => void;
   pause: () => void;
+  minimize: () => void;
   playing: boolean;
 };
 const Context = createContext<DemoContext | null>(null);
@@ -59,22 +73,30 @@ export function DemoStart({
 }
 
 export function LyricsDemoProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const audio = useRef<HTMLAudioElement>(null);
   const card = useRef<HTMLElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
+  const quoteButton = useRef<HTMLButtonElement>(null);
   const settingsPanel = useRef<HTMLDivElement>(null);
   const bodyButton = useRef<HTMLButtonElement>(null);
   const [playback, setPlayback] = useState<Playback>("ready");
   const [mode, setMode] = useState<Mode>("floating");
-  const dark = demo.theme === "dark";
+  const [presetId, setPresetId] = useState<DemoThemePresetId>(DEFAULT_DEMO_PRESET_ID);
+  const activePreset = demoThemePresetById(presetId);
+  const dark = activePreset.surface === "dark";
   const [opacity, setOpacity] = useState(demo.opacity);
   const [fontSize, setFontSize] = useState(demo.fontSize);
+  const [karaokeSweep, setKaraokeSweep] = useState(true);
+  const [bilingualMode, setBilingualMode] = useState<DemoBilingualMode>("off");
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(demo.duration);
   const [preview, setPreview] = useState<number | null>(null);
   const [chrome, setChrome] = useState(true);
   const [settings, setSettings] = useState(false);
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const quoteReturnFocus = useRef<HTMLElement | null>(null);
   const [offset, setOffset] = useState(0);
   const [rect, setRect] = useState<Rect>({ x: 16, y: 100, width: 336, height: 260 });
   const [positioned, setPositioned] = useState(false);
@@ -147,17 +169,80 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     );
   }
   const initializeWindow = useEffectEvent(() => {
+    const v = viewport();
     const stage = document.querySelector("#experience .product-stage")?.getBoundingClientRect();
-    if (stage)
-      place(
-        bounded({
-          x: stage.left + stage.width / 2 - 10,
-          y: stage.top + 120,
+    const isSecondaryRoute = Boolean(pathname && pathname !== "/");
+    if (stage) {
+      const isCompact = v.width <= 760;
+      const width = Math.min(336, v.width - 24);
+      const height = isCompact ? 224 : 260;
+      const targetX = isCompact
+        ? v.left + (v.width - width) / 2
+        : stage.left + stage.width / 2 - 10;
+      const targetY = isCompact ? v.top + v.height - height - 12 : stage.top + 120;
+      const controlsRect = document
+        .querySelector("#experience .scene-controls")
+        ?.getBoundingClientRect();
+      const actionsRect = document.querySelector(".hero-actions")?.getBoundingClientRect();
+      const protectedBottom = Math.max(
+        controlsRect && controlsRect.height > 0 ? controlsRect.bottom : 0,
+        actionsRect && actionsRect.height > 0 ? actionsRect.bottom : 0,
+      );
+      if (isCompact && protectedBottom > 0 && protectedBottom + 8 > targetY) {
+        expanded.current = bounded({ x: targetX, y: targetY, width, height }, true, false);
+        modeRef.current = "bubble";
+        setMode("bubble");
+        place(
+          bounded(
+            {
+              x: v.left + v.width - 60,
+              y: v.top + v.height - 60,
+              width,
+              height,
+            },
+            true,
+            true,
+          ),
+        );
+      } else {
+        place(
+          bounded({
+            x: targetX,
+            y: targetY,
+            width,
+            height,
+          }),
+        );
+      }
+    } else if (isSecondaryRoute) {
+      const defaultExpanded = bounded(
+        {
+          x: v.left + v.width - 348,
+          y: v.top + v.height - 280,
           width: 336,
           height: 260,
-        }),
+        },
+        true,
+        false,
       );
-    else reset();
+      expanded.current = defaultExpanded;
+      modeRef.current = "bubble";
+      setMode("bubble");
+      place(
+        bounded(
+          {
+            x: v.left + v.width - 60,
+            y: v.top + v.height - 60,
+            width: 336,
+            height: 260,
+          },
+          true,
+          true,
+        ),
+      );
+    } else {
+      reset();
+    }
     started.current = true;
   });
   useEffect(() => {
@@ -238,8 +323,10 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   useEffect(() => {
-    if (!settings) return;
-    settingsPanel.current?.querySelector("input")?.focus({ preventScroll: true });
+    if (!settings || quoteOpen) return;
+    settingsPanel.current
+      ?.querySelector<HTMLElement>("button[aria-pressed='true'], input")
+      ?.focus({ preventScroll: true });
     function escape(e: globalThis.KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -251,7 +338,18 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     return () => {
       document.removeEventListener("keydown", escape);
     };
-  }, [settings]);
+  }, [settings, quoteOpen]);
+
+  function openQuoteModal(trigger?: HTMLElement | null) {
+    quoteReturnFocus.current = trigger ?? quoteButton.current;
+    setQuoteOpen(true);
+  }
+  function closeQuoteModal() {
+    setQuoteOpen(false);
+    requestAnimationFrame(() => {
+      quoteReturnFocus.current?.focus({ preventScroll: true });
+    });
+  }
 
   async function play() {
     const media = audio.current;
@@ -310,19 +408,38 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     setChrome(!chrome);
     setSettings(false);
   }
-  function changeMode(next: Mode) {
+  function changeMode(next: Mode, shouldFocus = true) {
     cancelGesture();
     setSettings(false);
-    if (next === "bubble") expanded.current = geometry.current;
+    if (next === "bubble") {
+      expanded.current = geometry.current;
+      const v = viewport();
+      place(
+        bounded(
+          {
+            ...geometry.current,
+            x: v.left + v.width - 60,
+            y: v.top + v.height - 60,
+          },
+          chrome,
+          true,
+        ),
+      );
+    }
     if (mode === "bubble" && next === "floating" && expanded.current)
       place(bounded(expanded.current, chrome, false));
     setMode(next);
     if (next === "floating" && mode !== "bubble") place(bounded(geometry.current, chrome, false));
-    requestAnimationFrame(() =>
-      (next === "bubble" ? card.current?.querySelector("button") : bodyButton.current)?.focus({
-        preventScroll: true,
-      }),
-    );
+    if (shouldFocus) {
+      requestAnimationFrame(() =>
+        (next === "bubble" ? card.current?.querySelector("button") : bodyButton.current)?.focus({
+          preventScroll: true,
+        }),
+      );
+    }
+  }
+  function minimize() {
+    if (modeRef.current === "floating") changeMode("bubble", false);
   }
   function seek(value: number) {
     stopReadingMotion();
@@ -443,9 +560,22 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
       }),
     );
   }
-  const cueIndex = cueAt(Math.max(0, time + offset));
+  const effectiveTime = Math.max(0, time + offset);
+  const cueIndex = cueAt(effectiveTime);
   const line = demo.cues[cueIndex];
   const next = demo.cues[cueIndex + 1];
+  const cueExtra = DEMO_CUE_EXTRAS[cueIndex];
+  const cueStart = line?.time ?? 0;
+  const cueEnd = next?.time ?? duration;
+  const cueSpan = Math.max(0.5, cueEnd - cueStart);
+  // At rest (ready / 0:00), preview a poised 58% sweep so visitors immediately
+  // see the .elrc word-level highlight before pressing Play.
+  const lineSweepProgress =
+    playback === "ready" && time === 0 && offset === 0
+      ? 0.58
+      : Math.max(0, Math.min(1, (effectiveTime - cueStart) / cueSpan));
+  const currentLineText = line?.text ?? "♪ Small Hours";
+  const currentWords = currentLineText.split(" ");
   useLayoutEffect(() => {
     const body = bodyButton.current;
     if (!body) return;
@@ -453,8 +583,12 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
       if (!body) return;
       const style = getComputedStyle(body);
       const horizontal = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const rowCount =
+        2 + (bilingualMode === "translation" ? 1 : bilingualMode === "romanization" ? 2 : 0);
       const vertical =
-        parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.rowGap);
+        parseFloat(style.paddingTop) +
+        parseFloat(style.paddingBottom) +
+        parseFloat(style.rowGap) * (rowCount - 1);
       const probe = document.createElement("div");
       probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${body.clientWidth - horizontal}px`;
       // Fit the whole recording once per geometry, so individual lines do not resize the type.
@@ -467,26 +601,61 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
           return span;
         }),
       );
+      const translationSpans =
+        bilingualMode !== "off"
+          ? DEMO_CUE_EXTRAS.map((extra) => {
+              const span = document.createElement("span");
+              span.className = "demo-translation-line";
+              span.textContent = extra.translation;
+              probe.append(span);
+              return span;
+            })
+          : [];
+      const romanizationSpans =
+        bilingualMode === "romanization"
+          ? DEMO_CUE_EXTRAS.map((extra) => {
+              const span = document.createElement("span");
+              span.className = "demo-romanization-line";
+              span.textContent = extra.romanization;
+              probe.append(span);
+              return span;
+            })
+          : [];
       body.append(probe);
       let size = fontSize,
         currentHeight = 0,
-        nextHeight = 0;
-      while (size >= 14) {
+        nextHeight = 0,
+        translationHeight = 0,
+        romanizationHeight = 0;
+      while (size >= 13) {
         body.style.fontSize = `${size}px`;
         currentHeight = Math.max(...groups[0].map((span) => span.scrollHeight));
         nextHeight = Math.max(...groups[1].map((span) => span.scrollHeight));
-        if (currentHeight + nextHeight + vertical <= body.clientHeight || size === 14) break;
+        translationHeight = translationSpans.length
+          ? Math.max(...translationSpans.map((span) => span.scrollHeight))
+          : 0;
+        romanizationHeight = romanizationSpans.length
+          ? Math.max(...romanizationSpans.map((span) => span.scrollHeight))
+          : 0;
+        if (
+          currentHeight + nextHeight + translationHeight + romanizationHeight + vertical <=
+            body.clientHeight ||
+          size === 13
+        )
+          break;
         size -= 1;
       }
       body.style.setProperty("--demo-current-height", `${currentHeight}px`);
       body.style.setProperty("--demo-next-height", `${nextHeight}px`);
+      body.style.setProperty("--demo-translation-height", `${translationHeight}px`);
+      body.style.setProperty("--demo-romanization-height", `${romanizationHeight}px`);
       probe.remove();
     }
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(body);
     return () => observer.disconnect();
-  }, [fontSize, mode, settings]);
+  }, [fontSize, mode, settings, bilingualMode]);
   useLayoutEffect(() => {
     const previous = previousCue.current;
     previousCue.current = cueIndex;
@@ -513,6 +682,28 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     );
     return () => animations.forEach((animation) => animation.cancel());
   }, [cueIndex]);
+  function applyPreset(preset: DemoThemePreset) {
+    setPresetId(preset.id);
+    setOpacity(preset.opacity);
+    setFontSize(preset.fontSize);
+  }
+  const isDefaultSettings =
+    presetId === DEFAULT_DEMO_PRESET_ID &&
+    opacity === demo.opacity &&
+    fontSize === demo.fontSize &&
+    offset === 0 &&
+    karaokeSweep === true &&
+    bilingualMode === "off";
+  const surfaceVars: CSSProperties &
+    Record<
+      "--demo-solid-bg" | "--demo-border-color" | "--demo-surface-blur" | "--demo-sweep-accent",
+      string
+    > = {
+    "--demo-solid-bg": activePreset.solidBg,
+    "--demo-border-color": activePreset.borderColor,
+    "--demo-surface-blur": `${activePreset.blurPx}px`,
+    "--demo-sweep-accent": activePreset.sweepAccent,
+  };
   const timelineStyle: CSSProperties & Record<"--demo-progress", string> = {
     "--demo-progress": `${((preview ?? time) / duration) * 100}%`,
   };
@@ -528,7 +719,9 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
     : { right: 12, bottom: 20, width: "min(336px, calc(100vw - 24px))", height: 260 };
 
   return (
-    <Context.Provider value={{ start, pause, playing: playing || playback === "loading" }}>
+    <Context.Provider
+      value={{ start, pause, minimize, playing: playing || playback === "loading" }}
+    >
       {children}
       <audio ref={audio} preload="none" src={demo.audio} />
       <button ref={launcher} className="demo-launcher" hidden={mode !== "closed"} onClick={start}>
@@ -541,17 +734,23 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
           className={`live-lyrics ${dark ? "demo-dark" : "demo-light"} ${mode === "bubble" ? "demo-bubble" : ""}`}
           aria-describedby="demo-site-boundary"
           data-chrome={chrome}
+          data-positioned={positioned || undefined}
           data-settings={settings || undefined}
           data-playback={playback}
           data-gesture={activeGesture ?? undefined}
           data-seeking={preview !== null || undefined}
+          data-theme-preset={activePreset.id}
+          data-align={activePreset.align}
+          data-border={activePreset.border ? "on" : "off"}
+          data-karaoke-sweep={karaokeSweep ? "on" : "off"}
+          data-bilingual={bilingualMode}
           style={{
+            ...surfaceVars,
             ...activeRect,
             maxWidth: "calc(100vw - 24px)",
             maxHeight: "calc(100dvh - 104px)",
-            backgroundColor: dark
-              ? `rgb(28 40 37 / ${opacity}%)`
-              : `rgb(250 250 248 / ${opacity}%)`,
+            backgroundColor: `rgb(${activePreset.bgRgb} / ${opacity}%)`,
+            color: activePreset.textColor,
             clipPath: !chrome && mode !== "bubble" ? "inset(44px 0 48px round 18px)" : undefined,
           }}
           onPointerDown={down}
@@ -598,6 +797,17 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                   <span className="demo-source">Web demo</span>
                 </button>
                 <button
+                  ref={quoteButton}
+                  type="button"
+                  className="demo-quote-trigger"
+                  aria-label="Preview quote card"
+                  aria-haspopup="dialog"
+                  title="Preview Quote Card"
+                  onClick={(e) => openQuoteModal(e.currentTarget)}
+                >
+                  <DemoIcon name="quote" />
+                </button>
+                <button
                   ref={settingsButton}
                   className="demo-settings-trigger"
                   aria-label={settings ? "Done" : "Lyrics settings"}
@@ -614,6 +824,14 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                     </>
                   )}
                 </button>
+                <button
+                  className="demo-minimize"
+                  aria-label="Minimize lyrics window to bubble"
+                  title="Minimize to bubble"
+                  onClick={() => changeMode("bubble")}
+                >
+                  <DemoIcon name="minimize" />
+                </button>
                 <button aria-label="Close lyrics demo and pause music" onClick={close}>
                   <DemoIcon name="close" />
                 </button>
@@ -627,8 +845,101 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                   data-no-move
                   aria-label="Lyrics settings panel"
                 >
+                  <div className="demo-theme-bar" role="group" aria-label="Curated overlay themes">
+                    <div className="demo-theme-bar-header">
+                      <span className="demo-theme-bar-label">Curated themes</span>
+                      <span className="demo-theme-bar-active">{activePreset.name}</span>
+                    </div>
+                    <div className="demo-theme-pills">
+                      {DEMO_THEME_PRESETS.map((preset) => {
+                        const selected = preset.id === activePreset.id;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            className="demo-theme-chip"
+                            data-preset={preset.id}
+                            aria-pressed={selected}
+                            onClick={() => applyPreset(preset)}
+                          >
+                            <span
+                              className="demo-theme-swatch"
+                              aria-hidden="true"
+                              style={{
+                                background: `linear-gradient(135deg, ${preset.swatchBg} 52%, ${preset.swatchInk} 52%)`,
+                              }}
+                            />
+                            <span>{preset.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div
+                    className="demo-feature-toggles"
+                    role="group"
+                    aria-label="Lyric display features"
+                  >
+                    <div className="demo-toggle-row">
+                      <span className="demo-theme-bar-label">.elrc Sweep</span>
+                      <button
+                        type="button"
+                        className="demo-switch-pill"
+                        aria-pressed={karaokeSweep}
+                        onClick={() => setKaraokeSweep((prev) => !prev)}
+                      >
+                        <span className="demo-switch-dot" aria-hidden="true" />
+                        <span>{karaokeSweep ? "Karaoke sweep on" : "Karaoke sweep off"}</span>
+                      </button>
+                    </div>
+                    <div className="demo-toggle-row">
+                      <span className="demo-theme-bar-label">Translation</span>
+                      <div
+                        className="demo-segmented"
+                        role="group"
+                        aria-label="Bilingual and romanization display"
+                      >
+                        {(
+                          [
+                            ["off", "Off"],
+                            ["translation", "Bilingual"],
+                            ["romanization", "+ Romaji"],
+                          ] as const
+                        ).map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            className="demo-segment-btn"
+                            aria-pressed={bilingualMode === value}
+                            onClick={() => setBilingualMode(value)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                   <div className="demo-setting-actions">
-                    <button onClick={() => changeMode("bubble")}>Minimize to bubble</button>
+                    <button type="button" onClick={(e) => openQuoteModal(e.currentTarget)}>
+                      Quote card
+                    </button>
+                    <button type="button" onClick={() => changeMode("bubble")}>
+                      Minimize
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isDefaultSettings}
+                      onClick={() => {
+                        setPresetId(DEFAULT_DEMO_PRESET_ID);
+                        setOpacity(demo.opacity);
+                        setFontSize(demo.fontSize);
+                        setOffset(0);
+                        setKaraokeSweep(true);
+                        setBilingualMode("off");
+                      }}
+                    >
+                      Reset defaults
+                    </button>
                   </div>
                   <label htmlFor="demo-opacity">
                     Background opacity <output>{opacity}%</output>
@@ -675,8 +986,49 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
                   style={{ fontSize }}
                 >
                   <span className="demo-current-line" data-cue={cueIndex}>
-                    {line?.text ?? "♪ Small Hours"}
+                    {karaokeSweep
+                      ? currentWords.map((word, index) => {
+                          const start = index / currentWords.length;
+                          const end = (index + 1) / currentWords.length;
+                          const fill = Math.max(
+                            0,
+                            Math.min(1, (lineSweepProgress - start) / (end - start)),
+                          );
+                          const sweepState =
+                            fill >= 0.99 ? "done" : fill > 0.01 ? "active" : "upcoming";
+                          const fillPct = `${Math.round(fill * 100)}%`;
+                          const wordStyle: CSSProperties & Record<"--word-fill", string> = {
+                            "--word-fill": fillPct,
+                          };
+                          return (
+                            <span key={`${cueIndex}-${index}-${word}`}>
+                              <span
+                                className="demo-word"
+                                data-sweep-state={sweepState}
+                                data-swept={fill >= 0.5 ? "true" : "false"}
+                                style={wordStyle}
+                              >
+                                {word}
+                                {sweepState === "active" && (
+                                  <span className="demo-word-fill" aria-hidden="true">
+                                    {word}
+                                  </span>
+                                )}
+                              </span>
+                              {index < currentWords.length - 1 ? " " : ""}
+                            </span>
+                          );
+                        })
+                      : currentLineText}
                   </span>
+                  {bilingualMode !== "off" && cueExtra && (
+                    <span className="demo-translation-line" lang="ja">
+                      {cueExtra.translation}
+                    </span>
+                  )}
+                  {bilingualMode === "romanization" && cueExtra && (
+                    <span className="demo-romanization-line">{cueExtra.romanization}</span>
+                  )}
                   <span className="demo-next-line">
                     {next?.text ?? "End of demo · replay anytime"}
                   </span>
@@ -805,6 +1157,16 @@ export function LyricsDemoProvider({ children }: { children: ReactNode }) {
             "Buffering music…"
           )}
         </div>
+      )}
+      {quoteOpen && (
+        <QuoteCardModal
+          cueIndex={cueIndex}
+          activePreset={activePreset}
+          bilingualMode={bilingualMode}
+          onSelectPreset={applyPreset}
+          onSelectBilingual={setBilingualMode}
+          onClose={closeQuoteModal}
+        />
       )}
       <p id="demo-site-boundary" className="sr-only">
         Demo music and floating lyrics work within this website. Close pauses the music. Reloading

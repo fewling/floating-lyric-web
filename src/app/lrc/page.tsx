@@ -8,5 +8,5 @@ export const metadata = pageMetadata(
   lrcArticle.description,
 );
 export default function Page() {
-  return <ArticlePage article={lrcArticle} />;
+  return <ArticlePage article={lrcArticle} canonicalPath="/lrc/" />;
 }

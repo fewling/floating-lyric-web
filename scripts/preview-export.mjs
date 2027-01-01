@@ -18,7 +18,8 @@ const types = {
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".svg": "image/svg+xml",
-  ".txt": "text/plain",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".lrc": "text/plain",
   ".md": "text/plain",
 };

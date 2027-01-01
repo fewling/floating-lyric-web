@@ -8,5 +8,5 @@ export const metadata = pageMetadata(
   privacyArticle.description,
 );
 export default function Page() {
-  return <ArticlePage article={privacyArticle} />;
+  return <ArticlePage article={privacyArticle} canonicalPath="/privacy/" />;
 }

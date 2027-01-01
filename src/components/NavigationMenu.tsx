@@ -5,6 +5,29 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { SITE } from "@/content/site";
 
+function isActiveRoute(pathname: string | null, href: string) {
+  const current = pathname?.replace(/\/$/, "") || "/";
+  const target = href.replace(/\/$/, "") || "/";
+  return current === target;
+}
+
+export function DesktopNavigation() {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Main" className="desktop-nav">
+      {SITE.nav.map((item) => (
+        <Link
+          href={item.href}
+          key={item.href}
+          aria-current={isActiveRoute(pathname, item.href) ? "page" : undefined}
+        >
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function NavigationMenu() {
   const menu = useRef<HTMLDetailsElement>(null);
   const pathname = usePathname();
@@ -46,7 +69,13 @@ export function NavigationMenu() {
       </summary>
       <nav aria-label={SITE.mobileNavigationLabel}>
         {SITE.nav.map((item) => (
-          <Link href={item.href} key={item.href} onClick={close} onNavigate={close}>
+          <Link
+            href={item.href}
+            key={item.href}
+            aria-current={isActiveRoute(pathname, item.href) ? "page" : undefined}
+            onClick={close}
+            onNavigate={close}
+          >
             {item.label}
           </Link>
         ))}

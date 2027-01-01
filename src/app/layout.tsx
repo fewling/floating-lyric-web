@@ -11,7 +11,12 @@ export const metadata: Metadata = {
   applicationName: SITE.name,
   robots: { index: true, follow: true },
 };
-export const viewport: Viewport = { themeColor: "#fafaf8" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1412" },
+  ],
+};
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">

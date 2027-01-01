@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { Article, ArticleText } from "@/content/articles";
+import { SITE } from "@/content/site";
 
 function InlineText({ text }: { text: ArticleText }) {
   if (typeof text === "string") return text;
@@ -9,7 +11,34 @@ function InlineText({ text }: { text: ArticleText }) {
   });
 }
 
-export function ArticlePage({ article }: { article: Article }) {
+export function ArticlePage({
+  article,
+  canonicalPath,
+}: {
+  article: Article;
+  canonicalPath?: string;
+}) {
+  const breadcrumbJsonLd = canonicalPath
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: SITE.name,
+            item: `${SITE.url}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: article.eyebrow,
+            item: `${SITE.url}${canonicalPath}`,
+          },
+        ],
+      }
+    : null;
+
   return (
     <main id="main" tabIndex={-1}>
       <header className="article-hero">
@@ -78,18 +107,44 @@ export function ArticlePage({ article }: { article: Article }) {
               )}
               {section.links && (
                 <div className="article-links">
-                  {section.links.map((link) => (
-                    <a key={link.href} href={link.href} download={link.download || undefined}>
-                      {link.label}
-                      <span aria-hidden="true"> {link.download ? "↓" : "→"}</span>
-                    </a>
-                  ))}
+                  {section.links.map((link) => {
+                    const isInternalRoute = link.href.startsWith("/") && !link.download;
+                    if (isInternalRoute) {
+                      return (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          className="article-link-pill pressable"
+                        >
+                          {link.label}
+                          <span aria-hidden="true"> →</span>
+                        </Link>
+                      );
+                    }
+                    return (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        className="article-link-pill pressable"
+                        download={link.download || undefined}
+                      >
+                        {link.label}
+                        <span aria-hidden="true"> {link.download ? "↓" : "→"}</span>
+                      </a>
+                    );
+                  })}
                 </div>
               )}
             </section>
           ))}
         </article>
       </div>
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+      )}
     </main>
   );
 }

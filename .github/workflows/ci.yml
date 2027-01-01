@@ -51,3 +51,9 @@ jobs:
 
       - name: Production build
         run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Visual, CLS, media & a11y regression checks
+        run: pnpm test:e2e

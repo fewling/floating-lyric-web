@@ -1,10 +1,20 @@
 import Link from "next/link";
-import { NavigationMenu } from "./NavigationMenu";
+import { DesktopNavigation, NavigationMenu } from "./NavigationMenu";
 import Image from "next/image";
 import { SITE } from "@/content/site";
 import { home } from "@/content/home";
-export function AppIcon({ size = 28 }: { size?: number }) {
-  return <Image src="/app-icon.png" width={size} height={size} alt="" className="app-icon" />;
+export function AppIcon({ size = 28, eager = false }: { size?: number; eager?: boolean }) {
+  return (
+    <Image
+      src="/app-icon.png"
+      width={size}
+      height={size}
+      alt=""
+      className="app-icon"
+      loading={eager ? "eager" : undefined}
+      fetchPriority={eager ? "high" : undefined}
+    />
+  );
 }
 export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
@@ -18,16 +28,10 @@ export function Header() {
     <header className="site-header">
       <div className="nav-inner">
         <Link href="/" className="wordmark">
-          <AppIcon />
+          <AppIcon eager />
           <span>{SITE.name}</span>
         </Link>
-        <nav aria-label="Main" className="desktop-nav">
-          {SITE.nav.map((x) => (
-            <Link href={x.href} key={x.href}>
-              {x.label}
-            </Link>
-          ))}
-        </nav>
+        <DesktopNavigation />
         <a className="nav-download pressable" href={SITE.play}>
           {SITE.downloadLabel} <Arrow diagonal />
         </a>
